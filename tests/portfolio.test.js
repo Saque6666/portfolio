@@ -170,7 +170,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v5'), 'service worker cache must be v4 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v6'), 'service worker cache must be v4 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -179,7 +179,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.0.7'), 'footer must say v1.0.7');
+  assert.ok(all.includes('v1.0.8'), 'footer must say v1.0.8');
   assert.ok(!all.includes('v1.0.6'), 'no stale v1.0.6 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -204,7 +204,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   // Heavier watch motion: intro dolly, mouse parallax, breathing, faster gears
   assert.ok(watch.includes('introE'), 'watch cinematic intro missing');
   assert.ok(watch.includes('mouseX*0.14'), 'watch mouse parallax missing');
-  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.0.7: bigger)');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.0.8: bigger)');
   assert.ok(watch.includes('*(1+e*1.4)'), 'gears must accelerate as the movement opens');
   // Reduced-motion still respected
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced-motion guard missing');
@@ -224,7 +224,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/v1\.0\.7/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/v1\.0\.8/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -244,7 +244,7 @@ test('vercel.json rewrites cover every route', () => {
   }
 });
 
-test('living motion v1.0.7: continuous, unmistakable animation on every page', () => {
+test('living motion v1.0.8: continuous, unmistakable animation on every page', () => {
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
   const watch = read('assets/js/watch.js');
@@ -263,12 +263,39 @@ test('living motion v1.0.7: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('autoDemo'), 'watch auto-demo missing');
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
-  // Cache can no longer serve stale animation: network-first SW v5 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v5'), 'service worker cache must be v5');
+  // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
+  assert.ok(read('sw.js').includes('saque-portfolio-v6'), 'service worker cache must be v6');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=107'), 'stylesheet must be cache-busted with ?v=107');
-  assert.ok(all.includes('main.js?v=107'), 'main.js must be cache-busted with ?v=107');
+  assert.ok(all.includes('style.css?v=108'), 'stylesheet must be cache-busted with ?v=108');
+  assert.ok(all.includes('main.js?v=108'), 'main.js must be cache-busted with ?v=108');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
+});
+
+test('sticky footer v1.0.8: footer pinned to the viewport bottom on short pages', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  // Production sticky-footer pattern: flex column body, growing main,
+  // footer pushed down with margin-top:auto. Never position:fixed (would overlap content).
+  assert.ok(css.includes('body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}'), 'body must be a flex column at least one viewport tall');
+  assert.ok(css.includes('main{flex:1 0 auto;width:100%}'), 'main must grow to fill the viewport');
+  assert.ok(css.includes('footer{margin-top:auto;flex-shrink:0;width:100%'), 'footer must be pushed to the bottom with margin-top:auto');
+  assert.ok(!css.includes('footer{position:fixed'), 'footer must not be position:fixed');
+  // The old 120px bottom padding cleared the fixed watch-controls pill on
+  // Home only; other pages get normal padding so the footer is not detached.
+  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), '120px footer clearance must apply to Home only');
+  // One matching animation only: slow gold thread on the footer hairline +
+  // footer rising in via the existing reveal observer.
+  assert.ok(css.includes('@keyframes footerThread'), 'footer gold-thread keyframes missing');
+  assert.ok(css.includes('footer.in{animation:rise'), 'footer must rise in when it enters view');
+  assert.ok(main.includes("querySelectorAll('.reveal, footer')"), 'reveal observer must watch the footer');
+  assert.ok(css.includes('footer::before{animation:none}'), 'gold thread must be disabled under reduced motion');
+  // Every page still carries the footer, version mentioned exactly once.
+  for (const pg of PAGES) {
+    const html = read(`${pg}.html`);
+    assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
+    assert.equal((html.match(/v1\.0\.8/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+  }
+  assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });

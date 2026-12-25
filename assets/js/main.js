@@ -4,7 +4,7 @@ window.__resumeScrollDrive = function () {};
 /* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
    into view, staggered within each section, instead of all at once. */
 (function () {
-  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal, footer'));
   if (!('IntersectionObserver' in window)) {
     reveals.forEach(function (el) { el.classList.add('in'); });
     return;

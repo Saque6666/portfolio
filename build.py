@@ -466,6 +466,36 @@ body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-he
 }
 """
 
+
+CSS_FOOTER = """
+/* ---- sticky footer v1.0.8 (additive only) ----
+   Diagnosis 25 Dec: body was plain block flow, so on short pages
+   (Privacy, Terms, Resume, Contact) the footer ended mid-viewport with
+   empty background below it -- not production-grade. Fix is the standard
+   sticky-footer pattern: body is a flex column at least one viewport
+   tall, main grows to fill the space, footer is pushed to the bottom
+   with margin-top:auto. position:fixed was NOT used (it would overlap
+   content). The old 120px bottom padding existed only to clear the
+   fixed watch-controls pill on Home, so it now applies to Home only;
+   every other page gets normal padding. One matching animation only:
+   a slow gold thread sweeping the footer's top hairline (same gold,
+   same language as the .rule and the entrance veil), plus the footer
+   rising in through the existing reveal observer when it enters view.
+   Disabled under prefers-reduced-motion. */
+html{min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+main{flex:1 0 auto;width:100%}
+footer{margin-top:auto;flex-shrink:0;width:100%;padding:34px 6vw 48px;border-top:1px solid rgba(201,164,92,.18);background:linear-gradient(180deg,rgba(201,164,92,.05),transparent 70%)}
+body[data-motion="home"] footer{padding-bottom:120px}
+footer::before{content:"";position:absolute;top:-1px;left:0;height:1px;width:100%;background:linear-gradient(90deg,transparent,rgba(201,164,92,.9),transparent);background-size:200% 100%;animation:footerThread 7s linear infinite}
+@keyframes footerThread{from{background-position:200% 0}to{background-position:-200% 0}}
+footer.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){
+  footer::before{animation:none}
+  footer.in{animation:none}
+}
+"""
+
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
        ("Projects", "/projects"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
@@ -486,7 +516,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.0.7 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.0.8 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -499,7 +529,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=107" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=108" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -523,7 +553,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=107">
+<link rel="stylesheet" href="/assets/css/style.css?v=108">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -531,7 +561,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {body}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=107" defer></script>
+<script src="/assets/js/main.js?v=108" defer></script>
 {scripts}
 </body>
 </html>
@@ -1072,7 +1102,7 @@ window.__resumeScrollDrive = function () {};
 /* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
    into view, staggered within each section, instead of all at once. */
 (function () {
-  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal, footer'));
   if (!('IntersectionObserver' in window)) {
     reveals.forEach(function (el) { el.classList.add('in'); });
     return;
@@ -1404,7 +1434,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -1457,11 +1487,11 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v5';\n"
+        "const CACHE='saque-portfolio-v6';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
-        "/* network-first v1.0.7: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
+        "/* network-first v1.0.8: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
         "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(function(res){if(res.ok){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});}return res;}).catch(function(){return caches.match(e.request).then(function(r){return r||caches.match('/');});}));});\n")
     (ROOT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
@@ -1478,7 +1508,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.7)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.8)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "
