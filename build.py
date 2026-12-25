@@ -127,6 +127,43 @@ for _old, _new in WATCH_HEAVY:
     assert _old in WATCH_JS, "watch heavy target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Full 360-degree watch rotation (v1.0.9, additive): the watch only ever
+# showed its front. Root causes, found 25 Dec: (1) every frame the drag
+# angle was pulled back to zero (dragY*=0.995, dragX*=0.995), so any drag
+# sprang back to the front within ~2s and the angle could never rest on
+# the back; (2) there was no continuous turntable rotation at all — only
+# a +/-0.22 rad idle sway and a one-off intro spin. Fix: drag angles now
+# persist (inertia only, no spring-back), vertical tilt widens to +/-1.15
+# rad, and a slow turntable (autoAngle, ~0.35 rad/s, one full turn in
+# ~18s) runs continuously whenever the visitor is not dragging, pausing
+# 1.5s after a drag ends. A 360-degree spin toggle in the controls lets
+# the visitor pause/resume it. Reduced-motion visitors get drag only.
+WATCH_360 = [
+    ("var dragY=0,dragX=0,velY=0,dragging=false,lastPX=0,lastPY=0;",
+     "var dragY=0,dragX=0,velY=0,velX=0,dragging=false,lastPX=0,lastPY=0,autoAngle=0,spinOn=true,lastDragEnd=-99;"),
+    ("  dragY+=dx*0.008;velY=dx*0.008;\n"
+     "  dragX=Math.max(-0.55,Math.min(0.55,dragX+dy*0.005));",
+     "  dragY+=dx*0.008;velY=dx*0.008;\n"
+     "  dragX=Math.max(-1.15,Math.min(1.15,dragX+dy*0.005));velX=dy*0.005;"),
+    ("window.addEventListener('pointerup',function(){dragging=false;});",
+     "window.addEventListener('pointerup',function(){dragging=false;lastDragEnd=elapsed;});"),
+    ("slider.addEventListener('input',function(){\n"
+     "  scrollDriven=false;explodeTarget=slider.value/1000;\n"
+     "});",
+     "slider.addEventListener('input',function(){\n"
+     "  scrollDriven=false;explodeTarget=slider.value/1000;\n"
+     "});\n"
+     "var spinBtn=document.getElementById('spinToggle');\n"
+     "if(spinBtn){spinBtn.addEventListener('click',function(){spinOn=!spinOn;spinBtn.textContent=spinOn?'\\u21bb 360\\u00b0: on':'\\u21bb 360\\u00b0: paused';spinBtn.setAttribute('aria-pressed',String(spinOn));});}"),
+    ("if(!dragging){dragY+=velY;velY*=0.94;dragY*=0.995;dragX*=0.995;}",
+     "if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35;}}"),
+    ("watch.rotation.y=-0.38+e*0.55+dragY+sway+(1-introE)*-1.1+mouseX*0.14;",
+     "watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;"),
+]
+for _old, _new in WATCH_360:
+    assert _old in WATCH_JS, "watch 360 target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -468,7 +505,7 @@ body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-he
 
 
 CSS_FOOTER = """
-/* ---- sticky footer v1.0.8 (additive only) ----
+/* ---- sticky footer v1.0.9 (additive only) ----
    Diagnosis 25 Dec: body was plain block flow, so on short pages
    (Privacy, Terms, Resume, Contact) the footer ended mid-viewport with
    empty background below it -- not production-grade. Fix is the standard
@@ -496,6 +533,20 @@ footer.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
 }
 """
 
+CSS_360 = """
+/* ---- full 360-degree watch rotation (v1.0.9, additive only) ----
+   Styles for the 360-degree spin toggle and drag hint in the fixed
+   watch-controls pill on Home. Same gold language as the rest of the
+   controls; the hint hides on small screens so the pill never crowds. */
+.controls #spinToggle{flex-shrink:0;background:rgba(201,164,92,.12);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.06em;cursor:pointer;white-space:nowrap;transition:background .3s,box-shadow .3s,transform .3s}
+.controls #spinToggle:hover{background:rgba(201,164,92,.24);box-shadow:0 0 18px rgba(201,164,92,.35);transform:translateY(-1px)}
+.controls #spinToggle:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.controls .ctl-hint{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+@media (max-width:820px){
+  .controls .ctl-hint{display:none}
+}
+"""
+
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
        ("Projects", "/projects"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
@@ -516,7 +567,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.0.8 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.0.9 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -529,11 +580,14 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=108" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=109" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
                 'aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too">'
+                '<button id="spinToggle" type="button" aria-pressed="true" '
+                'title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button>'
+                '<span class="ctl-hint">Drag the watch to spin it 360°</span>'
                 '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -553,7 +607,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=108">
+<link rel="stylesheet" href="/assets/css/style.css?v=109">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -561,7 +615,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {body}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=108" defer></script>
+<script src="/assets/js/main.js?v=109" defer></script>
 {scripts}
 </body>
 </html>
@@ -1434,7 +1488,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -1487,11 +1541,11 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v6';\n"
+        "const CACHE='saque-portfolio-v7';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
-        "/* network-first v1.0.8: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
+        "/* network-first v1.0.9: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
         "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(function(res){if(res.ok){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});}return res;}).catch(function(){return caches.match(e.request).then(function(r){return r||caches.match('/');});}));});\n")
     (ROOT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
@@ -1508,7 +1562,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.8)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.9)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "

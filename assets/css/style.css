@@ -583,7 +583,7 @@ body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-he
   body[data-motion] .products .product,body[data-motion] .fact,body[data-motion] .skill-detail .chips .chip,body[data-motion] .card-grid .proj,body[data-motion] .timeline::after,body[data-motion] .page-section .panel::after,body[data-motion] .stat .big,body[data-motion] .contact-links a,body[data-motion] .page-hero .rule{animation:none}
 }
 
-/* ---- sticky footer v1.0.8 (additive only) ----
+/* ---- sticky footer v1.0.9 (additive only) ----
    Diagnosis 25 Dec: body was plain block flow, so on short pages
    (Privacy, Terms, Resume, Contact) the footer ended mid-viewport with
    empty background below it -- not production-grade. Fix is the standard
@@ -608,4 +608,16 @@ footer.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){
   footer::before{animation:none}
   footer.in{animation:none}
+}
+
+/* ---- full 360-degree watch rotation (v1.0.9, additive only) ----
+   Styles for the 360-degree spin toggle and drag hint in the fixed
+   watch-controls pill on Home. Same gold language as the rest of the
+   controls; the hint hides on small screens so the pill never crowds. */
+.controls #spinToggle{flex-shrink:0;background:rgba(201,164,92,.12);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.06em;cursor:pointer;white-space:nowrap;transition:background .3s,box-shadow .3s,transform .3s}
+.controls #spinToggle:hover{background:rgba(201,164,92,.24);box-shadow:0 0 18px rgba(201,164,92,.35);transform:translateY(-1px)}
+.controls #spinToggle:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.controls .ctl-hint{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+@media (max-width:820px){
+  .controls .ctl-hint{display:none}
 }

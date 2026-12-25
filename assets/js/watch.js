@@ -341,11 +341,13 @@ window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;scrollDr
 window.addEventListener('pointerdown',function(){if(autoDemo!==2){autoDemo=2;scrollDriven=true;}});
 var slider=document.getElementById('explode');
 var clockEl=document.getElementById('clock');
-var dragY=0,dragX=0,velY=0,dragging=false,lastPX=0,lastPY=0;
+var dragY=0,dragX=0,velY=0,velX=0,dragging=false,lastPX=0,lastPY=0,autoAngle=0,spinOn=true,lastDragEnd=-99;
 window.__resumeScrollDrive=function(){scrollDriven=true;};
 slider.addEventListener('input',function(){
   scrollDriven=false;explodeTarget=slider.value/1000;
 });
+var spinBtn=document.getElementById('spinToggle');
+if(spinBtn){spinBtn.addEventListener('click',function(){spinOn=!spinOn;spinBtn.textContent=spinOn?'\u21bb 360\u00b0: on':'\u21bb 360\u00b0: paused';spinBtn.setAttribute('aria-pressed',String(spinOn));});}
 renderer.domElement.addEventListener('pointerdown',function(e){
   dragging=true;lastPX=e.clientX;lastPY=e.clientY;
 });
@@ -354,9 +356,9 @@ window.addEventListener('pointermove',function(e){
   var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
   lastPX=e.clientX;lastPY=e.clientY;
   dragY+=dx*0.008;velY=dx*0.008;
-  dragX=Math.max(-0.55,Math.min(0.55,dragX+dy*0.005));
+  dragX=Math.max(-1.15,Math.min(1.15,dragX+dy*0.005));velX=dy*0.005;
 });
-window.addEventListener('pointerup',function(){dragging=false;});
+window.addEventListener('pointerup',function(){dragging=false;lastDragEnd=elapsed;});
 window.addEventListener('pointermove',function(e){mouseX=(e.clientX/innerWidth-0.5)*2;mouseY=(e.clientY/innerHeight-0.5)*2;},{passive:true});
 
 function scrollProgress(){
@@ -418,7 +420,7 @@ function frame(){
     minHand.rotation.z=-min/60*Math.PI*2;
     secHand.rotation.z=-sec/60*Math.PI*2;
     clockEl.innerHTML='Your time <b>'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'</b>';
-    if(!dragging){dragY+=velY;velY*=0.94;dragY*=0.995;dragX*=0.995;}
+    if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35;}}
     var side=keyframe(p,X_KEYS);
     var targetX=mobile?0:side*3.0,targetY=mobile?3.2:0;
     var sway=reduced?0:Math.sin(t*0.45)*0.22;
@@ -426,7 +428,7 @@ function frame(){
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
     watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
-    watch.rotation.y=-0.38+e*0.55+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
+    watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;

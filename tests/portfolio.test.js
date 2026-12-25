@@ -170,7 +170,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v6'), 'service worker cache must be v4 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v7'), 'service worker cache must be v4 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -179,7 +179,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.0.8'), 'footer must say v1.0.8');
+  assert.ok(all.includes('v1.0.9'), 'footer must say v1.0.9');
   assert.ok(!all.includes('v1.0.6'), 'no stale v1.0.6 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -204,7 +204,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   // Heavier watch motion: intro dolly, mouse parallax, breathing, faster gears
   assert.ok(watch.includes('introE'), 'watch cinematic intro missing');
   assert.ok(watch.includes('mouseX*0.14'), 'watch mouse parallax missing');
-  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.0.8: bigger)');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.0.9: bigger)');
   assert.ok(watch.includes('*(1+e*1.4)'), 'gears must accelerate as the movement opens');
   // Reduced-motion still respected
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced-motion guard missing');
@@ -224,7 +224,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/v1\.0\.8/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/v1\.0\.9/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -244,7 +244,7 @@ test('vercel.json rewrites cover every route', () => {
   }
 });
 
-test('living motion v1.0.8: continuous, unmistakable animation on every page', () => {
+test('living motion v1.0.9: continuous, unmistakable animation on every page', () => {
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
   const watch = read('assets/js/watch.js');
@@ -264,16 +264,16 @@ test('living motion v1.0.8: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v6'), 'service worker cache must be v6');
+  assert.ok(read('sw.js').includes('saque-portfolio-v7'), 'service worker cache must be v6');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=108'), 'stylesheet must be cache-busted with ?v=108');
-  assert.ok(all.includes('main.js?v=108'), 'main.js must be cache-busted with ?v=108');
+  assert.ok(all.includes('style.css?v=109'), 'stylesheet must be cache-busted with ?v=109');
+  assert.ok(all.includes('main.js?v=109'), 'main.js must be cache-busted with ?v=109');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
 });
 
-test('sticky footer v1.0.8: footer pinned to the viewport bottom on short pages', () => {
+test('sticky footer v1.0.9: footer pinned to the viewport bottom on short pages', () => {
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
   // Production sticky-footer pattern: flex column body, growing main,
@@ -295,7 +295,41 @@ test('sticky footer v1.0.8: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/v1\.0\.8/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/v1\.0\.9/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
+});
+
+test('full 360-degree watch rotation v1.0.9: continuous turntable, drag persists, spin toggle', () => {
+  const watch = read('assets/js/watch.js');
+  const home = read('index.html');
+  const css = read('assets/css/style.css');
+  // Root cause of "only one side": the drag angle was pulled back to zero
+  // every frame (dragY*=0.995, dragX*=0.995), so the watch always sprang
+  // back to the front. That spring-back must be gone.
+  assert.ok(!watch.includes('dragY*=0.995'), 'dragY spring-back must be gone');
+  assert.ok(!watch.includes('dragX*=0.995'), 'dragX spring-back must be gone');
+  // Continuous turntable: autoAngle advances every frame while not dragging.
+  assert.ok(watch.includes('autoAngle+=dt*0.35'), 'continuous turntable rotation missing');
+  assert.ok(watch.includes('autoAngle+dragY'), 'turntable angle must feed watch.rotation.y');
+  assert.ok(watch.includes('autoAngle=0'), 'autoAngle state missing');
+  // Drag persists and covers both axes: wider vertical tilt, inertia on both.
+  assert.ok(watch.includes('Math.max(-1.15,Math.min(1.15,dragX'), 'vertical tilt must widen to +/-1.15 rad');
+  assert.ok(watch.includes('dragX+=velX'), 'vertical drag inertia missing');
+  assert.ok(watch.includes('velX=dy*0.005'), 'vertical drag velocity missing');
+  // Spin toggle in the controls, wired in JS, styled in CSS.
+  assert.ok(home.includes('id="spinToggle"'), 'spin toggle button missing on home');
+  assert.ok(home.includes('Drag the watch to spin it'), 'drag hint missing on home');
+  assert.ok(watch.includes("getElementById('spinToggle')"), 'spin toggle not wired in watch.js');
+  assert.ok(watch.includes('spinOn=!spinOn'), 'spin toggle must flip spinOn');
+  assert.ok(css.includes('.controls #spinToggle'), 'spin toggle CSS missing');
+  // Reduced-motion visitors still get drag, but no auto-turntable.
+  assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
+  // Version + cache bump so returning visitors get the new viewer.
+  assert.ok(home.includes('v1.0.9'), 'footer must say v1.0.9');
+  assert.ok(home.includes('watch.js?v=109'), 'watch.js must be cache-busted with ?v=109');
+  assert.ok(read('sw.js').includes('saque-portfolio-v7'), 'service worker cache must be v7');
+  // Nothing else changed: no Ambur, no cinematic button, watch-only.
+  assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
+  assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
 });
