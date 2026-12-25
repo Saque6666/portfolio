@@ -101,7 +101,27 @@ WATCH_HEAVY = [
     ("camera.position.z=(mobile?16:13.4)-e*1.1;",
      "camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;"),
     ("if(dust){dust.rotation.z=t*0.008;dust.position.y=Math.sin(t*0.12)*0.3;}",
-     "if(dust){dust.rotation.z=t*0.02;dust.position.y=Math.sin(t*0.12)*0.3;}"),
+     "if(dust){dust.rotation.z=t*0.05;dust.position.y=Math.sin(t*0.12)*0.3;}"),
+    # Living motion (v1.0.7): the idle watch must be visibly alive — bigger
+    # sway and breathing, a longer 3s intro, brighter dust — and one full
+    # open-and-reassemble demo that plays itself if the visitor has not
+    # scrolled after 5s (cancelled instantly by any scroll or pointer).
+    ("var sway=reduced?0:Math.sin(t*0.45)*0.09;",
+     "var sway=reduced?0:Math.sin(t*0.45)*0.22;"),
+    ("*(1+Math.sin(t*1.1)*0.012)",
+     "*(1+Math.sin(t*1.1)*0.03)"),
+    ("Math.min(1,elapsed/1.8)",
+     "Math.min(1,elapsed/3.0)"),
+    ("transparent:true,opacity:0.55,depthWrite:false",
+     "transparent:true,opacity:0.8,depthWrite:false"),
+    ("var explode=0,explodeTarget=0,scrollDriven=true;",
+     "var explode=0,explodeTarget=0,scrollDriven=true,autoDemo=0,autoT0=0;\n"
+     "window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;scrollDriven=true;}},{passive:true});\n"
+     "window.addEventListener('pointerdown',function(){if(autoDemo!==2){autoDemo=2;scrollDriven=true;}});"),
+    ("if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}",
+     "if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}\n"
+     "    if(autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}\n"
+     "    if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}"),
 ]
 for _old, _new in WATCH_HEAVY:
     assert _old in WATCH_JS, "watch heavy target not found: " + _old[:60]
@@ -388,6 +408,64 @@ body[data-motion="resume"] .page-section,body[data-motion="privacy"] .page-secti
 .footer-sub{color:var(--faint);font-size:11.5px;letter-spacing:.14em;margin:0}
 """
 
+CSS_ALIVE = """
+/* ---- living motion v1.0.7 (additive only) ----
+   Diagnosis 25 Dec: every earlier animation was a one-shot entrance
+   (0.6-1.4s). Two seconds after load the site was static, so it looked
+   unchanged. This layer makes motion CONTINUOUS and unmistakable: gold
+   dust drifts over every page forever (ambient canvas, wired in main.js),
+   each page's signature block loops visibly, entrances are bigger and
+   slower, and the watch plays one full open-and-reassemble demo by
+   itself if the visitor has not scrolled after 5s. Content, links,
+   layout and design tokens do not change. Disabled under
+   prefers-reduced-motion. */
+#ambient{position:fixed;inset:0;z-index:2;pointer-events:none}
+body::after{content:"";position:fixed;left:0;right:0;top:50%;height:2px;z-index:91;pointer-events:none;background:linear-gradient(90deg,transparent,#f2ddab,transparent);transform:scaleX(0);animation:veilLine 1.7s cubic-bezier(.7,0,.2,1) .05s both}
+@keyframes veilLine{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+body::before{animation-duration:1.7s}
+.reveal{transform:translateY(48px);transition-duration:1.1s}
+.reveal.in{animation-duration:1.15s}
+@keyframes riseHeavy{0%{opacity:0;transform:translateY(52px) scale(.98) rotateX(4deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+.page-hero h1,.hero h1{animation-duration:1.7s}
+@keyframes heroTitle{0%{opacity:0;transform:translateY(72px) rotateX(10deg);letter-spacing:.14em}100%{opacity:1;transform:none}}
+@keyframes floatGlow{0%,100%{box-shadow:0 0 0 rgba(201,164,92,0)}50%{box-shadow:0 0 34px rgba(201,164,92,.35)}}
+@keyframes chipPulse{0%,100%{box-shadow:0 0 0 rgba(201,164,92,0)}50%{box-shadow:0 0 18px rgba(201,164,92,.4)}}
+@keyframes travelDot{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes sealSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes rulePulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes bobSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes statShimmer{0%,100%{text-shadow:0 0 0 rgba(242,221,171,0)}50%{text-shadow:0 0 26px rgba(242,221,171,.75)}}
+/* Home: products breathe with a slow gold glow, forever */
+body[data-motion="home"] .products .product{animation:productCascade .9s cubic-bezier(.16,.7,.2,1) both,floatGlow 5.5s ease-in-out infinite}
+/* About: facts breathe in sequence, forever */
+body[data-motion="about"] .fact{animation:factIn .7s ease both,floatGlow 5s ease-in-out infinite}
+/* Skills: chips pulse with gold light, forever */
+body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic-bezier(.2,.7,.2,1) both,chipPulse 3.6s ease-in-out infinite}
+/* Projects: cards breathe with gold light, forever */
+body[data-motion="projects"] .card-grid .proj{animation:popIn .85s cubic-bezier(.16,.7,.2,1) both,floatGlow 5.5s ease-in-out infinite}
+/* Experience + Success: a gold dot travels down the timeline, forever */
+body[data-motion="experience"] .timeline::after,body[data-motion="success"] .timeline::after{content:"";position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:#f2ddab;box-shadow:0 0 18px rgba(242,221,171,.95);animation:travelDot 6s linear infinite}
+/* Research: the gold seal keeps turning, slowly, forever */
+body[data-motion="research"] .page-section .panel::after{animation:sealSpin 1.4s cubic-bezier(.16,.7,.2,1) .5s both,sealSlow 18s linear 2.2s infinite}
+/* Videos: demo cards bob gently, forever */
+body[data-motion="videos"] .card-grid .proj{animation:bobSoft 5s ease-in-out infinite}
+body[data-motion="videos"] .card-grid .proj:nth-child(2){animation-delay:.8s}
+body[data-motion="videos"] .card-grid .proj:nth-child(3){animation-delay:1.6s}
+body[data-motion="videos"] .card-grid .proj:nth-child(4){animation-delay:2.4s}
+body[data-motion="videos"] .card-grid .proj:nth-child(5){animation-delay:3.2s}
+body[data-motion="videos"] .card-grid .proj:nth-child(6){animation-delay:4s}
+/* Success: stat numbers shimmer with gold light, forever */
+body[data-motion="success"] .stat .big{animation:statShimmer 4s ease-in-out 2.2s infinite}
+/* Contact: links breathe in sequence, forever */
+body[data-motion="contact"] .contact-links a{animation:contactIn .7s ease both,floatGlow 5s ease-in-out infinite}
+/* Resume / Privacy / Terms: the gold rule keeps pulsing, forever */
+body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-hero .rule,body[data-motion="terms"] .page-hero .rule{animation:ruleSweep 1.4s cubic-bezier(.2,.7,.2,1) .55s both,rulePulse 5s ease-in-out 2.2s infinite}
+@media (prefers-reduced-motion:reduce){
+  #ambient,body::after{display:none}
+  body[data-motion] .products .product,body[data-motion] .fact,body[data-motion] .skill-detail .chips .chip,body[data-motion] .card-grid .proj,body[data-motion] .timeline::after,body[data-motion] .page-section .panel::after,body[data-motion] .stat .big,body[data-motion] .contact-links a,body[data-motion] .page-hero .rule{animation:none}
+}
+"""
+
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
        ("Projects", "/projects"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
@@ -408,7 +486,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.0.6 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.0.7 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -421,7 +499,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=107" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -445,7 +523,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=107">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -453,7 +531,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {body}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/main.js?v=107" defer></script>
 {scripts}
 </body>
 </html>
@@ -1216,7 +1294,7 @@ if ('serviceWorker' in navigator) {
       bar.style.transform = 'scaleX(' + p + ')';
       topBtn.classList.toggle('show', scrollY > 700);
       if (heroCol && scrollY < innerHeight) {
-        heroCol.style.transform = 'translateY(' + (scrollY * 0.18) + 'px)';
+        heroCol.style.transform = 'translateY(' + (scrollY * 0.32) + 'px)';
         heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
       }
     });
@@ -1277,6 +1355,46 @@ if ('serviceWorker' in navigator) {
     requestAnimationFrame(tick2);
   });
 })();
+
+/* ---- Living ambient motion (v1.0.7) ----
+   A fixed gold-dust canvas drifts over every page, forever — so the site
+   is visibly alive the moment it loads and never goes still. This is the
+   fix for "the animation looks the same": earlier motion was entrance-only
+   and finished in ~2s. Pure 2D canvas, ~46 particles, no libraries. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  var cv = document.createElement('canvas');
+  cv.id = 'ambient';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, parts = [], N = 46, t0 = performance.now();
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size();
+  window.addEventListener('resize', size);
+  for (var i = 0; i < N; i++) {
+    parts.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 2.1,
+      s: 0.00005 + Math.random() * 0.00013, drift: 0.00002 + Math.random() * 0.00007,
+      tw: Math.random() * Math.PI * 2, ts: 0.4 + Math.random() * 0.9 });
+  }
+  function tick(now) {
+    var t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      var x = ((p.x + t * p.drift) % 1) * W;
+      var y = (((p.y - t * p.s) % 1) + 1) % 1 * H;
+      var a = 0.16 + 0.5 * Math.abs(Math.sin(t * p.ts + p.tw));
+      ctx.beginPath(); ctx.arc(x, y, p.r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(232,207,154,' + (a * 0.14).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(242,221,171,' + a.toFixed(3) + ')'; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 '''
 
 # ---------------- write everything ----------------
@@ -1286,7 +1404,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -1339,11 +1457,12 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v4';\n"
+        "const CACHE='saque-portfolio-v5';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
-        "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});}return res;}).catch(()=>caches.match('/')));});\n")
+        "/* network-first v1.0.7: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
+        "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(function(res){if(res.ok){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});}return res;}).catch(function(){return caches.match(e.request).then(function(r){return r||caches.match('/');});}));});\n")
     (ROOT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
     routes = ["", "about", "skills", "projects", "experience", "research",
@@ -1359,7 +1478,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.6)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.7)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "

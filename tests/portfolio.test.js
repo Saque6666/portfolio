@@ -170,7 +170,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v4'), 'service worker cache must be v4 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v5'), 'service worker cache must be v4 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -179,8 +179,8 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.0.6'), 'footer must say v1.0.6');
-  assert.ok(!all.includes('v1.0.5'), 'no stale v1.0.5 version text');
+  assert.ok(all.includes('v1.0.7'), 'footer must say v1.0.7');
+  assert.ok(!all.includes('v1.0.6'), 'no stale v1.0.6 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
   assert.ok(css.includes('#scrollProgress'), 'scroll progress bar CSS missing');
@@ -204,7 +204,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   // Heavier watch motion: intro dolly, mouse parallax, breathing, faster gears
   assert.ok(watch.includes('introE'), 'watch cinematic intro missing');
   assert.ok(watch.includes('mouseX*0.14'), 'watch mouse parallax missing');
-  assert.ok(watch.includes('Math.sin(t*1.1)*0.012'), 'watch breathing scale missing');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.0.7: bigger)');
   assert.ok(watch.includes('*(1+e*1.4)'), 'gears must accelerate as the movement opens');
   // Reduced-motion still respected
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced-motion guard missing');
@@ -224,7 +224,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/v1\.0\.6/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/v1\.0\.7/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -242,4 +242,33 @@ test('vercel.json rewrites cover every route', () => {
   for (const r of ['about', 'skills', 'projects', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
     assert.ok(sources.includes(`/${r}`), `vercel.json missing rewrite /${r}`);
   }
+});
+
+test('living motion v1.0.7: continuous, unmistakable animation on every page', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const watch = read('assets/js/watch.js');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // Ambient gold dust on every page, forever
+  assert.ok(main.includes("cv.id = 'ambient'"), 'ambient dust canvas missing in main.js');
+  assert.ok(css.includes('#ambient'), 'ambient canvas CSS missing');
+  // Continuous loops (not one-shot entrances) on every page signature
+  for (const loop of ['floatGlow', 'chipPulse', 'travelDot', 'sealSlow', 'statShimmer', 'bobSoft', 'rulePulse', 'veilLine']) {
+    assert.ok(css.includes(loop), `missing continuous loop ${loop}`);
+  }
+  // Heavier entrances
+  assert.ok(css.includes('translateY(72px)'), 'hero title entrance must be heavier');
+  assert.ok(css.includes('translateY(52px)'), 'reveal entrance must be heavier');
+  // Watch plays one full open-and-reassemble demo by itself
+  assert.ok(watch.includes('autoDemo'), 'watch auto-demo missing');
+  assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
+  // Cache can no longer serve stale animation: network-first SW v5 + versioned assets
+  assert.ok(read('sw.js').includes('saque-portfolio-v5'), 'service worker cache must be v5');
+  assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
+  assert.ok(all.includes('style.css?v=107'), 'stylesheet must be cache-busted with ?v=107');
+  assert.ok(all.includes('main.js?v=107'), 'main.js must be cache-busted with ?v=107');
+  // Nothing forbidden added
+  assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
+  assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
 });

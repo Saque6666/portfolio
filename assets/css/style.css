@@ -526,3 +526,59 @@ body[data-motion="resume"] .page-section,body[data-motion="privacy"] .page-secti
 /* Clean footer (v1.0.6): one copyright line, one quiet edition line. */
 .footer-line{color:var(--gold2);font-size:13px;letter-spacing:.18em;margin:8px 0 4px}
 .footer-sub{color:var(--faint);font-size:11.5px;letter-spacing:.14em;margin:0}
+
+/* ---- living motion v1.0.7 (additive only) ----
+   Diagnosis 25 Dec: every earlier animation was a one-shot entrance
+   (0.6-1.4s). Two seconds after load the site was static, so it looked
+   unchanged. This layer makes motion CONTINUOUS and unmistakable: gold
+   dust drifts over every page forever (ambient canvas, wired in main.js),
+   each page's signature block loops visibly, entrances are bigger and
+   slower, and the watch plays one full open-and-reassemble demo by
+   itself if the visitor has not scrolled after 5s. Content, links,
+   layout and design tokens do not change. Disabled under
+   prefers-reduced-motion. */
+#ambient{position:fixed;inset:0;z-index:2;pointer-events:none}
+body::after{content:"";position:fixed;left:0;right:0;top:50%;height:2px;z-index:91;pointer-events:none;background:linear-gradient(90deg,transparent,#f2ddab,transparent);transform:scaleX(0);animation:veilLine 1.7s cubic-bezier(.7,0,.2,1) .05s both}
+@keyframes veilLine{0%{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+body::before{animation-duration:1.7s}
+.reveal{transform:translateY(48px);transition-duration:1.1s}
+.reveal.in{animation-duration:1.15s}
+@keyframes riseHeavy{0%{opacity:0;transform:translateY(52px) scale(.98) rotateX(4deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+.page-hero h1,.hero h1{animation-duration:1.7s}
+@keyframes heroTitle{0%{opacity:0;transform:translateY(72px) rotateX(10deg);letter-spacing:.14em}100%{opacity:1;transform:none}}
+@keyframes floatGlow{0%,100%{box-shadow:0 0 0 rgba(201,164,92,0)}50%{box-shadow:0 0 34px rgba(201,164,92,.35)}}
+@keyframes chipPulse{0%,100%{box-shadow:0 0 0 rgba(201,164,92,0)}50%{box-shadow:0 0 18px rgba(201,164,92,.4)}}
+@keyframes travelDot{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes sealSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes rulePulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes bobSoft{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes statShimmer{0%,100%{text-shadow:0 0 0 rgba(242,221,171,0)}50%{text-shadow:0 0 26px rgba(242,221,171,.75)}}
+/* Home: products breathe with a slow gold glow, forever */
+body[data-motion="home"] .products .product{animation:productCascade .9s cubic-bezier(.16,.7,.2,1) both,floatGlow 5.5s ease-in-out infinite}
+/* About: facts breathe in sequence, forever */
+body[data-motion="about"] .fact{animation:factIn .7s ease both,floatGlow 5s ease-in-out infinite}
+/* Skills: chips pulse with gold light, forever */
+body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic-bezier(.2,.7,.2,1) both,chipPulse 3.6s ease-in-out infinite}
+/* Projects: cards breathe with gold light, forever */
+body[data-motion="projects"] .card-grid .proj{animation:popIn .85s cubic-bezier(.16,.7,.2,1) both,floatGlow 5.5s ease-in-out infinite}
+/* Experience + Success: a gold dot travels down the timeline, forever */
+body[data-motion="experience"] .timeline::after,body[data-motion="success"] .timeline::after{content:"";position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:#f2ddab;box-shadow:0 0 18px rgba(242,221,171,.95);animation:travelDot 6s linear infinite}
+/* Research: the gold seal keeps turning, slowly, forever */
+body[data-motion="research"] .page-section .panel::after{animation:sealSpin 1.4s cubic-bezier(.16,.7,.2,1) .5s both,sealSlow 18s linear 2.2s infinite}
+/* Videos: demo cards bob gently, forever */
+body[data-motion="videos"] .card-grid .proj{animation:bobSoft 5s ease-in-out infinite}
+body[data-motion="videos"] .card-grid .proj:nth-child(2){animation-delay:.8s}
+body[data-motion="videos"] .card-grid .proj:nth-child(3){animation-delay:1.6s}
+body[data-motion="videos"] .card-grid .proj:nth-child(4){animation-delay:2.4s}
+body[data-motion="videos"] .card-grid .proj:nth-child(5){animation-delay:3.2s}
+body[data-motion="videos"] .card-grid .proj:nth-child(6){animation-delay:4s}
+/* Success: stat numbers shimmer with gold light, forever */
+body[data-motion="success"] .stat .big{animation:statShimmer 4s ease-in-out 2.2s infinite}
+/* Contact: links breathe in sequence, forever */
+body[data-motion="contact"] .contact-links a{animation:contactIn .7s ease both,floatGlow 5s ease-in-out infinite}
+/* Resume / Privacy / Terms: the gold rule keeps pulsing, forever */
+body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-hero .rule,body[data-motion="terms"] .page-hero .rule{animation:ruleSweep 1.4s cubic-bezier(.2,.7,.2,1) .55s both,rulePulse 5s ease-in-out 2.2s infinite}
+@media (prefers-reduced-motion:reduce){
+  #ambient,body::after{display:none}
+  body[data-motion] .products .product,body[data-motion] .fact,body[data-motion] .skill-detail .chips .chip,body[data-motion] .card-grid .proj,body[data-motion] .timeline::after,body[data-motion] .page-section .panel::after,body[data-motion] .stat .big,body[data-motion] .contact-links a,body[data-motion] .page-hero .rule{animation:none}
+}

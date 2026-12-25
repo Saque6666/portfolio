@@ -226,7 +226,7 @@ if ('serviceWorker' in navigator) {
       bar.style.transform = 'scaleX(' + p + ')';
       topBtn.classList.toggle('show', scrollY > 700);
       if (heroCol && scrollY < innerHeight) {
-        heroCol.style.transform = 'translateY(' + (scrollY * 0.18) + 'px)';
+        heroCol.style.transform = 'translateY(' + (scrollY * 0.32) + 'px)';
         heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
       }
     });
@@ -286,4 +286,44 @@ if ('serviceWorker' in navigator) {
     }
     requestAnimationFrame(tick2);
   });
+})();
+
+/* ---- Living ambient motion (v1.0.7) ----
+   A fixed gold-dust canvas drifts over every page, forever — so the site
+   is visibly alive the moment it loads and never goes still. This is the
+   fix for "the animation looks the same": earlier motion was entrance-only
+   and finished in ~2s. Pure 2D canvas, ~46 particles, no libraries. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  var cv = document.createElement('canvas');
+  cv.id = 'ambient';
+  cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, parts = [], N = 46, t0 = performance.now();
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size();
+  window.addEventListener('resize', size);
+  for (var i = 0; i < N; i++) {
+    parts.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 2.1,
+      s: 0.00005 + Math.random() * 0.00013, drift: 0.00002 + Math.random() * 0.00007,
+      tw: Math.random() * Math.PI * 2, ts: 0.4 + Math.random() * 0.9 });
+  }
+  function tick(now) {
+    var t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      var x = ((p.x + t * p.drift) % 1) * W;
+      var y = (((p.y - t * p.s) % 1) + 1) % 1 * H;
+      var a = 0.16 + 0.5 * Math.abs(Math.sin(t * p.ts + p.tw));
+      ctx.beginPath(); ctx.arc(x, y, p.r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(232,207,154,' + (a * 0.14).toFixed(3) + ')'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(242,221,171,' + a.toFixed(3) + ')'; ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
