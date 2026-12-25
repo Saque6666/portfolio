@@ -12,32 +12,91 @@ CSS = re.search(r"<style>(.*?)</style>", v3, re.S).group(1)
 WATCH_JS = re.search(
     r'<script>\nwindow\.addEventListener\("load".*?</script>', v3, re.S).group(0)
 WATCH_JS = WATCH_JS.replace("<script>", "").replace("</script>", "")
-# Retry waiting for THREE: the loader tries the vendored file first and falls
-# back to the identical file served from the GitHub repo (jsDelivr). The scene
-# waits up to ~10s for THREE before showing its graceful note.
+# Three.js loading (v1.0.4 fix): the vendored file is NOT in the Vercel
+# deployment (connector file-size cap), so the page must not depend on it.
+# window.__threeReady is a promise that tries sources in order — local file,
+# then the identical file via jsDelivr (@main, then pinned commit f076be3;
+# both verified byte-identical to the vendored file, sha256 9ff3d7a0...) —
+# and only resolves once window.THREE exists. No time limit: the old code
+# gave up after ~10s (40 x 250ms retries) when the CDN was slow, which is
+# why the watch animation never appeared on Vercel. The watch boots from
+# the promise instead of from window load + retries.
 WATCH_JS = WATCH_JS.replace(
     'window.addEventListener("load",function(){setTimeout(function(){',
-    'window.addEventListener("load",function(){var __tries=0;function __boot(){')
+    'function __bootWatch(){')
 OLD_CHECK = ("if(!window.THREE){showErr('Three.js failed to load. The portfolio "
              "content is fully readable.');document.querySelectorAll('.reveal')"
              ".forEach(function(el){el.classList.add('in');});return;}")
-NEW_CHECK = ("if(!window.THREE){if(++__tries<40){setTimeout(__boot,250);return;}"
-             "showErr('Three.js failed to load. The portfolio content is fully "
-             "readable.');document.querySelectorAll('.reveal')"
-             ".forEach(function(el){el.classList.add('in');});return;}")
 assert OLD_CHECK in WATCH_JS, "watch THREE check not found"
-WATCH_JS = WATCH_JS.replace(OLD_CHECK, NEW_CHECK)
 assert WATCH_JS.rstrip().endswith("},30);});"), "watch tail not found"
-WATCH_JS = WATCH_JS.rstrip()[:-len("},30);});")] + "} setTimeout(__boot,30);});"
+WATCH_BOOTSTRAP = (
+    "}\n"
+    "if(window.__threeReady && typeof window.__threeReady.then==='function'){"
+    "window.__threeReady.then(function(){setTimeout(__bootWatch,30);}).catch(function(){"
+    "var e=document.getElementById('err');"
+    "if(e){e.style.display='block';e.textContent='3D scene note: Three.js failed to load. The portfolio content is fully readable.';}"
+    "document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});});"
+    "}else{window.addEventListener('load',function(){setTimeout(__bootWatch,30);});}"
+)
+WATCH_JS = WATCH_JS.rstrip()[:-len("},30);});")] + WATCH_BOOTSTRAP
 
-THREE_LOADER = ('<script>function __threeCDN(){if(window.THREE)return;'
-                'var s=document.createElement("script");'
-                's.src="https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js";'
-                's.onerror=function(){window.__threeFailed=true;};'
-                'document.head.appendChild(s);}</script>')
+# Watch luxury polish (v1.0.4, additive): richer materials, finer dial,
+# warmer light — same parts, same geometry, same animation. Applied as
+# string replacements on the extracted v3 scene so regeneration keeps them.
+WATCH_POLISH = [
+    ("renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));",
+     "renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));"),
+    ("renderer.toneMappingExposure=1.12;",
+     "renderer.toneMappingExposure=1.22;"),
+    ("var key=new THREE.DirectionalLight(0xfff1d6,2.6);key.position.set(6,8,9);key.castShadow=false;",
+     "var key=new THREE.DirectionalLight(0xfff1d6,3.1);key.position.set(6,8,9);key.castShadow=false;"),
+    ("var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);",
+     "var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);"
+     "var glow=new THREE.PointLight(0xffd98a,26,26,1.6);glow.position.set(4,5,6);scene.add(glow);"),
+    ("steel:new THREE.MeshStandardMaterial({color:0xd7dade,metalness:1,roughness:0.22}),",
+     "steel:new THREE.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:0.16}),"),
+    ("gold:new THREE.MeshStandardMaterial({color:0xc9a45c,metalness:1,roughness:0.26}),",
+     "gold:new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.22}),"),
+    ("goldBright:new THREE.MeshStandardMaterial({color:0xe8cf9a,metalness:1,roughness:0.15}),",
+     "goldBright:new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12}),"),
+    ("ruby:new THREE.MeshPhysicalMaterial({color:0xc40f35,metalness:0.1,roughness:0.12,clearcoat:1}),",
+     "ruby:new THREE.MeshPhysicalMaterial({color:0xd3123d,metalness:0.1,roughness:0.08,clearcoat:1,clearcoatRoughness:0.05,emissive:0x30000a,emissiveIntensity:0.5}),"),
+    ("crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.03,transparent:true,opacity:0.16,clearcoat:1,side:THREE.DoubleSide,depthWrite:false})",
+     "crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,transparent:true,opacity:0.12,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})"),
+    ("for(var r=40;r<cx;r+=7){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);",
+     "for(var r=40;r<cx;r+=4){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);"),
+    ("for(var i=0;i<360;i+=2){var a=i*Math.PI/180;",
+     "for(var i=0;i<360;i+=1){var a=i*Math.PI/180;"),
+    ("new THREE.MeshStandardMaterial({map:dialTex,metalness:0.35,roughness:0.42})",
+     "new THREE.MeshStandardMaterial({map:dialTex,metalness:0.4,roughness:0.3})"),
+]
+for _old, _new in WATCH_POLISH:
+    assert _old in WATCH_JS, "watch polish target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
+THREE_LOADER = (
+    '<script>\n'
+    'window.__threeReady = new Promise(function (resolve, reject) {\n'
+    '  var urls = ["/assets/vendor/three.min.js",\n'
+    '    "https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js",\n'
+    '    "https://cdn.jsdelivr.net/gh/Saque6666/portfolio@f076be3/assets/vendor/three.min.js"];\n'
+    '  var i = 0;\n'
+    '  function next() {\n'
+    '    if (window.THREE) { resolve(); return; }\n'
+    '    if (i >= urls.length) { reject(new Error("Three.js failed to load")); return; }\n'
+    '    var s = document.createElement("script");\n'
+    '    s.src = urls[i++];\n'
+    '    s.onload = function () { if (window.THREE) resolve(); else next(); };\n'
+    '    s.onerror = function () { next(); };\n'
+    '    document.head.appendChild(s);\n'
+    '  }\n'
+    '  next();\n'
+    '});\n'
+    '</script>'
+)
 
 CSS_EXTRA = """
-/* ---- multi-page additions (v1.0.2) ---- */
+/* ---- multi-page additions (v1.0.4) ---- */
 body{background:var(--bg)}
 body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}
@@ -84,6 +143,79 @@ table.resume-table th{font-family:ui-monospace,Menlo,Consolas,monospace;font-siz
   .page-section{padding:30px 20px 48px}
   .nav-links a{font-size:11.5px;padding:11px 7px}
 }
+
+/* ---- distinct motion per page (v1.0.4, additive only) ----
+   Same layout, same content, same design tokens. Each page's hero and its
+   signature block enter differently, so no two pages feel like the same
+   template. All motion is CSS keyframes (+ one tiny count-up in main.js);
+   the Home 3D watch is untouched. Disabled under prefers-reduced-motion. */
+@keyframes drawRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.93) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes stackDrop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes slideAlt{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes unfold{from{opacity:0;transform:scaleY(.94) translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(201,164,92,.45)}70%{box-shadow:0 0 0 24px rgba(201,164,92,0)}100%{box-shadow:0 0 0 0 rgba(201,164,92,0)}}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 0 0 rgba(201,164,92,.35)}50%{box-shadow:0 0 22px 2px rgba(201,164,92,.45)}}
+@keyframes slowFade{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
+body[data-motion] .page-hero .rule{transform-origin:left}
+body[data-motion="about"] .page-hero .reveal.in{animation:riseL 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="about"] .page-hero .rule{animation:drawRule 1.1s .45s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="about"] .page-hero .col>*:nth-child(1){animation-delay:.02s}
+body[data-motion="about"] .page-hero .col>*:nth-child(2){animation-delay:.14s}
+body[data-motion="about"] .page-hero .col>*:nth-child(4){animation-delay:.3s}
+body[data-motion="skills"] .page-hero .reveal.in{animation:riseZ 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="skills"] .stack .layer{animation:stackDrop .65s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="skills"] .stack .layer:nth-child(1){animation-delay:.05s}
+body[data-motion="skills"] .stack .layer:nth-child(2){animation-delay:.16s}
+body[data-motion="skills"] .stack .layer:nth-child(3){animation-delay:.27s}
+body[data-motion="skills"] .stack .layer:nth-child(4){animation-delay:.38s}
+body[data-motion="skills"] .stack .layer:nth-child(5){animation-delay:.49s}
+body[data-motion="skills"] .skill-detail .chips .chip{animation:popIn .45s both}
+body[data-motion="projects"] .page-hero .reveal.in{animation:riseR 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="projects"] .card-grid .proj{animation:popIn .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="projects"] .card-grid .proj:nth-child(1){animation-delay:.05s}
+body[data-motion="projects"] .card-grid .proj:nth-child(2){animation-delay:.12s}
+body[data-motion="projects"] .card-grid .proj:nth-child(3){animation-delay:.19s}
+body[data-motion="projects"] .card-grid .proj:nth-child(4){animation-delay:.26s}
+body[data-motion="projects"] .card-grid .proj:nth-child(5){animation-delay:.33s}
+body[data-motion="projects"] .card-grid .proj:nth-child(6){animation-delay:.4s}
+body[data-motion="projects"] .card-grid .proj:nth-child(7){animation-delay:.47s}
+body[data-motion="projects"] .card-grid .proj:nth-child(8){animation-delay:.54s}
+body[data-motion="projects"] .card-grid .proj:nth-child(9){animation-delay:.61s}
+body[data-motion="projects"] .card-grid .proj:nth-child(10){animation-delay:.68s}
+body[data-motion="experience"] .page-hero .reveal.in{animation:riseL 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="experience"] .timeline .row{animation:slideAlt .7s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="experience"] .timeline .row:nth-child(1){animation-delay:.05s}
+body[data-motion="experience"] .timeline .row:nth-child(2){animation-delay:.14s}
+body[data-motion="experience"] .timeline .row:nth-child(3){animation-delay:.23s}
+body[data-motion="experience"] .timeline .row:nth-child(4){animation-delay:.32s}
+body[data-motion="experience"] .timeline .row:nth-child(5){animation-delay:.41s}
+body[data-motion="experience"] .timeline .row:nth-child(6){animation-delay:.5s}
+body[data-motion="experience"] .timeline .row:nth-child(7){animation-delay:.59s}
+body[data-motion="experience"] .timeline .row:nth-child(8){animation-delay:.68s}
+body[data-motion="research"] .page-hero .reveal.in{animation:rise .95s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="research"] .page-section .panel{transform-origin:top;animation:unfold .8s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="research"] .page-hero .rule{animation:drawRule 1.2s .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="videos"] .page-hero .reveal.in{animation:riseZ 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="videos"] .play-disc{animation:pulseRing 2.6s ease-out infinite}
+body[data-motion="videos"] .feature-demo{animation:popIn .8s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .page-hero .reveal.in{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .stat{animation:popIn .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .stat:nth-child(1){animation-delay:.05s}
+body[data-motion="success"] .stat:nth-child(2){animation-delay:.16s}
+body[data-motion="success"] .stat:nth-child(3){animation-delay:.27s}
+body[data-motion="success"] .stat:nth-child(4){animation-delay:.38s}
+body[data-motion="contact"] .page-hero .reveal.in{animation:riseR 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="contact"] .form-field{animation:riseL .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="contact"] .form-field:nth-child(1){animation-delay:.05s}
+body[data-motion="contact"] .form-field:nth-child(2){animation-delay:.14s}
+body[data-motion="contact"] .form-field:nth-child(3){animation-delay:.23s}
+body[data-motion="contact"] .form-field:nth-child(4){animation-delay:.32s}
+body[data-motion="contact"] .btn[type="submit"]{animation:btnGlow 2.6s ease-in-out infinite}
+body[data-motion="resume"] .page-hero .reveal.in,body[data-motion="privacy"] .page-hero .reveal.in,body[data-motion="terms"] .page-hero .reveal.in{animation:slowFade 1.2s ease both}
+@media (prefers-reduced-motion:reduce){
+  body[data-motion] .page-hero .reveal.in,body[data-motion] .stack .layer,body[data-motion] .card-grid .proj,body[data-motion] .timeline .row,body[data-motion] .page-section .panel,body[data-motion] .play-disc,body[data-motion] .feature-demo,body[data-motion] .stat,body[data-motion] .form-field,body[data-motion] .btn[type="submit"],body[data-motion] .page-hero .rule{animation:none}
+}
 """
 
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
@@ -105,21 +237,21 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
-          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.2<br>'
-          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.2 — gold luxury-watch edition</span></footer>')
+          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.4<br>'
+          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.4 — gold luxury-watch edition</span></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
 
 def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
-         watch=False):
+         watch=False, motion=""):
     stage = ""
     if watch:
         stage = ('<div id="stage" aria-hidden="true"></div>'
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/vendor/three.min.js" onerror="__threeCDN()"></script>\n<script src="/assets/js/watch.js" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -145,7 +277,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra_head}</head>
-<body class="{body_class}">
+<body class="{body_class}" data-motion="{motion or slug}">
 {stage}
 {header(active)}
 {body}
@@ -167,7 +299,7 @@ HOME_BODY = """
     <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
     <div class="rule reveal"></div>
     <p class="lede reveal">I build production AI products the way a watchmaker builds a movement — every part engineered, every part accountable. Six live products, a Springer-accepted research paper, and hackathon wins, assembled below piece by piece.</p>
-    <div class="meta-row reveal"><span><b>B.Tech</b> Information Technology ’28</span><span><b>CGPA</b> 8.5 / 10</span><span><b>Based in</b> Ambur, India</span></div>
+    <div class="meta-row reveal"><span><b>B.Tech</b> Information Technology ’28</span><span><b>CGPA</b> 8.5 / 10</span><span><b>Based in</b> India</span></div>
     <div class="cta-row reveal"><a class="cta primary" href="/projects">View all projects</a><a class="cta" href="/resume.pdf">Download résumé (PDF)</a></div>
     <div class="scroll-cue reveal"><span class="line"></span> Scroll — the movement opens</div>
   </div></div></section>
@@ -240,7 +372,7 @@ HOME_BODY = """
 </main>
 """
 PAGES["index"] = page("index", "Mohammed Saque N — Portfolio | AI Builder & Researcher",
-                      BASE_DESC, "Home", HOME_BODY, body_class="", watch=True)
+                      BASE_DESC, "Home", HOME_BODY, body_class="", watch=True, motion="home")
 
 # ---------------- About ----------------
 ABOUT_BODY = """
@@ -253,8 +385,8 @@ ABOUT_BODY = """
   </div></div></section>
   <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
     <p class="eyebrow">The story</p>
-    <h2>From Ambur,<br><em>for the world.</em></h2>
-    <p>Based in Ambur, India, Saque studies at C. Abdul Hakeem College of Engineering and Technology, Melvisharam (B.Tech IT, 2024–2028, CGPA 8.5/10) and is a NxtWave CCBP 4.0 Fellow. His work sits where applied AI meets real operations: voice-scam defence, logistics receivables, export documents, royalties, cloud billing and startup go-to-market.</p>
+    <h2>From India,<br><em>for the world.</em></h2>
+    <p>Based in India, Saque studies at C. Abdul Hakeem College of Engineering and Technology, Melvisharam (B.Tech IT, 2024–2028, CGPA 8.5/10) and is a NxtWave CCBP 4.0 Fellow. His work sits where applied AI meets real operations: voice-scam defence, logistics receivables, export documents, royalties, cloud billing and startup go-to-market.</p>
     <p>He does not build demos and call them products. Each of the six products in the collection ships as a complete, installable, multi-page application — brand, header and footer, settings, privacy and terms — and each one is live on the web right now.</p>
     <p>Alongside the products: malware analysis and cybersecurity, competitive hackathons, and research accepted for Springer Lecture Notes in Networks and Systems. The goal is unambiguous — build at the level of the best AI companies in the world, and keep shipping until the work speaks for itself.</p>
     <div class="facts">
@@ -650,7 +782,7 @@ RESUME_BODY = """
     <p class="eyebrow reveal">Résumé · Print-friendly</p>
     <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
     <div class="rule reveal"></div>
-    <p class="lede reveal">B.Tech Information Technology · 2024–2028 · CGPA 8.5/10 · Ambur, India · saquen6666@gmail.com · linkedin.com/in/md-saque-n- · github.com/Saque6666</p>
+    <p class="lede reveal">B.Tech Information Technology · 2024–2028 · CGPA 8.5/10 · India · saquen6666@gmail.com · linkedin.com/in/md-saque-n- · github.com/Saque6666</p>
     <div class="cta-row no-print"><a class="cta primary" href="/resume.pdf">Download PDF</a><button class="cta" type="button" onclick="window.print()">Print this page</button></div>
   </div></div></section>
   <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:820px">
@@ -854,6 +986,24 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () { /* offline support is best-effort */ });
   });
 }
+
+/* Success stats: count plain-integer stats up once (v1.0.4, additive) */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.stat .big').forEach(function (el) {
+    var text = el.textContent.trim();
+    var target = parseInt(text, 10);
+    if (String(target) !== text || target <= 0) return;
+    var start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 900);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();
 '''
 
 # ---------------- write everything ----------------
@@ -903,7 +1053,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v1';\n"
+        "const CACHE='saque-portfolio-v2';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
@@ -923,7 +1073,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.2)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.4)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "

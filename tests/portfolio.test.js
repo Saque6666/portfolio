@@ -71,13 +71,17 @@ test('no cinematic button', () => {
   assert.ok(!/scroll-cinematic|btn-cinematic/i.test(all));
 });
 
-test('watch-only: watch code only on home, Three.js vendored locally with CDN fallback', () => {
+test('watch-only: watch code only on home, Three.js via promise loader with CDN fallback', () => {
   assert.ok(exists('assets/vendor/three.min.js'), 'vendored three.min.js missing');
   assert.ok(fs.statSync(path.join(ROOT, 'assets/vendor/three.min.js')).size > 100000);
   assert.ok(read('index.html').includes('assets/vendor/three.min.js'));
   assert.ok(read('index.html').includes('cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js'),
     'home must fall back to the identical vendored file from the repo if the local file is absent');
-  assert.ok(read('assets/js/watch.js').includes('__tries'), 'watch must wait/retry for THREE before giving up');
+  assert.ok(read('index.html').includes('cdn.jsdelivr.net/gh/Saque6666/portfolio@f076be3/assets/vendor/three.min.js'),
+    'home must have a second pinned-commit CDN fallback');
+  assert.ok(read('index.html').includes('window.__threeReady'), 'home must define the __threeReady loader promise');
+  assert.ok(read('assets/js/watch.js').includes('__threeReady'), 'watch must boot from the __threeReady promise, with no arbitrary retry timeout');
+  assert.ok(!read('assets/js/watch.js').includes('__tries'), 'old 10-second retry window must be gone');
   assert.ok(read('index.html').includes('id="stage"'), 'home must have the watch stage');
   for (const p of PAGES.filter((x) => x !== 'index')) {
     assert.ok(!read(`${p}.html`).includes('id="stage"'), `${p} must not carry the 3D stage`);
@@ -138,6 +142,35 @@ test('honest labels present', () => {
   assert.ok(all.includes('practice simulation'));
   assert.ok(all.includes('ephemeral demo storage'));
   assert.ok(all.includes('no real cloud connectors'));
+});
+
+test('no Ambur anywhere in portfolio text', () => {
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n')
+    + read('assets/js/main.js') + read('assets/js/watch.js') + read('assets/css/style.css');
+  assert.ok(!/ambur/i.test(all), 'Ambur still present in portfolio text');
+  assert.ok(all.includes('Based in India'), 'home must say Based in India');
+});
+
+test('each page has its own distinct motion', () => {
+  const motions = new Set();
+  for (const p of PAGES) {
+    const m = read(`${p}.html`).match(/data-motion="([^"]+)"/);
+    assert.ok(m, `${p} missing data-motion`);
+    motions.add(m[1]);
+  }
+  assert.equal(motions.size, PAGES.length, 'every page must have a distinct data-motion value');
+  const css = read('assets/css/style.css');
+  for (const m of ['about', 'skills', 'projects', 'experience', 'research', 'videos', 'success', 'contact']) {
+    assert.ok(css.includes(`data-motion="${m}"`), `no distinct motion rules for ${m}`);
+  }
+});
+
+test('watch luxury polish present, service worker cache bumped', () => {
+  const watch = read('assets/js/watch.js');
+  assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
+  assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
+  assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
+  assert.ok(read('sw.js').includes('saque-portfolio-v2'), 'service worker cache must be v2 so stale pages are purged');
 });
 
 test('vercel.json rewrites cover every route', () => {

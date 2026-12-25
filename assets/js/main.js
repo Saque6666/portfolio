@@ -166,3 +166,21 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () { /* offline support is best-effort */ });
   });
 }
+
+/* Success stats: count plain-integer stats up once (v1.0.4, additive) */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.stat .big').forEach(function (el) {
+    var text = el.textContent.trim();
+    var target = parseInt(text, 10);
+    if (String(target) !== text || target <= 0) return;
+    var start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 900);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+})();

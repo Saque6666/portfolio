@@ -1,17 +1,17 @@
 
-window.addEventListener("load",function(){var __tries=0;function __boot(){
+function __bootWatch(){
 "use strict";
 var errBox=document.getElementById('err');
 function showErr(m){errBox.style.display='block';errBox.textContent='3D scene note: '+m;}
 window.addEventListener('error',function(e){if(e.message)showErr(e.message);});
-if(!window.THREE){if(++__tries<40){setTimeout(__boot,250);return;}showErr('Three.js failed to load. The portfolio content is fully readable.');document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});return;}
+if(!window.THREE){showErr('Three.js failed to load. The portfolio content is fully readable.');document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});return;}
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var stage=document.getElementById('stage');
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.05));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.22;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=false;
 stage.appendChild(renderer.domElement);
@@ -21,24 +21,24 @@ var camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,100);
 camera.position.set(0,0.4,13.5);
 try{var pmrem=new THREE.PMREMGenerator(renderer);
   scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}
-var key=new THREE.DirectionalLight(0xfff1d6,2.6);key.position.set(6,8,9);key.castShadow=false;
+var key=new THREE.DirectionalLight(0xfff1d6,3.1);key.position.set(6,8,9);key.castShadow=false;
 key.shadow.mapSize.set(512,512);scene.add(key);
 var rim=new THREE.DirectionalLight(0x9db8ff,1.5);rim.position.set(-8,3,-6);scene.add(rim);
-var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);
+var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);var glow=new THREE.PointLight(0xffd98a,26,26,1.6);glow.position.set(4,5,6);scene.add(glow);
 scene.add(new THREE.AmbientLight(0x35322c,0.9));
 
 var M={
-  steel:new THREE.MeshStandardMaterial({color:0xd7dade,metalness:1,roughness:0.22}),
+  steel:new THREE.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:0.16}),
   steelBrush:new THREE.MeshStandardMaterial({color:0x9fa4ac,metalness:1,roughness:0.36}),
   steelDark:new THREE.MeshStandardMaterial({color:0x55585f,metalness:1,roughness:0.38}),
-  gold:new THREE.MeshStandardMaterial({color:0xc9a45c,metalness:1,roughness:0.26}),
-  goldBright:new THREE.MeshStandardMaterial({color:0xe8cf9a,metalness:1,roughness:0.15}),
+  gold:new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.22}),
+  goldBright:new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12}),
   brass:new THREE.MeshStandardMaterial({color:0xa87f3f,metalness:1,roughness:0.34}),
   plate:new THREE.MeshStandardMaterial({color:0x8f8574,metalness:0.95,roughness:0.45}),
   blued:new THREE.MeshStandardMaterial({color:0x2b4a8f,metalness:1,roughness:0.25}),
-  ruby:new THREE.MeshPhysicalMaterial({color:0xc40f35,metalness:0.1,roughness:0.12,clearcoat:1}),
+  ruby:new THREE.MeshPhysicalMaterial({color:0xd3123d,metalness:0.1,roughness:0.08,clearcoat:1,clearcoatRoughness:0.05,emissive:0x30000a,emissiveIntensity:0.5}),
   black:new THREE.MeshStandardMaterial({color:0x101014,metalness:0.6,roughness:0.5}),
-  crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.03,transparent:true,opacity:0.16,clearcoat:1,side:THREE.DoubleSide,depthWrite:false})
+  crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,transparent:true,opacity:0.12,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})
 };
 function latheZ(points,mat,seg){
   var pts=points.map(function(p){return new THREE.Vector2(p[0],p[1]);});
@@ -85,9 +85,9 @@ var dialTex=canvasTex(1024,function(ctx,s){
   var grad=ctx.createRadialGradient(cx,cy,60,cx,cy,cx);
   grad.addColorStop(0,'#1d2129');grad.addColorStop(0.62,'#12151c');grad.addColorStop(1,'#090b10');
   ctx.fillStyle=grad;ctx.fillRect(0,0,s,s);
-  for(var r=40;r<cx;r+=7){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  for(var r=40;r<cx;r+=4){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
     ctx.strokeStyle='rgba(201,164,92,'+(r%28<7?0.13:0.05)+')';ctx.lineWidth=1;ctx.stroke();}
-  for(var i=0;i<360;i+=2){var a=i*Math.PI/180;
+  for(var i=0;i<360;i+=1){var a=i*Math.PI/180;
     ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*cx,cy+Math.sin(a)*cx);
     ctx.strokeStyle='rgba(255,255,255,'+(i%4===0?0.028:0.008)+')';ctx.stroke();}
   for(var m=0;m<60;m++){var ma=m/60*Math.PI*2,big=m%5===0;
@@ -251,7 +251,7 @@ var hourHand,minHand,secHand;
 (function(){
   var dial=disc(1.84,0.07,M.steelDark);dial.position.z=0.16;dialP.group.add(dial);
   var face=new THREE.Mesh(new THREE.CircleGeometry(1.84,96),
-    new THREE.MeshStandardMaterial({map:dialTex,metalness:0.35,roughness:0.42}));
+    new THREE.MeshStandardMaterial({map:dialTex,metalness:0.4,roughness:0.3}));
   face.position.z=0.198;face.receiveShadow=true;dialP.group.add(face);
   for(var i=0;i<12;i++){
     if(i===6||i===3)continue;
@@ -442,4 +442,5 @@ function frame(){
   }catch(err){showErr(err.message||String(err));}
 }
 frame();
-} setTimeout(__boot,30);});
+}
+if(window.__threeReady && typeof window.__threeReady.then==='function'){window.__threeReady.then(function(){setTimeout(__bootWatch,30);}).catch(function(){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='3D scene note: Three.js failed to load. The portfolio content is fully readable.';}document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});});}else{window.addEventListener('load',function(){setTimeout(__bootWatch,30);});}

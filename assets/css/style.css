@@ -277,7 +277,7 @@ details.deep .deep-body a{color:var(--gold2)}
 }
 
 
-/* ---- multi-page additions (v1.0.2) ---- */
+/* ---- multi-page additions (v1.0.4) ---- */
 body{background:var(--bg)}
 body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}
@@ -323,4 +323,77 @@ table.resume-table th{font-family:ui-monospace,Menlo,Consolas,monospace;font-siz
   .page-hero{padding:120px 20px 30px}
   .page-section{padding:30px 20px 48px}
   .nav-links a{font-size:11.5px;padding:11px 7px}
+}
+
+/* ---- distinct motion per page (v1.0.4, additive only) ----
+   Same layout, same content, same design tokens. Each page's hero and its
+   signature block enter differently, so no two pages feel like the same
+   template. All motion is CSS keyframes (+ one tiny count-up in main.js);
+   the Home 3D watch is untouched. Disabled under prefers-reduced-motion. */
+@keyframes drawRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.93) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes stackDrop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes slideAlt{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes unfold{from{opacity:0;transform:scaleY(.94) translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(201,164,92,.45)}70%{box-shadow:0 0 0 24px rgba(201,164,92,0)}100%{box-shadow:0 0 0 0 rgba(201,164,92,0)}}
+@keyframes btnGlow{0%,100%{box-shadow:0 0 0 0 rgba(201,164,92,.35)}50%{box-shadow:0 0 22px 2px rgba(201,164,92,.45)}}
+@keyframes slowFade{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
+body[data-motion] .page-hero .rule{transform-origin:left}
+body[data-motion="about"] .page-hero .reveal.in{animation:riseL 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="about"] .page-hero .rule{animation:drawRule 1.1s .45s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="about"] .page-hero .col>*:nth-child(1){animation-delay:.02s}
+body[data-motion="about"] .page-hero .col>*:nth-child(2){animation-delay:.14s}
+body[data-motion="about"] .page-hero .col>*:nth-child(4){animation-delay:.3s}
+body[data-motion="skills"] .page-hero .reveal.in{animation:riseZ 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="skills"] .stack .layer{animation:stackDrop .65s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="skills"] .stack .layer:nth-child(1){animation-delay:.05s}
+body[data-motion="skills"] .stack .layer:nth-child(2){animation-delay:.16s}
+body[data-motion="skills"] .stack .layer:nth-child(3){animation-delay:.27s}
+body[data-motion="skills"] .stack .layer:nth-child(4){animation-delay:.38s}
+body[data-motion="skills"] .stack .layer:nth-child(5){animation-delay:.49s}
+body[data-motion="skills"] .skill-detail .chips .chip{animation:popIn .45s both}
+body[data-motion="projects"] .page-hero .reveal.in{animation:riseR 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="projects"] .card-grid .proj{animation:popIn .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="projects"] .card-grid .proj:nth-child(1){animation-delay:.05s}
+body[data-motion="projects"] .card-grid .proj:nth-child(2){animation-delay:.12s}
+body[data-motion="projects"] .card-grid .proj:nth-child(3){animation-delay:.19s}
+body[data-motion="projects"] .card-grid .proj:nth-child(4){animation-delay:.26s}
+body[data-motion="projects"] .card-grid .proj:nth-child(5){animation-delay:.33s}
+body[data-motion="projects"] .card-grid .proj:nth-child(6){animation-delay:.4s}
+body[data-motion="projects"] .card-grid .proj:nth-child(7){animation-delay:.47s}
+body[data-motion="projects"] .card-grid .proj:nth-child(8){animation-delay:.54s}
+body[data-motion="projects"] .card-grid .proj:nth-child(9){animation-delay:.61s}
+body[data-motion="projects"] .card-grid .proj:nth-child(10){animation-delay:.68s}
+body[data-motion="experience"] .page-hero .reveal.in{animation:riseL 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="experience"] .timeline .row{animation:slideAlt .7s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="experience"] .timeline .row:nth-child(1){animation-delay:.05s}
+body[data-motion="experience"] .timeline .row:nth-child(2){animation-delay:.14s}
+body[data-motion="experience"] .timeline .row:nth-child(3){animation-delay:.23s}
+body[data-motion="experience"] .timeline .row:nth-child(4){animation-delay:.32s}
+body[data-motion="experience"] .timeline .row:nth-child(5){animation-delay:.41s}
+body[data-motion="experience"] .timeline .row:nth-child(6){animation-delay:.5s}
+body[data-motion="experience"] .timeline .row:nth-child(7){animation-delay:.59s}
+body[data-motion="experience"] .timeline .row:nth-child(8){animation-delay:.68s}
+body[data-motion="research"] .page-hero .reveal.in{animation:rise .95s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="research"] .page-section .panel{transform-origin:top;animation:unfold .8s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="research"] .page-hero .rule{animation:drawRule 1.2s .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="videos"] .page-hero .reveal.in{animation:riseZ 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="videos"] .play-disc{animation:pulseRing 2.6s ease-out infinite}
+body[data-motion="videos"] .feature-demo{animation:popIn .8s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .page-hero .reveal.in{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .stat{animation:popIn .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .stat:nth-child(1){animation-delay:.05s}
+body[data-motion="success"] .stat:nth-child(2){animation-delay:.16s}
+body[data-motion="success"] .stat:nth-child(3){animation-delay:.27s}
+body[data-motion="success"] .stat:nth-child(4){animation-delay:.38s}
+body[data-motion="contact"] .page-hero .reveal.in{animation:riseR 1s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="contact"] .form-field{animation:riseL .6s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="contact"] .form-field:nth-child(1){animation-delay:.05s}
+body[data-motion="contact"] .form-field:nth-child(2){animation-delay:.14s}
+body[data-motion="contact"] .form-field:nth-child(3){animation-delay:.23s}
+body[data-motion="contact"] .form-field:nth-child(4){animation-delay:.32s}
+body[data-motion="contact"] .btn[type="submit"]{animation:btnGlow 2.6s ease-in-out infinite}
+body[data-motion="resume"] .page-hero .reveal.in,body[data-motion="privacy"] .page-hero .reveal.in,body[data-motion="terms"] .page-hero .reveal.in{animation:slowFade 1.2s ease both}
+@media (prefers-reduced-motion:reduce){
+  body[data-motion] .page-hero .reveal.in,body[data-motion] .stack .layer,body[data-motion] .card-grid .proj,body[data-motion] .timeline .row,body[data-motion] .page-section .panel,body[data-motion] .play-disc,body[data-motion] .feature-demo,body[data-motion] .stat,body[data-motion] .form-field,body[data-motion] .btn[type="submit"],body[data-motion] .page-hero .rule{animation:none}
 }

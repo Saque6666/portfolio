@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body class="">
+<body class="" data-motion="home">
 <div id="stage" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div><div id="err" role="alert"></div>
 <nav><a class="brand" href="/">SAQUE<span>.</span></a><div class="nav-links"><a href="/" class="active" aria-current="page">Home</a><a href="/about" class="">About</a><a href="/skills" class="">Skills</a><a href="/projects" class="">Projects</a><a href="/experience" class="">Experience</a><a href="/research" class="">Research</a><a href="/videos" class="">Videos</a><a href="/success" class="">Success</a><a href="/contact" class="">Contact</a></div></nav>
 
@@ -28,7 +28,7 @@
     <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
     <div class="rule reveal"></div>
     <p class="lede reveal">I build production AI products the way a watchmaker builds a movement — every part engineered, every part accountable. Six live products, a Springer-accepted research paper, and hackathon wins, assembled below piece by piece.</p>
-    <div class="meta-row reveal"><span><b>B.Tech</b> Information Technology ’28</span><span><b>CGPA</b> 8.5 / 10</span><span><b>Based in</b> Ambur, India</span></div>
+    <div class="meta-row reveal"><span><b>B.Tech</b> Information Technology ’28</span><span><b>CGPA</b> 8.5 / 10</span><span><b>Based in</b> India</span></div>
     <div class="cta-row reveal"><a class="cta primary" href="/projects">View all projects</a><a class="cta" href="/resume.pdf">Download résumé (PDF)</a></div>
     <div class="scroll-cue reveal"><span class="line"></span> Scroll — the movement opens</div>
   </div></div></section>
@@ -100,11 +100,27 @@
   </div></div></section>
 </main>
 
-<footer><div class="footer-links"><a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a><a href="/success">Success</a><a href="/contact">Contact</a><a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.2<br><span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.2 — gold luxury-watch edition</span></footer>
+<footer><div class="footer-links"><a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a><a href="/success">Success</a><a href="/contact">Contact</a><a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.4<br><span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.4 — gold luxury-watch edition</span></footer>
 <div class="controls" role="group" aria-label="Watch controls"><span class="ctl-label">Exploded view</span><input id="explode" type="range" min="0" max="1000" value="0" aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too"><span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>
 <script src="/assets/js/main.js" defer></script>
-<script>function __threeCDN(){if(window.THREE)return;var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js";s.onerror=function(){window.__threeFailed=true;};document.head.appendChild(s);}</script>
-<script src="/assets/vendor/three.min.js" onerror="__threeCDN()"></script>
+<script>
+window.__threeReady = new Promise(function (resolve, reject) {
+  var urls = ["/assets/vendor/three.min.js",
+    "https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js",
+    "https://cdn.jsdelivr.net/gh/Saque6666/portfolio@f076be3/assets/vendor/three.min.js"];
+  var i = 0;
+  function next() {
+    if (window.THREE) { resolve(); return; }
+    if (i >= urls.length) { reject(new Error("Three.js failed to load")); return; }
+    var s = document.createElement("script");
+    s.src = urls[i++];
+    s.onload = function () { if (window.THREE) resolve(); else next(); };
+    s.onerror = function () { next(); };
+    document.head.appendChild(s);
+  }
+  next();
+});
+</script>
 <script src="/assets/js/watch.js" defer></script>
 </body>
 </html>
