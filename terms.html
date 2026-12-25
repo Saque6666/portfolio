@@ -16,12 +16,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=110">
+<link rel="stylesheet" href="/assets/css/style.css?v=120">
 </head>
 <body class="subpage" data-motion="terms">
-
+<div id="stage" data-mode="bg" title="The 3D luxury watch — The movement — drag to spin 360°" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div><div id="err" role="alert"></div>
 <nav><a class="brand" href="/">SAQUE<span>.</span></a><div class="nav-links"><a href="/" class="">Home</a><a href="/about" class="">About</a><a href="/skills" class="">Skills</a><a href="/projects" class="">Projects</a><a href="/experience" class="">Experience</a><a href="/research" class="">Research</a><a href="/videos" class="">Videos</a><a href="/success" class="">Success</a><a href="/contact" class="active" aria-current="page">Contact</a></div></nav>
-<div class="mini-watch" role="img" aria-label="The 3D luxury watch — drag to spin it 360 degrees, scroll to open the movement"><div id="stage" data-mode="mini" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div><div id="err" role="alert"></div><div class="watch-caption">The movement — drag to spin 360°</div><div class="controls" role="group" aria-label="Watch controls"><span class="ctl-label">Exploded view</span><input id="explode" type="range" min="0" max="1000" value="0" aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too"><button id="spinToggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button><span class="ctl-hint">Drag the watch to spin it 360°</span><span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div></div>
 
 <main>
   <section class="page-hero"><div class="wrap"><div class="col">
@@ -40,9 +39,9 @@
   </div></div></section>
 </main>
 
-<footer><div class="footer-links"><a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a><a href="/success">Success</a><a href="/contact">Contact</a><a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p><p class="footer-sub">Portfolio v1.1.0 — gold luxury-watch edition</p></footer>
-
-<script src="/assets/js/main.js?v=110" defer></script>
+<footer><div class="footer-links"><a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a><a href="/projects">Projects</a><a href="/experience">Experience</a><a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a><a href="/success">Success</a><a href="/contact">Contact</a><a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p><p class="footer-sub">Portfolio v1.2.0 — gold luxury-watch edition</p></footer>
+<div class="controls" role="group" aria-label="Watch controls"><span class="ctl-label">Exploded view</span><input id="explode" type="range" min="0" max="1000" value="0" aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too"><button id="spinToggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button><span class="ctl-hint">Drag the watch to spin it 360°</span><span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>
+<script src="/assets/js/main.js?v=120" defer></script>
 <script>
 window.__threeReady = new Promise(function (resolve, reject) {
   var urls = ["/assets/vendor/three.min.js",
@@ -61,6 +60,6 @@ window.__threeReady = new Promise(function (resolve, reject) {
   next();
 });
 </script>
-<script src="/assets/js/watch.js?v=110" defer></script>
+<script src="/assets/js/watch.js?v=120" defer></script>
 </body>
 </html>

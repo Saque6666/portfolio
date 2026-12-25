@@ -71,7 +71,7 @@ test('no cinematic button', () => {
   assert.ok(!/scroll-cinematic|btn-cinematic/i.test(all));
 });
 
-test('watch on every page v1.1.0: same 3D watch in a compact hero banner on all 11 subpages', () => {
+test('watch as background on every page v1.2.0: same 3D watch, fixed behind the content like Home', () => {
   assert.ok(exists('assets/vendor/three.min.js'), 'vendored three.min.js missing');
   assert.ok(fs.statSync(path.join(ROOT, 'assets/vendor/three.min.js')).size > 100000);
   for (const p of PAGES) {
@@ -84,30 +84,41 @@ test('watch on every page v1.1.0: same 3D watch in a compact hero banner on all 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=110'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=120'), `${p} must load watch.js cache-busted`);
+    // No top banner anywhere: the watch must not be a block in the flow.
+    assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
+    assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
+    assert.ok(!html.includes('watch-caption'), `${p} must not have a banner caption`);
   }
-  // Home keeps the full-screen watch; subpages carry the compact hero banner.
+  // Home keeps the full-screen watch; subpages carry the same stage as a
+  // fixed background (data-mode="bg"), with the fixed controls pill.
   assert.ok(read('index.html').includes('<div id="stage" aria-hidden="true"></div>'), 'home must keep the full-screen stage');
   for (const p of PAGES.filter((x) => x !== 'index')) {
     const html = read(`${p}.html`);
-    assert.ok(html.includes('class="mini-watch"'), `${p} must carry the mini-watch hero banner`);
-    assert.ok(html.includes('data-mode="mini"'), `${p} stage must be in mini mode`);
-    assert.ok(html.includes('watch-caption'), `${p} must have a watch caption`);
+    assert.ok(html.includes('<div id="stage" data-mode="bg"'), `${p} stage must be in bg mode`);
+    assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
   }
   const watch = read('assets/js/watch.js');
   assert.ok(watch.includes('__threeReady'), 'watch must boot from the __threeReady promise, with no arbitrary retry timeout');
   assert.ok(!watch.includes('__tries'), 'old 10-second retry window must be gone');
-  assert.ok(watch.includes("dataset.mode==='mini'"), 'watch.js must detect mini mode');
-  assert.ok(watch.includes('stageSize()'), 'watch.js must size the renderer to the banner in mini mode');
-  assert.ok(watch.includes('mini?0.72'), 'mini watch must be scaled to fit the banner');
-  assert.ok(watch.includes('mini?0:'), 'mini watch must be centred, not side-travelling');
+  assert.ok(watch.includes("dataset.mode==='bg'"), 'watch.js must detect bg mode');
+  assert.ok(watch.includes('bg?(mobile?0:2.4)'), 'bg watch must park to the right, not side-travel with scroll');
+  assert.ok(watch.includes('bg?(mobile?0.38:0.62)'), 'bg watch must be smaller and subtler than Home');
+  // Drag must reach the watch: main sits above the fixed stage, so a
+  // canvas-only listener never fires -- a mouse drag starting on
+  // non-interactive page area must also spin it.
+  assert.ok(watch.includes("window.addEventListener('pointerdown'"), 'window-level drag start missing');
+  assert.ok(watch.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label')"), 'drag must exclude interactive elements');
+  assert.ok(!watch.includes("dataset.mode==='mini'"), 'mini mode must be gone');
+  assert.ok(!watch.includes('mini?'), 'no mini-mode branches may remain in watch.js');
   for (const part of ['Sapphire Crystal', 'Gold Bezel', 'Movement', 'Dial & Hands', 'balance']) {
     assert.ok(watch.includes(part), `watch scene missing part: ${part}`);
   }
   const css = read('assets/css/style.css');
-  assert.ok(css.includes('.mini-watch'), 'mini-watch banner CSS missing');
-  assert.ok(css.includes('.mini-watch #stage'), 'mini stage must be absolute inside the banner, not fixed');
-  assert.ok(css.includes('.mini-watch .controls'), 'mini controls must sit inside the banner');
+  assert.ok(!css.includes('.mini-watch'), 'mini-watch banner CSS must be gone');
+  assert.ok(css.includes('body.subpage #stage{opacity:'), 'subpage background watch must be dimmed/subtle');
+  assert.ok(css.includes('.subpage .page-hero .col{background:rgba(10,10,13,.72)'), 'subpage hero text must sit on a translucent panel over the watch');
+  assert.ok(css.includes('body[data-motion="home"] footer,body.subpage footer{padding-bottom:120px}'), 'footer clearance must cover subpages with the fixed controls pill too');
 });
 
 test('projects page: 10 projects, search + all four filters', () => {
@@ -187,7 +198,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v8'), 'service worker cache must be v4 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v4 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -196,7 +207,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.1.0'), 'footer must say v1.1.0');
+  assert.ok(all.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(!all.includes('v1.0.9'), 'no stale v1.0.9 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -221,7 +232,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   // Heavier watch motion: intro dolly, mouse parallax, breathing, faster gears
   assert.ok(watch.includes('introE'), 'watch cinematic intro missing');
   assert.ok(watch.includes('mouseX*0.14'), 'watch mouse parallax missing');
-  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.1.0: bigger)');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing scale missing (v1.2.0: bigger)');
   assert.ok(watch.includes('*(1+e*1.4)'), 'gears must accelerate as the movement opens');
   // Reduced-motion still respected
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced-motion guard missing');
@@ -241,7 +252,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.1\.0/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.2\.0/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -261,7 +272,7 @@ test('vercel.json rewrites cover every route', () => {
   }
 });
 
-test('living motion v1.1.0: continuous, unmistakable animation on every page', () => {
+test('living motion v1.2.0: continuous, unmistakable animation on every page', () => {
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
   const watch = read('assets/js/watch.js');
@@ -281,16 +292,16 @@ test('living motion v1.1.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v8'), 'service worker cache must be v6');
+  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v6');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=110'), 'stylesheet must be cache-busted with ?v=110');
-  assert.ok(all.includes('main.js?v=110'), 'main.js must be cache-busted with ?v=110');
+  assert.ok(all.includes('style.css?v=120'), 'stylesheet must be cache-busted with ?v=120');
+  assert.ok(all.includes('main.js?v=120'), 'main.js must be cache-busted with ?v=120');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
 });
 
-test('sticky footer v1.1.0: footer pinned to the viewport bottom on short pages', () => {
+test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages', () => {
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
   // Production sticky-footer pattern: flex column body, growing main,
@@ -299,9 +310,9 @@ test('sticky footer v1.1.0: footer pinned to the viewport bottom on short pages'
   assert.ok(css.includes('main{flex:1 0 auto;width:100%}'), 'main must grow to fill the viewport');
   assert.ok(css.includes('footer{margin-top:auto;flex-shrink:0;width:100%'), 'footer must be pushed to the bottom with margin-top:auto');
   assert.ok(!css.includes('footer{position:fixed'), 'footer must not be position:fixed');
-  // The old 120px bottom padding cleared the fixed watch-controls pill on
-  // Home only; other pages get normal padding so the footer is not detached.
-  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), '120px footer clearance must apply to Home only');
+  // The 120px bottom padding clears the fixed watch-controls pill, which
+  // Home and every subpage carry since v1.2.0.
+  assert.ok(css.includes('body[data-motion="home"] footer,body.subpage footer{padding-bottom:120px}'), '120px footer clearance must apply to Home and subpages with the fixed controls pill');
   // One matching animation only: slow gold thread on the footer hairline +
   // footer rising in via the existing reveal observer.
   assert.ok(css.includes('@keyframes footerThread'), 'footer gold-thread keyframes missing');
@@ -312,12 +323,12 @@ test('sticky footer v1.1.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.1\.0/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.2\.0/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
 
-test('full 360-degree watch rotation v1.1.0: continuous turntable, drag persists, spin toggle', () => {
+test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists, spin toggle', () => {
   const watch = read('assets/js/watch.js');
   const home = read('index.html');
   const css = read('assets/css/style.css');
@@ -343,9 +354,9 @@ test('full 360-degree watch rotation v1.1.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.1.0'), 'footer must say v1.1.0');
-  assert.ok(home.includes('watch.js?v=110'), 'watch.js must be cache-busted with ?v=110');
-  assert.ok(read('sw.js').includes('saque-portfolio-v8'), 'service worker cache must be v7');
+  assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
+  assert.ok(home.includes('watch.js?v=120'), 'watch.js must be cache-busted with ?v=120');
+  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v7');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');

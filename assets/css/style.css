@@ -591,8 +591,8 @@ body[data-motion="resume"] .page-hero .rule,body[data-motion="privacy"] .page-he
    tall, main grows to fill the space, footer is pushed to the bottom
    with margin-top:auto. position:fixed was NOT used (it would overlap
    content). The old 120px bottom padding existed only to clear the
-   fixed watch-controls pill on Home, so it now applies to Home only;
-   every other page gets normal padding. One matching animation only:
+   fixed watch-controls pill, so it now applies to Home and to every
+   subpage (both carry the fixed pill since v1.2.0). One matching animation only:
    a slow gold thread sweeping the footer's top hairline (same gold,
    same language as the .rule and the entrance veil), plus the footer
    rising in through the existing reveal observer when it enters view.
@@ -601,7 +601,7 @@ html{min-height:100%}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 main{flex:1 0 auto;width:100%}
 footer{margin-top:auto;flex-shrink:0;width:100%;padding:34px 6vw 48px;border-top:1px solid rgba(201,164,92,.18);background:linear-gradient(180deg,rgba(201,164,92,.05),transparent 70%)}
-body[data-motion="home"] footer{padding-bottom:120px}
+body[data-motion="home"] footer,body.subpage footer{padding-bottom:120px}
 footer::before{content:"";position:absolute;top:-1px;left:0;height:1px;width:100%;background:linear-gradient(90deg,transparent,rgba(201,164,92,.9),transparent);background-size:200% 100%;animation:footerThread 7s linear infinite}
 @keyframes footerThread{from{background-position:200% 0}to{background-position:-200% 0}}
 footer.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
@@ -622,27 +622,22 @@ footer.in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
   .controls .ctl-hint{display:none}
 }
 
-/* ---- watch on every page (v1.1.0, additive only) ----
-   Compact hero banner carrying the SAME 3D watch on every subpage:
-   480px tall (380px on small screens), full width, below the nav and
-   above the page hero. The stage/vignette/labels/error/controls live
-   INSIDE the banner (absolute, not fixed), so the watch never covers
-   page text and the footer needs no extra clearance. Same gold
-   language as Home; caption is the page's own line. Disabled under
-   prefers-reduced-motion only via the watch itself (reduced-motion
-   visitors get drag, no auto-turntable). */
-.mini-watch{position:relative;height:480px;overflow:hidden;z-index:3;border-bottom:1px solid rgba(201,164,92,.18);background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.14),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(70,80,110,.16),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)}
-.mini-watch #stage{position:absolute;inset:0;z-index:0}
-.mini-watch .vignette{position:absolute;inset:0;z-index:1}
-.mini-watch #labels{position:absolute;inset:0;z-index:2}
-.mini-watch #err{position:absolute;left:12px;right:12px;bottom:64px;z-index:5}
-.mini-watch .controls{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:10}
-.mini-watch .watch-caption{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 10px #000;white-space:nowrap;pointer-events:none}
+/* ---- watch as background on subpages (v1.2.0, replaces v1.1.0 banner) ----
+   The v1.1.0 banner was a 480px block in the flow, so the
+   watch headed the top of every subpage and pushed content down. Now
+   the subpage stage is the SAME fixed full-screen background as Home
+   (global #stage: position:fixed inset:0, content in main at z-index 3
+   scrolls over it). It is only dimmed (opacity .6, .45 on small screens)
+   and the hero column gets the same translucent panel Home/mobile use,
+   so text stays readable over the movement. The fixed controls pill is
+   shared with Home (global .controls), so it is not restyled here.
+   Print: hide the background watch, like the controls. */
+body.subpage #stage{opacity:.6}
+body.subpage #stage canvas{opacity:1}
+.subpage .page-hero .col{background:rgba(10,10,13,.72);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 @media (max-width:820px){
-  .mini-watch{height:380px}
-  .mini-watch .watch-caption{font-size:9.5px;letter-spacing:.18em}
-  .mini-watch .controls .ctl-hint{display:none}
+  body.subpage #stage{opacity:.45}
 }
 @media print{
-  .mini-watch{display:none}
+  body.subpage #stage,body.subpage #labels,body.subpage .vignette{display:none}
 }
