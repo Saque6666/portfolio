@@ -170,7 +170,47 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v2'), 'service worker cache must be v2 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v3'), 'service worker cache must be v3 so stale pages are purged');
+});
+
+test('heavy cinematic animation v1.0.5 present, content preserved', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const watch = read('assets/js/watch.js');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // Version + cache bump
+  assert.ok(all.includes('v1.0.5'), 'footer must say v1.0.5');
+  assert.ok(!all.includes('v1.0.4'), 'no stale v1.0.4 version text');
+  // Entrance veil, scroll progress, cursor glow, back-to-top chrome
+  assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
+  assert.ok(css.includes('#scrollProgress'), 'scroll progress bar CSS missing');
+  assert.ok(css.includes('#cursorGlow'), 'cursor glow CSS missing');
+  assert.ok(css.includes('#backTop'), 'back-to-top CSS missing');
+  assert.ok(main.includes("bar.id = 'scrollProgress'"), 'scroll progress element not created in JS');
+  assert.ok(main.includes("topBtn.id = 'backTop'"), 'back-to-top button not created in JS');
+  assert.ok(main.includes("glow.id = 'cursorGlow'"), 'cursor glow element not created in JS');
+  // True scroll-driven reveals, not reveal-everything-on-load
+  assert.ok(main.includes('IntersectionObserver'), 'scroll reveals must use IntersectionObserver');
+  assert.ok(!main.includes("document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });"),
+    'old reveal-everything-on-load must be gone');
+  // Hero parallax + magnetic tilt + page-exit fade
+  assert.ok(main.includes('heroCol'), 'hero parallax missing');
+  assert.ok(main.includes('perspective(900px)'), 'magnetic 3D tilt missing');
+  assert.ok(main.includes('page-leaving'), 'page-exit fade missing');
+  // Per-page heavy signatures
+  for (const sig of ['productCascade', 'panelSlide', 'chipIn', 'timelineDraw', 'sealSpin', 'discFloat', 'statFlash', 'contactIn', 'docFade']) {
+    assert.ok(css.includes(sig), `missing per-page heavy signature ${sig}`);
+  }
+  // Heavier watch motion: intro dolly, mouse parallax, breathing, faster gears
+  assert.ok(watch.includes('introE'), 'watch cinematic intro missing');
+  assert.ok(watch.includes('mouseX*0.14'), 'watch mouse parallax missing');
+  assert.ok(watch.includes('Math.sin(t*1.1)*0.012'), 'watch breathing scale missing');
+  assert.ok(watch.includes('*(1+e*1.4)'), 'gears must accelerate as the movement opens');
+  // Reduced-motion still respected
+  assert.ok(css.includes('prefers-reduced-motion'), 'reduced-motion guard missing');
+  // Nothing forbidden added
+  assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
+  assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
 });
 
 test('vercel.json rewrites cover every route', () => {

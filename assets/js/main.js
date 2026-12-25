@@ -1,7 +1,32 @@
 "use strict";
 /* Shared behaviour for every portfolio page. No backend, no tracking. */
 window.__resumeScrollDrive = function () {};
-document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+/* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
+   into view, staggered within each section, instead of all at once. */
+(function () {
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      var siblings = el.parentElement ? Array.prototype.slice.call(el.parentElement.querySelectorAll('.reveal')) : [el];
+      var idx = siblings.indexOf(el);
+      el.style.transitionDelay = (Math.min(idx, 5) * 90) + 'ms';
+      el.classList.add('in');
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  reveals.forEach(function (el) { io.observe(el); });
+  /* Safety: if anything is still hidden after 3s (e.g. observer never
+     fires), reveal it rather than leaving content invisible. */
+  setTimeout(function () {
+    reveals.forEach(function (el) { if (!el.classList.contains('in')) el.classList.add('in'); });
+  }, 3000);
+})();
 
 /* Skill layers */
 document.querySelectorAll('.layer').forEach(function (btn) {
@@ -167,20 +192,98 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* Success stats: count plain-integer stats up once (v1.0.4, additive) */
+/* Success stats count-up lives in the heavy chrome block below (v1.0.5:
+   slower, grander 1.6s count-up). Kept here as a no-op anchor so the
+   original 900ms loop does not race it. */
+
+/* ---- Heavy cinematic chrome (v1.0.5, additive) ----
+   Scroll-progress bar, cursor glow, back-to-top, hero parallax,
+   magnetic 3D tilt on cards, and a short page-exit fade on internal
+   navigation. Pure chrome: no content, links or layout change. */
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  /* Scroll progress + back-to-top, one rAF loop. */
+  var bar = document.createElement('div');
+  bar.id = 'scrollProgress';
+  document.body.appendChild(bar);
+  var topBtn = document.createElement('button');
+  topBtn.id = 'backTop';
+  topBtn.type = 'button';
+  topBtn.setAttribute('aria-label', 'Back to top');
+  topBtn.textContent = '↑';
+  document.body.appendChild(topBtn);
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  var heroCol = document.querySelector('.hero .col, .page-hero .col');
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+      topBtn.classList.toggle('show', scrollY > 700);
+      if (heroCol && scrollY < innerHeight) {
+        heroCol.style.transform = 'translateY(' + (scrollY * 0.18) + 'px)';
+        heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  /* Cursor glow follows the pointer (fine pointers only). */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    var glow = document.createElement('div');
+    glow.id = 'cursorGlow';
+    document.body.appendChild(glow);
+    var gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy;
+    window.addEventListener('pointermove', function (e) {
+      tx = e.clientX; ty = e.clientY; glow.style.opacity = '1';
+    }, { passive: true });
+    (function glowLoop() {
+      gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12;
+      glow.style.left = gx + 'px'; glow.style.top = gy + 'px';
+      requestAnimationFrame(glowLoop);
+    })();
+  }
+  /* Magnetic 3D tilt on cards (desktop pointers only). */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.proj, .product, .pillar, .layer').forEach(function (card) {
+      card.classList.add('tilt');
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+        var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
+      });
+      card.addEventListener('pointerleave', function () { card.style.transform = ''; });
+    });
+  }
+  /* Short exit fade before internal navigation, so page changes feel
+     cinematic instead of instant. Same-tab links only. */
+  document.querySelectorAll('a[href^="/"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var href = a.getAttribute('href');
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+      if (href.charAt(0) !== '/' || href.indexOf('.pdf') > -1) return;
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { window.location.href = href; }, 260);
+    });
+  });
+  /* Success stats: run the count-up slower and grander (v1.0.5). */
   document.querySelectorAll('.stat .big').forEach(function (el) {
-    var text = el.textContent.trim();
-    var target = parseInt(text, 10);
-    if (String(target) !== text || target <= 0) return;
+    var target = parseInt(el.textContent.trim(), 10);
+    if (isNaN(target) || target <= 0) return;
     var start = null;
-    function tick(ts) {
+    function tick2(ts) {
       if (!start) start = ts;
-      var p = Math.min(1, (ts - start) / 900);
-      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) requestAnimationFrame(tick);
+      var p = Math.min(1, (ts - start) / 1600);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 4))));
+      if (p < 1) requestAnimationFrame(tick2);
     }
-    requestAnimationFrame(tick);
+    requestAnimationFrame(tick2);
   });
 })();

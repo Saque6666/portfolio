@@ -74,6 +74,39 @@ for _old, _new in WATCH_POLISH:
     assert _old in WATCH_JS, "watch polish target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch heavy motion (v1.0.5, additive): a cinematic intro (camera dollies
+# in while the watch spins up from a smaller scale), mouse parallax on the
+# watch and camera, a slow breathing scale, stronger sway, gears that
+# accelerate as the movement opens, and a livelier balance wheel and dust.
+# Same parts, same geometry, same disassembly — nothing removed.
+WATCH_HEAVY = [
+    ("window.addEventListener('pointerup',function(){dragging=false;});",
+     "window.addEventListener('pointerup',function(){dragging=false;});\n"
+     "window.addEventListener('pointermove',function(e){mouseX=(e.clientX/innerWidth-0.5)*2;mouseY=(e.clientY/innerHeight-0.5)*2;},{passive:true});"),
+    ("var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false;",
+     "var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;"),
+    ("gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1);});",
+     "gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});"),
+    ("if(balance)balance.rotation.z=Math.sin(t*9)*0.85;",
+     "if(balance)balance.rotation.z=Math.sin(t*9)*0.85+Math.sin(t*4.3)*0.12;"),
+    ("var sway=reduced?0:Math.sin(t*0.45)*0.05;",
+     "var sway=reduced?0:Math.sin(t*0.45)*0.09;"),
+    ("watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08));",
+     "var intro=reduced?1:Math.min(1,elapsed/1.8),introE=1-Math.pow(1-intro,3);\n"
+     "    watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.012));"),
+    ("watch.rotation.y=-0.38+e*0.55+dragY+sway;",
+     "watch.rotation.y=-0.38+e*0.55+dragY+sway+(1-introE)*-1.1+mouseX*0.14;"),
+    ("watch.rotation.x=0.14-e*0.22+dragX;",
+     "watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;"),
+    ("camera.position.z=(mobile?16:13.4)-e*1.1;",
+     "camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;"),
+    ("if(dust){dust.rotation.z=t*0.008;dust.position.y=Math.sin(t*0.12)*0.3;}",
+     "if(dust){dust.rotation.z=t*0.02;dust.position.y=Math.sin(t*0.12)*0.3;}"),
+]
+for _old, _new in WATCH_HEAVY:
+    assert _old in WATCH_JS, "watch heavy target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -218,6 +251,140 @@ body[data-motion="resume"] .page-hero .reveal.in,body[data-motion="privacy"] .pa
 }
 """
 
+# ---- heavy cinematic animation (v1.0.5, additive only) ----
+# No content, pages, links or design tokens change. This layer only adds:
+# a gold entrance veil, true scroll-driven reveals (staggered per section),
+# hero parallax, magnetic 3D-tilt cards, a scroll-progress bar, cursor glow
+# and back-to-top (all created/wired by main.js), plus per-page heavy
+# signatures. Everything is disabled under prefers-reduced-motion.
+CSS_HEAVY = """
+html{scroll-behavior:smooth}
+body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:linear-gradient(180deg,#08080a 0%,#0d0a06 55%,#08080a 100%);animation:veilOut 1.15s cubic-bezier(.7,0,.2,1) .05s both}
+body::before{box-shadow:inset 0 0 0 1px rgba(201,164,92,.0)}
+@keyframes veilOut{0%{opacity:1;transform:translateY(0)}55%{opacity:1}100%{opacity:0;transform:translateY(-100%)}}
+body.page-leaving{animation:pageOut .28s ease-in both}
+@keyframes pageOut{to{opacity:0;transform:translateY(10px) scale(.995)}}
+#scrollProgress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:95;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#c9a45c,#f2ddab,#c9a45c);box-shadow:0 0 14px rgba(201,164,92,.8)}
+#cursorGlow{position:fixed;top:0;left:0;width:560px;height:560px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(201,164,92,.13),rgba(201,164,92,.04) 42%,transparent 68%);transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
+#backTop{display:none;position:fixed;right:18px;bottom:24px;z-index:40;width:50px;height:50px;border-radius:50%;border:1px solid var(--gold);background:rgba(12,12,15,.9);color:var(--gold2);font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .35s,transform .35s,box-shadow .35s;backdrop-filter:blur(10px)}
+#backTop.show{display:block;opacity:1;pointer-events:auto;transform:none}
+#backTop:hover{box-shadow:0 0 24px rgba(201,164,92,.5)}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.in{animation:riseHeavy 1s cubic-bezier(.16,.7,.2,1) both}
+@keyframes riseHeavy{0%{opacity:0;transform:translateY(34px) scale(.985)}60%{opacity:1}100%{opacity:1;transform:none}}
+.hero .col,.page-hero .col{will-change:transform}
+nav{animation:navDrop .9s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes navDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+h1,h2{will-change:transform}
+.page-hero h1,.hero h1{animation:heroTitle 1.2s cubic-bezier(.16,.7,.2,1) .2s both}
+@keyframes heroTitle{0%{opacity:0;transform:translateY(46px);letter-spacing:.12em}100%{opacity:1;transform:none}}
+.page-hero .rule,.hero .rule{animation:ruleSweep 1.4s cubic-bezier(.2,.7,.2,1) .55s both}
+@keyframes ruleSweep{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
+.eyebrow{animation:eyebrowIn 1s ease .35s both}
+@keyframes eyebrowIn{from{opacity:0;letter-spacing:.5em}to{opacity:1}}
+.cta,.contact-links a{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s,background .3s,filter .3s}
+.cta:hover,.contact-links a:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 22px rgba(201,164,92,.28);border-color:var(--gold)}
+.cta.primary:hover{filter:brightness(1.12)}
+.tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+.tilt:hover{border-color:rgba(201,164,92,.75);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.25),0 0 34px rgba(201,164,92,.18)}
+.tilt .go,.tilt h3{transform:translateZ(24px)}
+.chip{position:relative;overflow:hidden}
+.chip::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(242,221,171,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s}
+.chip:hover::after{transform:translateX(120%)}
+.layer{transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s,background .35s}
+.layer:hover{transform:translateX(8px) scale(1.01);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.layer.active{box-shadow:0 0 0 1px rgba(201,164,92,.5),0 18px 44px rgba(0,0,0,.5),0 0 30px rgba(201,164,92,.16);animation:layerGlow 3s ease-in-out infinite}
+@keyframes layerGlow{0%,100%{box-shadow:0 0 0 1px rgba(201,164,92,.5),0 18px 44px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 1px rgba(242,221,171,.85),0 18px 44px rgba(0,0,0,.5),0 0 44px rgba(201,164,92,.32)}}
+.proj,.product,.pillar{transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s}
+.proj:hover,.product:hover{transform:translateY(-8px);border-color:rgba(201,164,92,.8);box-shadow:0 28px 64px rgba(0,0,0,.62),0 0 36px rgba(201,164,92,.2)}
+.fact{transition:transform .35s,border-color .35s}
+.fact:hover{transform:translateY(-4px);border-color:rgba(201,164,92,.6)}
+/* Home: hero products cascade + scroll cue */
+body[data-motion="home"] .products .product{animation:productCascade .9s cubic-bezier(.16,.7,.2,1) both}
+body[data-motion="home"] .products .product:nth-child(1){animation-delay:.05s}
+body[data-motion="home"] .products .product:nth-child(2){animation-delay:.14s}
+body[data-motion="home"] .products .product:nth-child(3){animation-delay:.23s}
+body[data-motion="home"] .products .product:nth-child(4){animation-delay:.32s}
+body[data-motion="home"] .products .product:nth-child(5){animation-delay:.41s}
+body[data-motion="home"] .products .product:nth-child(6){animation-delay:.5s}
+@keyframes productCascade{from{opacity:0;transform:translateY(40px) rotateX(10deg)}to{opacity:1;transform:none}}
+body[data-motion="home"] .scroll-cue .line::after{animation-duration:1.6s}
+body[data-motion="home"] .meta-row span{animation:metaIn .8s ease both}
+body[data-motion="home"] .meta-row span:nth-child(2){animation-delay:.18s}
+body[data-motion="home"] .meta-row span:nth-child(3){animation-delay:.36s}
+@keyframes metaIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* About: panel slides in from the right with a gold edge sweep */
+body[data-motion="about"] .page-section .panel{animation:panelSlide 1.1s cubic-bezier(.16,.7,.2,1) both}
+@keyframes panelSlide{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+body[data-motion="about"] .fact{animation:factIn .7s ease both}
+body[data-motion="about"] .fact:nth-child(2){animation-delay:.12s}
+body[data-motion="about"] .fact:nth-child(3){animation-delay:.24s}
+body[data-motion="about"] .fact:nth-child(4){animation-delay:.36s}
+body[data-motion="about"] .fact:nth-child(5){animation-delay:.48s}
+body[data-motion="about"] .fact:nth-child(6){animation-delay:.6s}
+@keyframes factIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* Skills: layers cascade down, chips shimmer in */
+body[data-motion="skills"] .stack .layer{animation-duration:.8s}
+body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(2){animation-delay:.06s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(3){animation-delay:.12s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(4){animation-delay:.18s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(5){animation-delay:.24s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(6){animation-delay:.3s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(7){animation-delay:.36s}
+body[data-motion="skills"] .skill-detail .chips .chip:nth-child(8){animation-delay:.42s}
+@keyframes chipIn{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
+/* Projects: cards rise with a 3D flip-in; dialog zooms */
+body[data-motion="projects"] .card-grid .proj{animation-duration:.85s}
+body[data-motion="projects"] dialog#projDialog{animation:dlgZoom .45s cubic-bezier(.16,.7,.2,1) both}
+@keyframes dlgZoom{from{opacity:0;transform:scale(.92) translateY(24px)}to{opacity:1;transform:none}}
+body[data-motion="projects"] .filter-btn{transition:transform .25s,background .25s,color .25s,border-color .25s}
+body[data-motion="projects"] .filter-btn:hover{transform:translateY(-2px) scale(1.04)}
+/* Experience: timeline draws itself, rows alternate in */
+body[data-motion="experience"] .timeline{position:relative}
+body[data-motion="experience"] .timeline::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),rgba(201,164,92,.15));transform-origin:top;animation:timelineDraw 1.8s cubic-bezier(.2,.7,.2,1) .3s both}
+@keyframes timelineDraw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+body[data-motion="experience"] .timeline .row{animation-duration:.85s}
+body[data-motion="experience"] .timeline .row:nth-child(even){animation-name:slideAltR}
+@keyframes slideAltR{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+/* Research: paper panel unfolds like a document, gold seal rotates in */
+body[data-motion="research"] .page-section .panel{animation-duration:1s}
+body[data-motion="research"] .page-section .panel::after{content:"";position:absolute;top:18px;right:18px;width:54px;height:54px;border-radius:50%;border:2px solid rgba(201,164,92,.7);background:radial-gradient(circle at 35% 30%,rgba(242,221,171,.5),rgba(201,164,92,.12) 70%);animation:sealSpin 1.4s cubic-bezier(.16,.7,.2,1) .5s both}
+@keyframes sealSpin{from{opacity:0;transform:scale(.4) rotate(-160deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+/* Videos: play disc breathes, demo cards lift on hover */
+body[data-motion="videos"] .play-disc{animation:pulseRing 2.2s ease-out infinite,discFloat 5s ease-in-out infinite}
+@keyframes discFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+body[data-motion="videos"] .feature-demo{animation-duration:1s}
+/* Success: stats slam in with a gold flash, timeline rows stagger */
+body[data-motion="success"] .stat{animation-duration:.8s}
+body[data-motion="success"] .stat .big{animation:statFlash 1.6s ease .4s both}
+@keyframes statFlash{0%{color:#f2ddab;text-shadow:0 0 26px rgba(242,221,171,.9)}100%{text-shadow:none}}
+body[data-motion="success"] .timeline .row{animation:slideAlt .8s cubic-bezier(.2,.7,.2,1) both}
+/* Contact: fields rise in sequence, submit button breathes gold */
+body[data-motion="contact"] .form-field{animation-duration:.8s}
+body[data-motion="contact"] .contact-links a{animation:contactIn .7s ease both}
+body[data-motion="contact"] .contact-links a:nth-child(2){animation-delay:.1s}
+body[data-motion="contact"] .contact-links a:nth-child(3){animation-delay:.2s}
+body[data-motion="contact"] .contact-links a:nth-child(4){animation-delay:.3s}
+body[data-motion="contact"] .contact-links a:nth-child(5){animation-delay:.4s}
+@keyframes contactIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+/* Resume / Privacy / Terms: slow cinematic fade with a drawing rule */
+body[data-motion="resume"] .page-section,body[data-motion="privacy"] .page-section,body[data-motion="terms"] .page-section{animation:docFade 1.4s ease both}
+@keyframes docFade{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (max-width:820px){
+  body::before{animation-duration:.8s}
+  .reveal{transform:translateY(18px)}
+  #cursorGlow{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body::before,body.page-leaving,.reveal,.reveal.in,nav,.page-hero h1,.hero h1,.page-hero .rule,.hero .rule,.eyebrow,body[data-motion] .products .product,body[data-motion] .meta-row span,body[data-motion] .fact,body[data-motion] .skill-detail .chips .chip,body[data-motion] dialog#projDialog,body[data-motion] .timeline::before,body[data-motion] .page-section .panel::after,body[data-motion] .play-disc,body[data-motion] .stat .big,body[data-motion] .contact-links a,body[data-motion] .page-section{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  #scrollProgress,#cursorGlow{display:none}
+}
+"""
+
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
        ("Projects", "/projects"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
@@ -237,8 +404,8 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
-          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.4<br>'
-          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.4 — gold luxury-watch edition</span></footer>')
+          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.5<br>'
+          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.5 — gold luxury-watch edition</span></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -821,7 +988,32 @@ PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)
 MAIN_JS = r'''"use strict";
 /* Shared behaviour for every portfolio page. No backend, no tracking. */
 window.__resumeScrollDrive = function () {};
-document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+/* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
+   into view, staggered within each section, instead of all at once. */
+(function () {
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      var siblings = el.parentElement ? Array.prototype.slice.call(el.parentElement.querySelectorAll('.reveal')) : [el];
+      var idx = siblings.indexOf(el);
+      el.style.transitionDelay = (Math.min(idx, 5) * 90) + 'ms';
+      el.classList.add('in');
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  reveals.forEach(function (el) { io.observe(el); });
+  /* Safety: if anything is still hidden after 3s (e.g. observer never
+     fires), reveal it rather than leaving content invisible. */
+  setTimeout(function () {
+    reveals.forEach(function (el) { if (!el.classList.contains('in')) el.classList.add('in'); });
+  }, 3000);
+})();
 
 /* Skill layers */
 document.querySelectorAll('.layer').forEach(function (btn) {
@@ -987,21 +1179,99 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-/* Success stats: count plain-integer stats up once (v1.0.4, additive) */
+/* Success stats count-up lives in the heavy chrome block below (v1.0.5:
+   slower, grander 1.6s count-up). Kept here as a no-op anchor so the
+   original 900ms loop does not race it. */
+
+/* ---- Heavy cinematic chrome (v1.0.5, additive) ----
+   Scroll-progress bar, cursor glow, back-to-top, hero parallax,
+   magnetic 3D tilt on cards, and a short page-exit fade on internal
+   navigation. Pure chrome: no content, links or layout change. */
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+  /* Scroll progress + back-to-top, one rAF loop. */
+  var bar = document.createElement('div');
+  bar.id = 'scrollProgress';
+  document.body.appendChild(bar);
+  var topBtn = document.createElement('button');
+  topBtn.id = 'backTop';
+  topBtn.type = 'button';
+  topBtn.setAttribute('aria-label', 'Back to top');
+  topBtn.textContent = '↑';
+  document.body.appendChild(topBtn);
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  var heroCol = document.querySelector('.hero .col, .page-hero .col');
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+      topBtn.classList.toggle('show', scrollY > 700);
+      if (heroCol && scrollY < innerHeight) {
+        heroCol.style.transform = 'translateY(' + (scrollY * 0.18) + 'px)';
+        heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
+      }
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  /* Cursor glow follows the pointer (fine pointers only). */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    var glow = document.createElement('div');
+    glow.id = 'cursorGlow';
+    document.body.appendChild(glow);
+    var gx = innerWidth / 2, gy = innerHeight / 2, tx = gx, ty = gy;
+    window.addEventListener('pointermove', function (e) {
+      tx = e.clientX; ty = e.clientY; glow.style.opacity = '1';
+    }, { passive: true });
+    (function glowLoop() {
+      gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12;
+      glow.style.left = gx + 'px'; glow.style.top = gy + 'px';
+      requestAnimationFrame(glowLoop);
+    })();
+  }
+  /* Magnetic 3D tilt on cards (desktop pointers only). */
+  if (window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.proj, .product, .pillar, .layer').forEach(function (card) {
+      card.classList.add('tilt');
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+        var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
+      });
+      card.addEventListener('pointerleave', function () { card.style.transform = ''; });
+    });
+  }
+  /* Short exit fade before internal navigation, so page changes feel
+     cinematic instead of instant. Same-tab links only. */
+  document.querySelectorAll('a[href^="/"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var href = a.getAttribute('href');
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+      if (href.charAt(0) !== '/' || href.indexOf('.pdf') > -1) return;
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(function () { window.location.href = href; }, 260);
+    });
+  });
+  /* Success stats: run the count-up slower and grander (v1.0.5). */
   document.querySelectorAll('.stat .big').forEach(function (el) {
-    var text = el.textContent.trim();
-    var target = parseInt(text, 10);
-    if (String(target) !== text || target <= 0) return;
+    var target = parseInt(el.textContent.trim(), 10);
+    if (isNaN(target) || target <= 0) return;
     var start = null;
-    function tick(ts) {
+    function tick2(ts) {
       if (!start) start = ts;
-      var p = Math.min(1, (ts - start) / 900);
-      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) requestAnimationFrame(tick);
+      var p = Math.min(1, (ts - start) / 1600);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 4))));
+      if (p < 1) requestAnimationFrame(tick2);
     }
-    requestAnimationFrame(tick);
+    requestAnimationFrame(tick2);
   });
 })();
 '''
@@ -1013,7 +1283,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -1053,7 +1323,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v2';\n"
+        "const CACHE='saque-portfolio-v3';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
@@ -1073,7 +1343,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.4)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.5)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "

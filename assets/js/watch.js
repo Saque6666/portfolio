@@ -355,6 +355,7 @@ window.addEventListener('pointermove',function(e){
   dragX=Math.max(-0.55,Math.min(0.55,dragX+dy*0.005));
 });
 window.addEventListener('pointerup',function(){dragging=false;});
+window.addEventListener('pointermove',function(e){mouseX=(e.clientX/innerWidth-0.5)*2;mouseY=(e.clientY/innerHeight-0.5)*2;},{passive:true});
 
 function scrollProgress(){
   var max=document.documentElement.scrollHeight-innerHeight;
@@ -380,7 +381,7 @@ window.addEventListener('resize',function(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
-var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false;
+var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;
 function pad(n){return (n<10?'0':'')+n;}
 function frame(){
   requestAnimationFrame(frame);
@@ -404,8 +405,8 @@ function frame(){
       s.mesh.position.copy(s.base).addScaledVector(s.dir,2.6*e);
       s.mesh.rotation.z=s.spin*e;s.mesh.rotation.x=e*2.2;
     });
-    gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1);});
-    if(balance)balance.rotation.z=Math.sin(t*9)*0.85;
+    gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});
+    if(balance)balance.rotation.z=Math.sin(t*9)*0.85+Math.sin(t*4.3)*0.12;
     var now=new Date();
     var sec=now.getSeconds()+now.getMilliseconds()/1000;
     var min=now.getMinutes()+sec/60,hr=(now.getHours()%12)+min/60;
@@ -416,17 +417,18 @@ function frame(){
     if(!dragging){dragY+=velY;velY*=0.94;dragY*=0.995;dragX*=0.995;}
     var side=keyframe(p,X_KEYS);
     var targetX=mobile?0:side*3.0,targetY=mobile?3.2:0;
-    var sway=reduced?0:Math.sin(t*0.45)*0.05;
+    var sway=reduced?0:Math.sin(t*0.45)*0.09;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
-    watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08));
-    watch.rotation.y=-0.38+e*0.55+dragY+sway;
-    watch.rotation.x=0.14-e*0.22+dragX;
+    var intro=reduced?1:Math.min(1,elapsed/1.8),introE=1-Math.pow(1-intro,3);
+    watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.012));
+    watch.rotation.y=-0.38+e*0.55+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
+    watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
-    camera.position.z=(mobile?16:13.4)-e*1.1;
+    camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
     var dust=scene.getObjectByName('dust');
-    if(dust){dust.rotation.z=t*0.008;dust.position.y=Math.sin(t*0.12)*0.3;}
+    if(dust){dust.rotation.z=t*0.02;dust.position.y=Math.sin(t*0.12)*0.3;}
     renderer.render(scene,camera);
     var showLabels=e>0.45&&!mobile;
     parts.forEach(function(part){
