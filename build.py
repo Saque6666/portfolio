@@ -164,6 +164,56 @@ for _old, _new in WATCH_360:
     assert _old in WATCH_JS, "watch 360 target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch on every page (v1.1.0, additive): the watch animation only ever
+# appeared on Home -- the other 11 pages never loaded Three.js at all
+# (the test suite even asserted that). Now every subpage carries the
+# SAME 3D watch, in a compact hero banner (mini mode): same scene,
+# same parts, same disassembly, same 360-degree turntable and drag --
+# only the renderer is sized to the banner instead of the full window,
+# the watch is centred (no side-to-side scroll travel) and scaled to
+# fit the banner, and part labels are positioned inside the banner.
+# No new 3D objects, no content change.
+WATCH_MINI = [
+    ("var stage=document.getElementById('stage');",
+     "var stage=document.getElementById('stage');\n"
+     "var mini=stage&&stage.dataset&&stage.dataset.mode==='mini';\n"
+     "function stageSize(){if(mini){var r=stage.getBoundingClientRect();"
+     "return{w:Math.max(320,r.width||innerWidth),h:Math.max(300,r.height||innerHeight)};}"
+     "return{w:innerWidth,h:innerHeight};}"),
+    ("renderer.setSize(innerWidth,innerHeight);",
+     "var _ss0=stageSize();renderer.setSize(_ss0.w,_ss0.h);"),
+    ("var camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,0.1,100);",
+     "var camera=new THREE.PerspectiveCamera(38,_ss0.w/_ss0.h,0.1,100);"),
+    ("window.addEventListener('resize',function(){\n"
+     "  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();\n"
+     "  renderer.setSize(innerWidth,innerHeight);\n"
+     "});",
+     "window.addEventListener('resize',function(){\n"
+     "  var _sr=stageSize();camera.aspect=_sr.w/_sr.h;camera.updateProjectionMatrix();\n"
+     "  renderer.setSize(_sr.w,_sr.h);\n"
+     "});"),
+    ("degraded=true;renderer.setPixelRatio(0.72);renderer.setSize(innerWidth,innerHeight);",
+     "degraded=true;renderer.setPixelRatio(0.72);var _sd=stageSize();renderer.setSize(_sd.w,_sd.h);"),
+    ("var p=scrollProgress(),mobile=innerWidth<821;",
+     "var p=scrollProgress(),mobile=(mini?stageSize().w:innerWidth)<821;"),
+    ("var targetX=mobile?0:side*3.0,targetY=mobile?3.2:0;",
+     "var targetX=mini?0:(mobile?0:side*3.0),targetY=mini?0:(mobile?3.2:0);"),
+    ("watch.scale.setScalar((mobile?0.46:0.84)*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));",
+     "watch.scale.setScalar((mini?0.72:(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));"),
+    ("    var showLabels=e>0.45&&!mobile;",
+     "    var showLabels=e>0.45&&!mobile;\n"
+     "    var _lw=mini?stageSize().w:innerWidth,_lh=mini?stageSize().h:innerHeight;"),
+    ("      part.el.style.left=((tmpV.x*0.5+0.5)*innerWidth)+'px';\n"
+     "      part.el.style.top=((-tmpV.y*0.5+0.5)*innerHeight-26)+'px';",
+     "      part.el.style.left=((tmpV.x*0.5+0.5)*_lw)+'px';\n"
+     "      part.el.style.top=((-tmpV.y*0.5+0.5)*_lh-26)+'px';"),
+]
+for _old, _new in WATCH_MINI:
+    assert _old in WATCH_JS, "watch mini target not found: " + _old[:60]
+    # count=1: renderer.setSize occurs twice (boot + resize handler); the
+    # boot one is the first, the resize handler is replaced separately.
+    WATCH_JS = WATCH_JS.replace(_old, _new, 1)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -547,6 +597,34 @@ CSS_360 = """
 }
 """
 
+
+CSS_MINI = """
+/* ---- watch on every page (v1.1.0, additive only) ----
+   Compact hero banner carrying the SAME 3D watch on every subpage:
+   480px tall (380px on small screens), full width, below the nav and
+   above the page hero. The stage/vignette/labels/error/controls live
+   INSIDE the banner (absolute, not fixed), so the watch never covers
+   page text and the footer needs no extra clearance. Same gold
+   language as Home; caption is the page's own line. Disabled under
+   prefers-reduced-motion only via the watch itself (reduced-motion
+   visitors get drag, no auto-turntable). */
+.mini-watch{position:relative;height:480px;overflow:hidden;z-index:3;border-bottom:1px solid rgba(201,164,92,.18);background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.14),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(70,80,110,.16),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)}
+.mini-watch #stage{position:absolute;inset:0;z-index:0}
+.mini-watch .vignette{position:absolute;inset:0;z-index:1}
+.mini-watch #labels{position:absolute;inset:0;z-index:2}
+.mini-watch #err{position:absolute;left:12px;right:12px;bottom:64px;z-index:5}
+.mini-watch .controls{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:10}
+.mini-watch .watch-caption{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);text-shadow:0 1px 10px #000;white-space:nowrap;pointer-events:none}
+@media (max-width:820px){
+  .mini-watch{height:380px}
+  .mini-watch .watch-caption{font-size:9.5px;letter-spacing:.18em}
+  .mini-watch .controls .ctl-hint{display:none}
+}
+@media print{
+  .mini-watch{display:none}
+}
+"""
+
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
        ("Projects", "/projects"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
@@ -567,20 +645,50 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.0.9 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.1.0 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
 
+MINI_CAPTIONS = {
+    "about": "The movement, up close — drag to spin 360°",
+    "skills": "Every wheel in its place — drag to spin 360°",
+    "projects": "Six movements, running live — drag to spin 360°",
+    "experience": "Tested under pressure — drag to spin 360°",
+    "research": "Precision, piece by piece — drag to spin 360°",
+    "videos": "See it move — drag to spin 360°",
+    "success": "The movement, complete — drag to spin 360°",
+    "contact": "The movement is running — drag to spin 360°",
+    "privacy": "The movement — drag to spin 360°",
+    "terms": "The movement — drag to spin 360°",
+    "resume": "The movement — drag to spin 360°",
+}
+
 def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
-         watch=False, motion=""):
+         watch=False, motion="", watch_mode="full"):
     stage = ""
-    if watch:
+    mini_watch = ""
+    if watch and watch_mode == "mini":
+        mini_watch = ('<div class="mini-watch" role="img" aria-label="The 3D luxury watch — drag to spin it 360 degrees, scroll to open the movement">'
+                      '<div id="stage" data-mode="mini" aria-hidden="true"></div>'
+                      '<div class="vignette" aria-hidden="true"></div>'
+                      '<div id="labels" aria-hidden="true"></div>'
+                      '<div id="err" role="alert"></div>'
+                      f'<div class="watch-caption">{MINI_CAPTIONS.get(slug, "The movement — drag to spin 360°")}</div>'
+                      '<div class="controls" role="group" aria-label="Watch controls">'
+                      '<span class="ctl-label">Exploded view</span>'
+                      '<input id="explode" type="range" min="0" max="1000" value="0" '
+                      'aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too">'
+                      '<button id="spinToggle" type="button" aria-pressed="true" '
+                      'title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button>'
+                      '<span class="ctl-hint">Drag the watch to spin it 360°</span>'
+                      '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div></div>')
+    elif watch:
         stage = ('<div id="stage" aria-hidden="true"></div>'
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=109" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=110" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -588,7 +696,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                 '<button id="spinToggle" type="button" aria-pressed="true" '
                 'title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button>'
                 '<span class="ctl-hint">Drag the watch to spin it 360°</span>'
-                '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch else ""
+                '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch and watch_mode == "full" else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -607,15 +715,16 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=109">
+<link rel="stylesheet" href="/assets/css/style.css?v=110">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
 {header(active)}
+{mini_watch}
 {body}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=109" defer></script>
+<script src="/assets/js/main.js?v=110" defer></script>
 {scripts}
 </body>
 </html>
@@ -735,7 +844,7 @@ ABOUT_BODY = """
 """
 PAGES["about"] = page("about", "About — Mohammed Saque N",
                       "About Mohammed Saque N: B.Tech IT student, NxtWave Fellow, builder of six live AI products.",
-                      "About", ABOUT_BODY)
+                      "About", ABOUT_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Skills ----------------
 SKILLS_BODY = """
@@ -800,7 +909,7 @@ SKILLS_BODY = """
 """
 PAGES["skills"] = page("skills", "Skills — Mohammed Saque N",
                        "The full skill stack: languages, frameworks, AI/ML, data & cloud, cybersecurity, concepts and coursework.",
-                       "Skills", SKILLS_BODY)
+                       "Skills", SKILLS_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Projects ----------------
 PROJECTS_BODY = """
@@ -847,7 +956,7 @@ PROJECTS_BODY = """
 """
 PAGES["projects"] = page("projects", "Projects — Mohammed Saque N",
                          "All 10 projects: six live AI products, three earlier AI builds, and the Night Shift agent crew.",
-                         "Projects", PROJECTS_BODY)
+                         "Projects", PROJECTS_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Experience ----------------
 EXP_BODY = """
@@ -900,7 +1009,7 @@ EXP_BODY = """
 """
 PAGES["experience"] = page("experience", "Experience — Mohammed Saque N",
                            "Education, NxtWave fellowship, JPMorgan and Citi Forage simulations, hackathons and applications — stated honestly.",
-                           "Experience", EXP_BODY)
+                           "Experience", EXP_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Research ----------------
 RES_BODY = """
@@ -929,7 +1038,7 @@ RES_BODY = """
 """
 PAGES["research"] = page("research", "Research — Mohammed Saque N | ICMMCS 2027 Paper ID 30",
                          "ICMMCS 2027 Paper ID 30, accepted for Springer LNNS — reliability-based chemotherapy selection under cardiotoxicity constraints.",
-                         "Research", RES_BODY)
+                         "Research", RES_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Videos & Demos ----------------
 VID_BODY = """
@@ -980,7 +1089,7 @@ VID_BODY = """
 """
 PAGES["videos"] = page("videos", "Videos & Demos — Mohammed Saque N",
                        "Night Shift demo film on Loom and live demos of all six products.",
-                       "Videos", VID_BODY)
+                       "Videos", VID_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Success ----------------
 SUCCESS_BODY = """
@@ -1028,7 +1137,7 @@ SUCCESS_BODY = """
 """
 PAGES["success"] = page("success", "Success — Mohammed Saque N",
                         "The success record: Springer-accepted research, Hacktoberfest Chennai win, OpenAI buildathon selection, six live products.",
-                        "Success", SUCCESS_BODY)
+                        "Success", SUCCESS_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Contact ----------------
 CONTACT_BODY = """
@@ -1060,7 +1169,7 @@ CONTACT_BODY = """
 """
 PAGES["contact"] = page("contact", "Contact — Mohammed Saque N",
                         "Contact Mohammed Saque N — internships, collaborations, product pilots, research.",
-                        "Contact", CONTACT_BODY)
+                        "Contact", CONTACT_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Privacy / Terms ----------------
 PRIVACY_BODY = """
@@ -1083,7 +1192,7 @@ PRIVACY_BODY = """
 """
 PAGES["privacy"] = page("privacy", "Privacy Policy — Mohammed Saque N Portfolio",
                         "Privacy policy: this static portfolio collects nothing, tracks nothing, and stores nothing.",
-                        "Contact", PRIVACY_BODY)
+                        "Contact", PRIVACY_BODY, watch=True, watch_mode="mini")
 
 TERMS_BODY = """
 <main>
@@ -1105,7 +1214,7 @@ TERMS_BODY = """
 """
 PAGES["terms"] = page("terms", "Terms of Use — Mohammed Saque N Portfolio",
                       "Terms of use for Mohammed Saque N's portfolio.",
-                      "Contact", TERMS_BODY)
+                      "Contact", TERMS_BODY, watch=True, watch_mode="mini")
 
 # ---------------- Print-friendly résumé page ----------------
 RESUME_BODY = """
@@ -1147,7 +1256,7 @@ RESUME_BODY = """
 """
 PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)",
                        "Print-friendly résumé of Mohammed Saque N — education, skills, projects, research, awards.",
-                       "Contact", RESUME_BODY)
+                       "Contact", RESUME_BODY, watch=True, watch_mode="mini")
 
 # ---------------- shared JS ----------------
 MAIN_JS = r'''"use strict";
@@ -1488,7 +1597,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_MINI)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -1541,11 +1650,11 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v7';\n"
+        "const CACHE='saque-portfolio-v8';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
-        "/* network-first v1.0.9: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
+        "/* network-first v1.1.0: the old cache-first handler served stale CSS/JS to returning visitors, which is one reason new animation looked unchanged. Network first, cache only as offline fallback. */\n"
         "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(function(res){if(res.ok){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});}return res;}).catch(function(){return caches.match(e.request).then(function(r){return r||caches.match('/');});}));});\n")
     (ROOT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
@@ -1562,7 +1671,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.9)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.1.0)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "
