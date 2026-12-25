@@ -23,7 +23,7 @@ const LIVE_LINKS = [
   'https://github.com/zifshaka-source/build-in',
   'https://github.com/zifshaka-source/wayin',
   'https://github.com/Saque6666',
-  'https://www.linkedin.com/in/mohammed-saque-n',
+  'https://www.linkedin.com/in/md-saque-n-/',
 ];
 
 test('all pages exist', () => {

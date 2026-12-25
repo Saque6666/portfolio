@@ -231,7 +231,7 @@ HOME_BODY = """
     <div class="contact-links">
       <a class="primary" href="mailto:saquen6666@gmail.com">Email Saque</a>
       <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://www.linkedin.com/in/md-saque-n-/" target="_blank" rel="noopener">LinkedIn ↗</a>
       <a href="/projects">All projects</a>
       <a href="/videos">Videos &amp; demos</a>
     </div>
@@ -263,7 +263,7 @@ ABOUT_BODY = """
       <div class="fact"><div class="k">Focus</div><div class="v">Applied AI products<span>Agents · LLM systems · Security</span></div></div>
       <div class="fact"><div class="k">Availability</div><div class="v">Open to relocate<span>Internships &amp; collaborations, worldwide</span></div></div>
       <div class="fact"><div class="k">Email</div><div class="v">saquen6666@gmail.com<span>Replies personally</span></div></div>
-      <div class="fact"><div class="k">Elsewhere</div><div class="v">GitHub Saque6666<span>linkedin.com/in/mohammed-saque-n</span></div></div>
+      <div class="fact"><div class="k">Elsewhere</div><div class="v">GitHub Saque6666<span>linkedin.com/in/md-saque-n-</span></div></div>
     </div>
     <div class="cta-row"><a class="cta primary" href="/resume.pdf">Download résumé (PDF)</a><a class="cta" href="/projects">See the work</a><a class="cta" href="/contact">Get in touch</a></div>
   </div></div></section>
@@ -556,7 +556,7 @@ SUCCESS_BODY = """
     <div class="contact-links">
       <a class="primary" href="mailto:saquen6666@gmail.com">Email Saque</a>
       <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://www.linkedin.com/in/md-saque-n-/" target="_blank" rel="noopener">LinkedIn ↗</a>
       <a href="/projects">All projects</a>
     </div>
   </div></div></section>
@@ -587,7 +587,7 @@ CONTACT_BODY = """
     <div class="contact-links" style="margin-top:34px">
       <a class="primary" href="mailto:saquen6666@gmail.com">saquen6666@gmail.com</a>
       <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://www.linkedin.com/in/md-saque-n-/" target="_blank" rel="noopener">LinkedIn ↗</a>
       <a href="/resume.pdf">Résumé (PDF)</a>
     </div>
     <div class="install-bar" id="installBar"><button class="btn ghost" type="button" id="installBtn">Install this portfolio as an app</button></div>
@@ -650,7 +650,7 @@ RESUME_BODY = """
     <p class="eyebrow reveal">Résumé · Print-friendly</p>
     <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
     <div class="rule reveal"></div>
-    <p class="lede reveal">B.Tech Information Technology · 2024–2028 · CGPA 8.5/10 · Ambur, India · saquen6666@gmail.com · linkedin.com/in/mohammed-saque-n · github.com/Saque6666</p>
+    <p class="lede reveal">B.Tech Information Technology · 2024–2028 · CGPA 8.5/10 · Ambur, India · saquen6666@gmail.com · linkedin.com/in/md-saque-n- · github.com/Saque6666</p>
     <div class="cta-row no-print"><a class="cta primary" href="/resume.pdf">Download PDF</a><button class="cta" type="button" onclick="window.print()">Print this page</button></div>
   </div></div></section>
   <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:820px">
