@@ -1,0 +1,15 @@
+# Mohammed Saque N — Portfolio (v1.0.0)
+
+Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, preserved from the portfolio Space (v3 restored). The only 3D object is the fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with real time/date, living movement, ruby jewels, balance wheel, engraved case back, two-tone bracelet). Scroll disassembles it piece by piece with part labels; exploded-view slider; drag-to-rotate. No scroll/cinematic button, no ship, no aeroplane, no other 3D objects.
+
+Pages: Home, About, Skills, Projects, Experience, Research, Videos & Demos, Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored locally in `assets/vendor/three.min.js` — no CDN at runtime.
+
+Tests: `node --test tests/`
+
+## Honest labels
+
+- RakshaVaani family alert is a practice simulation.
+- LRLink / ExportDoc Copilot data is ephemeral demo storage without real auth/DB.
+- RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors.
+- ICMMCS 2027 paper accepted; registration pending organiser confirmation.
+- Applications listed only as submitted / under review; no outcomes claimed.

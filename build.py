@@ -1,0 +1,925 @@
+#!/usr/bin/env python3
+"""Generate Mohammed Saque N's multi-page portfolio from the restored v3
+Space design (gold + Cinzel luxury watch). Reuses the v3 CSS and the
+fully-modelled 3D watch scene verbatim; adds real separate pages."""
+import re, pathlib
+
+ROOT = pathlib.Path(__file__).parent
+V3 = pathlib.Path.home() / "workspace/ts-spaces/mohammed-saque-n-portfolio/index.html"
+v3 = V3.read_text()
+
+CSS = re.search(r"<style>(.*?)</style>", v3, re.S).group(1)
+WATCH_JS = re.search(
+    r'<script>\nwindow\.addEventListener\("load".*?</script>', v3, re.S).group(0)
+WATCH_JS = WATCH_JS.replace("<script>", "").replace("</script>", "")
+# watch script references assets/three.min.js; standalone path is assets/vendor/three.min.js (set in page)
+
+CSS_EXTRA = """
+/* ---- multi-page additions (v1.0.0) ---- */
+body{background:var(--bg)}
+body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
+.subpage main{position:relative;z-index:3}
+.page-hero{min-height:52svh;display:flex;align-items:flex-end;padding:150px 6vw 40px}
+.page-hero .col{max-width:720px}
+.page-section{padding:44px 6vw 64px}
+.page-section+.page-section{padding-top:0}
+.nav-links{overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a.active{color:var(--gold2);background:rgba(201,164,92,.14)}
+.search-box{width:100%;max-width:520px;display:block;background:rgba(13,13,16,.85);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:15px;padding:14px 22px;margin:22px 0 4px;outline:none}
+.search-box:focus{border-color:var(--gold)}
+.search-box::placeholder{color:var(--faint)}
+.empty-note{display:none;border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--dim);margin-top:18px}
+dialog#projDialog{background:#101014;color:var(--ink);border:1px solid var(--gold);border-radius:18px;max-width:640px;width:calc(100vw - 32px);padding:0}
+dialog#projDialog::backdrop{background:rgba(0,0,0,.7)}
+dialog#projDialog .dlg-body{padding:30px}
+dialog#projDialog h3{font-family:"Cinzel","Didot",Georgia,serif;font-size:26px;margin:8px 0 12px}
+dialog#projDialog p{line-height:1.7;color:#d8d0bf;font-size:15px}
+dialog#projDialog .dlg-close{float:right;background:none;border:1px solid var(--line);color:var(--gold2);border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer}
+.honest{border-left:3px solid var(--gold);background:rgba(201,164,92,.08);border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px;font-size:14px;line-height:1.65;color:#d8d0bf}
+.honest b{color:var(--gold2)}
+.form-field{margin-bottom:18px}
+.form-field label{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.form-field input,.form-field textarea,.form-field select{width:100%;background:rgba(13,13,16,.85);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:15px;padding:14px 16px;outline:none}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--gold)}
+.form-note{font-size:13.5px;color:var(--dim);line-height:1.6;margin-top:16px}
+table.resume-table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
+table.resume-table th,table.resume-table td{text-align:left;padding:12px 8px;border-top:1px solid rgba(201,164,92,.16);vertical-align:top}
+table.resume-table th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap;padding-right:20px}
+.timeline{margin-top:6px}
+.install-bar{display:none;margin-top:22px}
+.install-bar.show{display:flex}
+@media print{
+  nav,.controls,footer,.no-print,.cta-row{display:none!important}
+  body{background:#fff;color:#111}
+  .panel{background:#fff;border-color:#999;box-shadow:none}
+  .panel p,h1,h2,h3,.lede{color:#111}
+  .page-hero{min-height:auto;padding:20px 0}
+  .page-section{padding:20px 0}
+}
+@media (max-width:820px){
+  .page-hero{padding:120px 20px 30px}
+  .page-section{padding:30px 20px 48px}
+  .nav-links a{font-size:11.5px;padding:11px 7px}
+}
+"""
+
+NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
+       ("Projects", "/projects"), ("Experience", "/experience"),
+       ("Research", "/research"), ("Videos", "/videos"),
+       ("Success", "/success"), ("Contact", "/contact")]
+
+def header(active):
+    links = "".join(
+        f'<a href="{href}" class="{"active" if name == active else ""}"'
+        + (f' aria-current="page"' if name == active else "") + f'>{name}</a>'
+        for name, href in NAV)
+    return (f'<nav><a class="brand" href="/">SAQUE<span>.</span></a>'
+            f'<div class="nav-links">{links}</div></nav>')
+
+FOOTER = ('<footer><div class="footer-links">'
+          '<a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a>'
+          '<a href="/projects">Projects</a><a href="/experience">Experience</a>'
+          '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
+          '<a href="/success">Success</a><a href="/contact">Contact</a>'
+          '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
+          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.0<br>'
+          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.0 — gold luxury-watch edition</span></footer>')
+
+BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
+             "live AI products, Springer-accepted researcher, hackathon winner.")
+
+def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
+         watch=False):
+    stage = ""
+    if watch:
+        stage = ('<div id="stage" aria-hidden="true"></div>'
+                 '<div class="vignette" aria-hidden="true"></div>'
+                 '<div id="labels" aria-hidden="true"></div>'
+                 '<div id="err" role="alert"></div>')
+    scripts = '<script src="/assets/vendor/three.min.js" defer></script>\n<script src="/assets/js/watch.js" defer></script>' if watch else ""
+    controls = ('<div class="controls" role="group" aria-label="Watch controls">'
+                '<span class="ctl-label">Exploded view</span>'
+                '<input id="explode" type="range" min="0" max="1000" value="0" '
+                'aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too">'
+                '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#08080a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/assets/icons/icon.svg">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+{extra_head}</head>
+<body class="{body_class}">
+{stage}
+{header(active)}
+{body}
+{FOOTER}
+{controls}
+<script src="/assets/js/main.js" defer></script>
+{scripts}
+</body>
+</html>
+"""
+
+PAGES = {}
+
+# ---------------- Home (watch hero, preserved v3 sections) ----------------
+HOME_BODY = """
+<main id="top">
+  <section class="hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Portfolio · MMXXVI</p>
+    <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">I build production AI products the way a watchmaker builds a movement — every part engineered, every part accountable. Six live products, a Springer-accepted research paper, and hackathon wins, assembled below piece by piece.</p>
+    <div class="meta-row reveal"><span><b>B.Tech</b> Information Technology ’28</span><span><b>CGPA</b> 8.5 / 10</span><span><b>Based in</b> Ambur, India</span></div>
+    <div class="cta-row reveal"><a class="cta primary" href="/projects">View all projects</a><a class="cta" href="/resume.pdf">Download résumé (PDF)</a></div>
+    <div class="scroll-cue reveal"><span class="line"></span> Scroll — the movement opens</div>
+  </div></div></section>
+
+  <section id="about"><div class="wrap"><div class="col right panel reveal">
+    <p class="eyebrow">01 · The Maker</p>
+    <h2>Engineered,<br>not <em>assembled.</em></h2>
+    <p>Third-year B.Tech Information Technology student at C. Abdul Hakeem College of Engineering and Technology, Melvisharam, and a NxtWave CCBP 4.0 Fellow. My work sits where applied AI meets real operations — voice-scam defence, logistics receivables, export documents, royalties, cloud billing and startup go-to-market.</p>
+    <p>Alongside the products: malware analysis and cybersecurity, competitive hackathons, and research accepted for Springer Lecture Notes in Networks and Systems. The goal is unambiguous — build at the level of the best AI companies in the world.</p>
+    <div class="facts">
+      <div class="fact"><div class="k">Education</div><div class="v">B.Tech IT, 2024–2028<span>C. Abdul Hakeem College of Engg. &amp; Tech.</span></div></div>
+      <div class="fact"><div class="k">Standing</div><div class="v">CGPA 8.5 / 10<span>NxtWave CCBP 4.0 Fellow</span></div></div>
+      <div class="fact"><div class="k">Focus</div><div class="v">Applied AI products<span>Agents · LLM systems · Security</span></div></div>
+      <div class="fact"><div class="k">Availability</div><div class="v">Open to relocate<span>Internships &amp; collaborations, worldwide</span></div></div>
+    </div>
+    <div class="cta-row"><a class="cta" href="/about">Full story</a></div>
+  </div></div></section>
+
+  <section id="products"><div class="wrap"><div class="col reveal" style="max-width:640px">
+    <p class="eyebrow">02 · The Collection</p>
+    <h2>Six movements,<br><em>running live.</em></h2>
+    <p class="lede" style="margin-bottom:26px">Each one is a complete, installable product — not a prototype. Tap any piece to open it.</p>
+    <div class="products">
+      <a class="product" href="https://rakshavaani.vercel.app" target="_blank" rel="noopener"><span class="num">No. 01</span><h3>RakshaVaani</h3><p>Voice-scam defence that detects fraudulent calls and messages and protects families in real time.</p><div class="go">Open live ↗</div></a>
+      <a class="product" href="https://lrlink.vercel.app" target="_blank" rel="noopener"><span class="num">No. 02</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof.</p><div class="go">Open live ↗</div></a>
+      <a class="product" href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener"><span class="num">No. 03</span><h3>ExportDoc Copilot</h3><p>AI copilot for export documentation — checking shipment paperwork before errors become penalties.</p><div class="go">Open live ↗</div></a>
+      <a class="product" href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener"><span class="num">No. 04</span><h3>RightsRail</h3><p>Entertainment royalties and metadata rails — tracking who is owed what, across every release.</p><div class="go">Open live ↗</div></a>
+      <a class="product" href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener"><span class="num">No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets.</p><div class="go">Open live ↗</div></a>
+      <a class="product" href="https://sprintsignal.vercel.app" target="_blank" rel="noopener"><span class="num">No. 06</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison and agent-trust scoring.</p><div class="go">Open live ↗</div></a>
+    </div>
+    <div class="honest"><b>Honest labels.</b> The family alert in RakshaVaani is a practice simulation. LRLink and ExportDoc Copilot use ephemeral demo storage without real auth or a database. RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors yet. What is live is live; what is simulated is labelled.</div>
+  </div></div></section>
+
+  <section id="work"><div class="wrap"><div class="col right panel reveal">
+    <p class="eyebrow">03 · Proven in Competition</p>
+    <h2>Tested under<br><em>pressure.</em></h2>
+    <div class="rows">
+      <div class="row"><span class="when">2027</span><div><h3>ICMMCS 2027 — Paper accepted</h3><p>“A Reliability-Based Mathematical Framework for Patient-Specific Chemotherapy Selection Under Cardiotoxicity Constraints” — accepted for Springer Lecture Notes in Networks and Systems.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>OpenAI × NxtWave Buildathon — Selected</h3><p>Selected to build with OpenAI tooling at the NxtWave buildathon.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>Hacktoberfest Chennai — Winner</h3><p>Winning entry at Hacktoberfest Chennai.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>WeMakeDevs Night Shift</h3><p>“Dependency Night Watch + Tech-Debt Crew” — an autonomous overnight agent crew, submitted solo with a passing SonarQube quality gate.</p></div></div>
+      <div class="row"><span class="when">BUILDS</span><div><h3>Wisage AI · Build-IEN · Decision Making AI</h3><p>Earlier AI builds spanning an academic learning assistant, career intelligence across 138 countries, and multi-step decision support.</p></div></div>
+    </div>
+    <div class="cta-row"><a class="cta" href="/success">The success record</a><a class="cta" href="/research">The research</a></div>
+  </div></div></section>
+
+  <section id="skills"><div class="wrap"><div class="col panel reveal">
+    <p class="eyebrow">04 · The Calibre</p>
+    <h2>Every wheel<br><em>in its place.</em></h2>
+    <div class="skill-group"><h3>Languages</h3><div class="chips"><span class="chip hot">Python</span><span class="chip">Java</span><span class="chip">JavaScript ES6+</span><span class="chip">TypeScript</span><span class="chip">SQL</span><span class="chip">Bash</span></div></div>
+    <div class="skill-group"><h3>AI &amp; ML</h3><div class="chips"><span class="chip hot">OpenAI API</span><span class="chip">Claude API</span><span class="chip">Google Gemini</span><span class="chip">LangChain</span><span class="chip">Hugging Face</span><span class="chip">RAG</span></div></div>
+    <div class="skill-group"><h3>Frameworks</h3><div class="chips"><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Spring Boot</span></div></div>
+    <div class="skill-group"><h3>Data, Cloud &amp; Security</h3><div class="chips"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">MongoDB</span><span class="chip">Docker</span><span class="chip">AWS</span><span class="chip hot">Malware Analysis</span><span class="chip">Cybersecurity</span></div></div>
+    <div class="cta-row"><a class="cta" href="/skills">Explore the full stack</a></div>
+  </div></div></section>
+
+  <section id="contact"><div class="wrap"><div class="col reveal">
+    <p class="eyebrow">05 · Reassembled</p>
+    <h2>The movement<br>is <em>complete.</em></h2>
+    <p class="lede">Every part back in place — and running. If you are building ambitious AI, hiring for it, or want one of these products in your operation, the next move is yours.</p>
+    <div class="contact-links">
+      <a class="primary" href="mailto:saquen6666@gmail.com">Email Saque</a>
+      <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="/projects">All projects</a>
+      <a href="/videos">Videos &amp; demos</a>
+    </div>
+    <div class="meta-row" style="margin-top:26px"><span>saquen6666@gmail.com</span><span>github.com/Saque6666</span></div>
+  </div></div></section>
+</main>
+"""
+PAGES["index"] = page("index", "Mohammed Saque N — Portfolio | AI Builder & Researcher",
+                      BASE_DESC, "Home", HOME_BODY, body_class="", watch=True)
+
+# ---------------- About ----------------
+ABOUT_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">About · The Maker</p>
+    <h1 class="reveal">Engineered,<span class="thin">not assembled.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Mohammed Saque N is a third-year B.Tech Information Technology student who builds production AI products, publishes research, and competes — all at the same time, and all in public.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p class="eyebrow">The story</p>
+    <h2>From Ambur,<br><em>for the world.</em></h2>
+    <p>Based in Ambur, India, Saque studies at C. Abdul Hakeem College of Engineering and Technology, Melvisharam (B.Tech IT, 2024–2028, CGPA 8.5/10) and is a NxtWave CCBP 4.0 Fellow. His work sits where applied AI meets real operations: voice-scam defence, logistics receivables, export documents, royalties, cloud billing and startup go-to-market.</p>
+    <p>He does not build demos and call them products. Each of the six products in the collection ships as a complete, installable, multi-page application — brand, header and footer, settings, privacy and terms — and each one is live on the web right now.</p>
+    <p>Alongside the products: malware analysis and cybersecurity, competitive hackathons, and research accepted for Springer Lecture Notes in Networks and Systems. The goal is unambiguous — build at the level of the best AI companies in the world, and keep shipping until the work speaks for itself.</p>
+    <div class="facts">
+      <div class="fact"><div class="k">Education</div><div class="v">B.Tech IT, 2024–2028<span>C. Abdul Hakeem College of Engg. &amp; Tech., Melvisharam</span></div></div>
+      <div class="fact"><div class="k">Standing</div><div class="v">CGPA 8.5 / 10<span>NxtWave CCBP 4.0 Fellow</span></div></div>
+      <div class="fact"><div class="k">Focus</div><div class="v">Applied AI products<span>Agents · LLM systems · Security</span></div></div>
+      <div class="fact"><div class="k">Availability</div><div class="v">Open to relocate<span>Internships &amp; collaborations, worldwide</span></div></div>
+      <div class="fact"><div class="k">Email</div><div class="v">saquen6666@gmail.com<span>Replies personally</span></div></div>
+      <div class="fact"><div class="k">Elsewhere</div><div class="v">GitHub Saque6666<span>linkedin.com/in/mohammed-saque-n</span></div></div>
+    </div>
+    <div class="cta-row"><a class="cta primary" href="/resume.pdf">Download résumé (PDF)</a><a class="cta" href="/projects">See the work</a><a class="cta" href="/contact">Get in touch</a></div>
+  </div></div></section>
+</main>
+"""
+PAGES["about"] = page("about", "About — Mohammed Saque N",
+                      "About Mohammed Saque N: B.Tech IT student, NxtWave Fellow, builder of six live AI products.",
+                      "About", ABOUT_BODY)
+
+# ---------------- Skills ----------------
+SKILLS_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">The Calibre · Skills</p>
+    <h1 class="reveal">The skill<span class="thin">stack.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Five layers, one movement. Languages at the base, frameworks above them, AI and data carrying the products, and cybersecurity running through everything. Select a layer to inspect it.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap">
+    <div class="stack-wrap">
+      <div class="stack" role="group" aria-label="Skill layers">
+        <button class="layer active" type="button" data-skill="languages" aria-pressed="true"><span class="lnum">Layer 01 · Base</span><h3>Languages</h3><p>Python · Java · JavaScript ES6+ · TypeScript · SQL · Bash</p></button>
+        <button class="layer" type="button" data-skill="frameworks" aria-pressed="false"><span class="lnum">Layer 02</span><h3>Frameworks</h3><p>React · Next.js · Node.js · Express.js · Spring Boot</p></button>
+        <button class="layer" type="button" data-skill="ai" aria-pressed="false"><span class="lnum">Layer 03</span><h3>AI / ML</h3><p>OpenAI API · Claude API · Google Gemini · LangChain · Hugging Face · RAG</p></button>
+        <button class="layer" type="button" data-skill="data" aria-pressed="false"><span class="lnum">Layer 04</span><h3>Data &amp; Cloud</h3><p>PostgreSQL · MySQL · MongoDB · Redis · Supabase · Firebase · Docker · AWS</p></button>
+        <button class="layer" type="button" data-skill="security" aria-pressed="false"><span class="lnum">Layer 05 · Top</span><h3>Cybersecurity</h3><p>Malware Analysis · Cybersecurity Fundamentals · Threat Analysis</p></button>
+      </div>
+      <div class="col panel skill-detail reveal" style="max-width:none">
+        <div data-detail="languages">
+          <p class="eyebrow">Layer 01 · Languages</p>
+          <h2>Python first.<br><em>Fluent across the stack.</em></h2>
+          <p>Python is the preferred language for AI and security work, with Java for backend systems and JavaScript / TypeScript carrying the product front ends end to end. SQL and Bash cover data and automation.</p>
+          <div class="chips"><span class="chip hot">Python</span><span class="chip">Java</span><span class="chip">JavaScript ES6+</span><span class="chip">TypeScript</span><span class="chip">SQL</span><span class="chip">Bash</span></div>
+        </div>
+        <div data-detail="frameworks" hidden>
+          <p class="eyebrow">Layer 02 · Frameworks</p>
+          <h2>Complete products,<br><em>not prototypes.</em></h2>
+          <p>React and Next.js on the front end, Node.js and Express.js for APIs, Spring Boot for enterprise-style backend systems — the same stack that carries all six live products.</p>
+          <div class="chips"><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Spring Boot</span></div>
+        </div>
+        <div data-detail="ai" hidden>
+          <p class="eyebrow">Layer 03 · AI / ML</p>
+          <h2>Intelligence,<br><em>put to work.</em></h2>
+          <p>LLM systems and agent crews that do real operational work — detecting voice scams in RakshaVaani, auditing AI visibility in SprintSignal, chaining prompts in Decision Making AI, and running an autonomous overnight crew in Dependency Night Watch.</p>
+          <div class="chips"><span class="chip hot">OpenAI API</span><span class="chip">Claude API</span><span class="chip">Google Gemini</span><span class="chip">LangChain</span><span class="chip">Hugging Face</span><span class="chip">Prompt Engineering</span><span class="chip">RAG</span></div>
+        </div>
+        <div data-detail="data" hidden>
+          <p class="eyebrow">Layer 04 · Data &amp; Cloud</p>
+          <h2>Deployed,<br><em>and running.</em></h2>
+          <p>Relational and document data, caching, backend-as-a-service, containerised services and cloud deployment — plus the tooling that keeps shipping reliable: Git, GitHub Actions, Postman.</p>
+          <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Supabase</span><span class="chip">Firebase / Firestore</span><span class="chip">Docker</span><span class="chip">AWS EC2 / S3 / Lambda</span><span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">GitHub Actions</span><span class="chip">Postman</span></div>
+        </div>
+        <div data-detail="security" hidden>
+          <p class="eyebrow">Layer 05 · Cybersecurity</p>
+          <h2>Know the attack.<br><em>Build the shield.</em></h2>
+          <p>Malware analysis and cybersecurity fundamentals applied to defence — understanding how fraudulent calls, messages and malicious software actually work, then engineering the detection that stops them.</p>
+          <div class="chips"><span class="chip hot">Malware Analysis</span><span class="chip">Cybersecurity Fundamentals</span><span class="chip">Threat Analysis</span><span class="chip">Voice-Scam Defence</span></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p class="eyebrow">Concepts &amp; coursework</p>
+    <h2>The thinking<br><em>underneath.</em></h2>
+    <div class="skill-group"><h3>Engineering concepts</h3><div class="chips"><span class="chip">REST APIs</span><span class="chip">Microservices</span><span class="chip">System Design</span><span class="chip">OOP</span><span class="chip">Agile / Scrum</span></div></div>
+    <div class="skill-group"><h3>Coursework</h3><div class="chips"><span class="chip">Data Structures &amp; Algorithms</span><span class="chip">Operating Systems</span><span class="chip">DBMS</span><span class="chip">Machine Learning</span><span class="chip">Computer Networks</span><span class="chip">Software Engineering</span><span class="chip">System Design</span></div></div>
+    <div class="cta-row"><a class="cta primary" href="/projects">See it in the projects</a><a class="cta" href="/videos">Watch the demos</a></div>
+  </div></div></section>
+</main>
+"""
+PAGES["skills"] = page("skills", "Skills — Mohammed Saque N",
+                       "The full skill stack: languages, frameworks, AI/ML, data & cloud, cybersecurity, concepts and coursework.",
+                       "Skills", SKILLS_BODY)
+
+# ---------------- Projects ----------------
+PROJECTS_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">The Collection · Projects</p>
+    <h1 class="reveal">Every project,<span class="thin">in one place.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Six live AI products, the earlier AI builds that led to them, and the autonomous agent crew built overnight at WeMakeDevs Night Shift. Search, filter, then open any piece for the full detail.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap">
+    <input class="search-box" id="projectSearch" type="search" placeholder="Search projects — try “scam”, “logistics”, “Gemini”, “agent”…" aria-label="Search projects">
+    <div class="filter-row" role="group" aria-label="Filter projects">
+      <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All projects · 10</button>
+      <button class="filter-btn" type="button" data-filter="live" aria-pressed="false">Live products · 6</button>
+      <button class="filter-btn" type="button" data-filter="earlier" aria-pressed="false">Earlier builds · 3</button>
+      <button class="filter-btn" type="button" data-filter="hackathon" aria-pressed="false">Hackathon · 1</button>
+    </div>
+    <div class="card-grid" id="projectGrid">
+      <article class="proj" data-cat="live" data-proj="rakshavaani"><span class="num">No. 01 · Live · v4.1.2</span><h3>RakshaVaani</h3><p>Voice-scam defence that detects fraudulent calls and messages and protects families in real time.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Scam Defence</span><span class="tag">Security</span></div><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rakshavaani">Details →</a></div></article>
+      <article class="proj" data-cat="live" data-proj="lrlink"><span class="num">No. 02 · Live · v4.2.1</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof.</p><div class="tags"><span class="tag">Logistics</span><span class="tag">Receivables</span><span class="tag">AI Scoring</span></div><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="lrlink">Details →</a></div></article>
+      <article class="proj" data-cat="live" data-proj="exportdoc"><span class="num">No. 03 · Live · v1.1.2</span><h3>ExportDoc Copilot</h3><p>AI copilot for export documentation — checking shipment paperwork before errors become penalties.</p><div class="tags"><span class="tag">Trade</span><span class="tag">Documents</span><span class="tag">AI Copilot</span></div><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="exportdoc">Details →</a></div></article>
+      <article class="proj" data-cat="live" data-proj="rightsrail"><span class="num">No. 04 · Live · v1.1.2</span><h3>RightsRail</h3><p>Entertainment royalties and metadata rails — tracking who is owed what, across every release.</p><div class="tags"><span class="tag">Royalties</span><span class="tag">Metadata</span><span class="tag">Entertainment</span></div><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rightsrail">Details →</a></div></article>
+      <article class="proj" data-cat="live" data-proj="billshield"><span class="num">No. 05 · Live · v1.1.0</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets.</p><div class="tags"><span class="tag">Cloud</span><span class="tag">Cost</span><span class="tag">AWS</span></div><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="billshield">Details →</a></div></article>
+      <article class="proj" data-cat="live" data-proj="sprintsignal"><span class="num">No. 06 · Live · v2.0.0</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner.</p><div class="tags"><span class="tag">GTM</span><span class="tag">AI Visibility</span><span class="tag">Agent Trust</span></div><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="sprintsignal">Details →</a></div></article>
+      <article class="proj" data-cat="hackathon" data-proj="nightwatch"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo with a passing SonarQube quality gate and a Certificate of Participation.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></article>
+      <article class="proj" data-cat="earlier" data-proj="wisage"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant — exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering, flashcards and audio.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="#" data-detail-link="wisage">Details →</a></div></article>
+      <article class="proj" data-cat="earlier" data-proj="buildien"><span class="num">Earlier build</span><h3>Build-IEN</h3><p>AI career intelligence across 138 countries, 20+ industries and 1000+ roles, guided by the Claude-powered agent “Nen”.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></article>
+      <article class="proj" data-cat="earlier" data-proj="decisionai"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></article>
+    </div>
+    <p class="empty-note" id="noResults">No projects match that search. Try a different word, or clear the search.</p>
+    <div class="honest"><b>Honest labels.</b> The family alert in RakshaVaani is a practice simulation. LRLink and ExportDoc Copilot use ephemeral demo storage without real auth or a database. RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors yet.</div>
+    <div class="cta-row"><a class="cta primary" href="/videos">Videos &amp; live demos</a><a class="cta" href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a></div>
+  </div></section>
+  <dialog id="projDialog" aria-label="Project details"><div class="dlg-body">
+    <button class="dlg-close" type="button" data-close-dialog aria-label="Close">✕</button>
+    <p class="eyebrow" id="dlgKicker"></p><h3 id="dlgTitle"></h3>
+    <p id="dlgBody"></p>
+    <div class="chips" id="dlgTags"></div>
+    <div class="honest" id="dlgHonest" hidden></div>
+    <div class="cta-row" id="dlgLinks"></div>
+  </div></dialog>
+</main>
+"""
+PAGES["projects"] = page("projects", "Projects — Mohammed Saque N",
+                         "All 10 projects: six live AI products, three earlier AI builds, and the Night Shift agent crew.",
+                         "Projects", PROJECTS_BODY)
+
+# ---------------- Experience ----------------
+EXP_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Experience · The Record</p>
+    <h1 class="reveal">Education, simulations<span class="thin">&amp; competitions.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Where Saque studied, what he simulated inside real companies' workflows, and what he entered — with applications stated exactly as they are: submitted, under review, outcome not claimed.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p class="eyebrow">Education &amp; fellowship</p>
+    <h2>Built on<br><em>real study.</em></h2>
+    <div class="rows timeline">
+      <div class="row"><span class="when">2024–2028</span><div><h3>B.Tech, Information Technology</h3><p>C. Abdul Hakeem College of Engineering and Technology, Melvisharam · CGPA 8.5 / 10 · Graduating 2028.</p></div></div>
+      <div class="row"><span class="when">FELLOW</span><div><h3>NxtWave CCBP 4.0 Fellow</h3><p>Full-stack and AI fellowship programme with NxtWave.</p></div></div>
+    </div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col right panel reveal" style="max-width:760px">
+    <p class="eyebrow">Industry simulations · Forage</p>
+    <h2>Inside real<br><em>workflows.</em></h2>
+    <div class="rows timeline">
+      <div class="row"><span class="when">Apr 2026</span><div><h3>JPMorgan Chase — Software Engineering Simulation</h3><p>Forage job simulation: Kafka and Spring Boot, working through the bank's engineering workflow.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>Citi — ICG Technology Simulation</h3><p>Forage job simulation in Citi's Institutional Clients Group technology track.</p></div></div>
+    </div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p class="eyebrow">Hackathons &amp; competitions</p>
+    <h2>Tested under<br><em>pressure.</em></h2>
+    <div class="rows timeline">
+      <div class="row"><span class="when">Dec 2026</span><div><h3>WeMakeDevs Night Shift — Solo entry</h3><p>“Dependency Night Watch + Tech-Debt Crew”, a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents; Tirion plus a SonarQube quality gate passed with 0 open issues; checkpoint crash recovery; a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD). Winners awaited early Jan 2027.</p></div></div>
+      <div class="row"><span class="when">Oct 2026</span><div><h3>Hacktoberfest Chennai — Winner</h3><p>Winning entry at Hacktoberfest Chennai.</p></div></div>
+      <div class="row"><span class="when">2025</span><div><h3>OpenAI × NxtWave Buildathon — Selected</h3><p>Selected to build with OpenAI tooling at the NxtWave buildathon.</p></div></div>
+      <div class="row"><span class="when">Jan 2027</span><div><h3>Innerve 11.0 — RakshaVaani, under review</h3><p>Submitted; finale 29–30 Jan 2027 in Pune. Outcome not yet known.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>EY Techathon 7.0 — Round 1 submitted</h3><p>Round 1 submitted. Outcome not yet known.</p></div></div>
+    </div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col right panel reveal" style="max-width:760px">
+    <p class="eyebrow">Applications — stated honestly</p>
+    <h2>Submitted.<br><em>Under review.</em></h2>
+    <div class="rows timeline">
+      <div class="row"><span class="when">23 Dec 2026</span><div><h3>Amazon — SDE I Intern</h3><p>Submitted 23 Dec 2026. Under review; no outcome claimed.</p></div></div>
+      <div class="row"><span class="when">23 Dec 2026</span><div><h3>PayPal — ML/AI Intern</h3><p>Submitted 23 Dec 2026. Under review; no outcome claimed.</p></div></div>
+      <div class="row"><span class="when">23 Dec 2026</span><div><h3>PayPal — Cyber Security Engineer Intern</h3><p>Submitted 23 Dec 2026. Under review; no outcome claimed.</p></div></div>
+    </div>
+    <p class="form-note">Applications are listed only as submitted or under review. No offers, interviews or outcomes are claimed anywhere on this site.</p>
+    <div class="cta-row"><a class="cta primary" href="/projects">See the work</a><a class="cta" href="/contact">Get in touch</a></div>
+  </div></div></section>
+</main>
+"""
+PAGES["experience"] = page("experience", "Experience — Mohammed Saque N",
+                           "Education, NxtWave fellowship, JPMorgan and Citi Forage simulations, hackathons and applications — stated honestly.",
+                           "Experience", EXP_BODY)
+
+# ---------------- Research ----------------
+RES_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Research · ICMMCS 2027</p>
+    <h1 class="reveal">Accepted research,<span class="thin">stated honestly.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">A reliability-based mathematical framework for patient-specific chemotherapy selection under cardiotoxicity constraints — accepted for Springer Lecture Notes in Networks and Systems.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p class="eyebrow">Paper ID 30 · ICMMCS 2027</p>
+    <h2>“A Reliability-Based Mathematical Framework for Patient-Specific Chemotherapy Selection Under Cardiotoxicity Constraints”</h2>
+    <p>The paper proposes a reliability-based mathematical framework that helps select chemotherapy for an individual patient while respecting cardiotoxicity constraints — matching treatment to the patient, with the heart's limits built into the decision rather than added afterwards.</p>
+    <div class="facts">
+      <div class="fact"><div class="k">Conference</div><div class="v">ICMMCS 2027<span>Paper ID 30</span></div></div>
+      <div class="fact"><div class="k">Proceedings</div><div class="v">Springer LNNS<span>Lecture Notes in Networks and Systems</span></div></div>
+      <div class="fact"><div class="k">Status</div><div class="v">Accepted<span>Registration pending organiser confirmation</span></div></div>
+      <div class="fact"><div class="k">Role</div><div class="v">Co-author<span>Content idea by Mohammed Saque N</span></div></div>
+    </div>
+    <div class="skill-group"><h3>Co-authors</h3><div class="chips"><span class="chip hot">Abdulla I</span><span class="chip">Mohammed Saque N</span><span class="chip">Naresh Kanna K</span><span class="chip">Mukesh Kannan Vm</span><span class="chip">Vignesh K</span><span class="chip">Umair Ahamed A</span></div></div>
+    <div class="honest"><b>Honest status.</b> The paper is accepted. Registration is pending organiser confirmation — the fee has not been paid yet, and no registration, publication or conference attendance is claimed until that confirmation arrives.</div>
+    <div class="cta-row"><a class="cta primary" href="/success">The success record</a><a class="cta" href="/contact">Discuss the research</a></div>
+  </div></div></section>
+</main>
+"""
+PAGES["research"] = page("research", "Research — Mohammed Saque N | ICMMCS 2027 Paper ID 30",
+                         "ICMMCS 2027 Paper ID 30, accepted for Springer LNNS — reliability-based chemotherapy selection under cardiotoxicity constraints.",
+                         "Research", RES_BODY)
+
+# ---------------- Videos & Demos ----------------
+VID_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">In Motion · Videos &amp; Demos</p>
+    <h1 class="reveal">Watch it<span class="thin">run.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">The Night Shift demo film, and every live product open as a working demo — no mock-ups, no screenshots standing in for software. What you open is what runs.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="panel reveal">
+    <div class="feature-demo">
+      <div>
+        <p class="eyebrow">Featured demo · WeMakeDevs Night Shift</p>
+        <h2>Dependency Night Watch<br><em>+ Tech-Debt Crew</em></h2>
+        <p>An autonomous agent crew that worked through the night — watching dependencies and clearing tech debt while its builder slept. Multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents; Tirion plus a SonarQube quality gate passed with 0 open issues; checkpoint crash recovery; a 6-hour autonomous run. Submitted solo; Certificate of Participation issued 24 Dec 2026.</p>
+        <div class="cta-row"><a class="cta primary" href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">▶ Watch on Loom</a><a class="cta" href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">View the code ↗</a></div>
+      </div>
+      <a class="play-disc" href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener" aria-label="Watch the Dependency Night Watch demo on Loom">▶</a>
+    </div>
+    <div style="margin-top:28px;position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;border:1px solid rgba(201,164,92,.25)">
+      <iframe src="https://www.loom.com/embed/62d476a4ab7344498b010a8778a442bd" title="Dependency Night Watch + Tech-Debt Crew — demo video" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap">
+    <p class="eyebrow reveal">Live demos · Six products</p>
+    <h2 class="reveal">Open one.<br><em>It runs.</em></h2>
+    <div class="card-grid">
+      <article class="proj"><span class="num">Demo · No. 01</span><h3>RakshaVaani</h3><p>Voice-scam defence, live — see how fraudulent calls and messages are caught. Family alert is a practice simulation.</p><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+      <article class="proj"><span class="num">Demo · No. 02</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics, live. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+      <article class="proj"><span class="num">Demo · No. 03</span><h3>ExportDoc Copilot</h3><p>Export documentation checked by an AI copilot, live. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+      <article class="proj"><span class="num">Demo · No. 04</span><h3>RightsRail</h3><p>Royalties and metadata rails for entertainment, live. Demo storage is ephemeral.</p><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+      <article class="proj"><span class="num">Demo · No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection, live. No real cloud connectors yet.</p><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+      <article class="proj"><span class="num">Demo · No. 06</span><h3>SprintSignal</h3><p>GTM and AI-visibility audit with citation tracking, live.</p><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></article>
+    </div>
+  </div></section>
+  <section class="page-section"><div class="wrap">
+    <p class="eyebrow reveal">The record behind the demos</p>
+    <div class="stat-grid">
+      <div class="stat reveal"><div class="big">6</div><p>Live AI products, deployed and installable — not prototypes.</p></div>
+      <div class="stat reveal"><div class="big">Springer</div><p>Research accepted for Lecture Notes in Networks and Systems.</p></div>
+      <div class="stat reveal"><div class="big">Winner</div><p>Hacktoberfest Chennai · OpenAI × NxtWave Buildathon selected.</p></div>
+      <div class="stat reveal"><div class="big">8.5</div><p>CGPA out of 10 · B.Tech IT, graduating 2028.</p></div>
+    </div>
+    <div class="cta-row"><a class="cta primary" href="/success">Full success record</a><a class="cta" href="/projects">All projects</a></div>
+  </div></section>
+</main>
+"""
+PAGES["videos"] = page("videos", "Videos & Demos — Mohammed Saque N",
+                       "Night Shift demo film on Loom and live demos of all six products.",
+                       "Videos", VID_BODY)
+
+# ---------------- Success ----------------
+SUCCESS_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Proven in Competition · Success</p>
+    <h1 class="reveal">The record<span class="thin">so far.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Research accepted by Springer, a hackathon win, selection to build with OpenAI tooling, and six products running live — assembled while still in the third year of a B.Tech.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap">
+    <div class="stat-grid">
+      <div class="stat reveal"><div class="big">6</div><p>Live AI products — RakshaVaani, LRLink, ExportDoc Copilot, RightsRail, BillShield, SprintSignal.</p></div>
+      <div class="stat reveal"><div class="big">8.5 / 10</div><p>CGPA · B.Tech Information Technology, 2024–2028 · NxtWave CCBP 4.0 Fellow.</p></div>
+      <div class="stat reveal"><div class="big">Springer</div><p>Paper accepted for Lecture Notes in Networks and Systems, ICMMCS 2027.</p></div>
+      <div class="stat reveal"><div class="big">Winner</div><p>Hacktoberfest Chennai · OpenAI × NxtWave Buildathon selected.</p></div>
+    </div>
+  </div></section>
+  <section class="page-section"><div class="wrap"><div class="col right panel reveal" style="max-width:700px">
+    <p class="eyebrow">Timeline</p>
+    <h2>Tested under<br><em>pressure.</em></h2>
+    <div class="rows timeline">
+      <div class="row"><span class="when">2027</span><div><h3>ICMMCS 2027 — Paper accepted</h3><p>“A Reliability-Based Mathematical Framework for Patient-Specific Chemotherapy Selection Under Cardiotoxicity Constraints” — accepted for Springer Lecture Notes in Networks and Systems. Registration pending organiser confirmation.</p></div></div>
+      <div class="row"><span class="when">Dec 2026</span><div><h3>WeMakeDevs Night Shift — Certificate of Participation</h3><p>“Dependency Night Watch + Tech-Debt Crew” submitted solo; SonarQube quality gate passed with 0 open issues. Certificate issued 24 Dec 2026, ID 7GHPWDKQTVD. Winners awaited early Jan 2027.</p></div></div>
+      <div class="row"><span class="when">Oct 2026</span><div><h3>Hacktoberfest Chennai — Winner</h3><p>Winning entry at Hacktoberfest Chennai.</p></div></div>
+      <div class="row"><span class="when">2025</span><div><h3>OpenAI × NxtWave Buildathon — Selected</h3><p>Selected to build with OpenAI tooling at the NxtWave buildathon.</p></div></div>
+      <div class="row"><span class="when">Apr 2026</span><div><h3>JPMorgan Chase simulation — Forage</h3><p>Software Engineering simulation, Kafka and Spring Boot.</p></div></div>
+      <div class="row"><span class="when">2026</span><div><h3>Citi simulation — Forage</h3><p>ICG Technology simulation.</p></div></div>
+      <div class="row"><span class="when">LIVE</span><div><h3>Six products running</h3><p>A complete product line across voice-scam defence, logistics receivables, export documents, royalties, cloud billing and startup GTM — each one live and installable.</p></div></div>
+      <div class="row"><span class="when">2024–28</span><div><h3>B.Tech Information Technology</h3><p>C. Abdul Hakeem College of Engineering and Technology, Melvisharam · CGPA 8.5 / 10 · NxtWave CCBP 4.0 Fellow.</p></div></div>
+    </div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col reveal">
+    <p class="eyebrow">The ambition</p>
+    <h2>Built to the standard of<br><em>the best AI companies.</em></h2>
+    <p class="lede">Every product here is built complete — logo, header, footer, settings, privacy, terms, installable on any device — because that is the bar. The goal is unambiguous: build at the level of OpenAI and Meta, and keep shipping until the work speaks for itself.</p>
+    <div class="contact-links">
+      <a class="primary" href="mailto:saquen6666@gmail.com">Email Saque</a>
+      <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="/projects">All projects</a>
+    </div>
+  </div></div></section>
+</main>
+"""
+PAGES["success"] = page("success", "Success — Mohammed Saque N",
+                        "The success record: Springer-accepted research, Hacktoberfest Chennai win, OpenAI buildathon selection, six live products.",
+                        "Success", SUCCESS_BODY)
+
+# ---------------- Contact ----------------
+CONTACT_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Contact · The Next Move</p>
+    <h1 class="reveal">Say hello<span class="thin">to Saque.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Internships, collaborations, product pilots, research discussion — or just a note about the work. The form opens your email app with the message ready to send; nothing is stored anywhere.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:680px">
+    <form id="contactForm" novalidate>
+      <div class="form-field"><label for="cfName">Your name</label><input id="cfName" name="name" type="text" required autocomplete="name" placeholder="Your name"></div>
+      <div class="form-field"><label for="cfEmail">Your email</label><input id="cfEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="form-field"><label for="cfTopic">Topic</label><select id="cfTopic" name="topic"><option>Internship / hiring</option><option>Product pilot</option><option>Research collaboration</option><option>Hackathon / event</option><option>Something else</option></select></div>
+      <div class="form-field"><label for="cfMsg">Message</label><textarea id="cfMsg" name="message" rows="6" required placeholder="Tell Saque what you have in mind…"></textarea></div>
+      <button class="btn" type="submit" style="height:48px;padding:0 28px">Send via email →</button>
+      <p class="form-note" id="formStatus">This form has no backend and stores nothing. Submitting opens your own email app with a pre-filled message to saquen6666@gmail.com — you press send there.</p>
+    </form>
+    <div class="contact-links" style="margin-top:34px">
+      <a class="primary" href="mailto:saquen6666@gmail.com">saquen6666@gmail.com</a>
+      <a href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/mohammed-saque-n" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="/resume.pdf">Résumé (PDF)</a>
+    </div>
+    <div class="install-bar" id="installBar"><button class="btn ghost" type="button" id="installBtn">Install this portfolio as an app</button></div>
+  </div></div></section>
+</main>
+"""
+PAGES["contact"] = page("contact", "Contact — Mohammed Saque N",
+                        "Contact Mohammed Saque N — internships, collaborations, product pilots, research.",
+                        "Contact", CONTACT_BODY)
+
+# ---------------- Privacy / Terms ----------------
+PRIVACY_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Trust · Privacy</p>
+    <h1 class="reveal">Privacy<span class="thin">policy.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">This portfolio is a static website. It collects nothing, tracks nothing, and stores nothing about you.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p><b>What this site collects.</b> Nothing. There is no analytics, no tracking, no cookies set by this site, and no server that receives your data.</p>
+    <p><b>Contact form.</b> The contact form has no backend. When you submit it, your own email app opens with a pre-filled message addressed to saquen6666@gmail.com. The message is sent only if you press send in your email app, and it goes directly to Saque — nothing passes through this site.</p>
+    <p><b>Outbound links.</b> Links to live products, GitHub, LinkedIn and Loom leave this site. Those services have their own privacy policies; this site is not responsible for them.</p>
+    <p><b>Installed app.</b> If you install this portfolio as an app, your browser stores the site's files locally on your device so it can open offline. Nothing is sent back.</p>
+    <p><b>Questions.</b> Email saquen6666@gmail.com with any privacy question about this portfolio.</p>
+    <p class="form-note">Last updated: 25 December 2026 · SAQUE</p>
+  </div></div></section>
+</main>
+"""
+PAGES["privacy"] = page("privacy", "Privacy Policy — Mohammed Saque N Portfolio",
+                        "Privacy policy: this static portfolio collects nothing, tracks nothing, and stores nothing.",
+                        "Contact", PRIVACY_BODY)
+
+TERMS_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Trust · Terms</p>
+    <h1 class="reveal">Terms<span class="thin">of use.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Simple terms for a simple site: look around, open the products, and get in touch if you want to work together.</p>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:760px">
+    <p><b>The portfolio.</b> This website presents the work of Mohammed Saque N — projects, research, experience and contact details. Content is provided as-is for the purpose of showcasing that work.</p>
+    <p><b>Accuracy.</b> Applications are described only as submitted or under review; no outcomes are claimed. Research status is stated as accepted, with registration pending organiser confirmation. Product limitations — practice simulations and ephemeral demo storage — are labelled where they apply.</p>
+    <p><b>Linked products.</b> The six live products are separate applications with their own terms and privacy policies. This portfolio does not govern them.</p>
+    <p><b>Intellectual property.</b> The portfolio design, text and the 3D watch presentation are the work of Mohammed Saque N (SAQUE). The résumé PDF is his own document, free to download for hiring and collaboration purposes.</p>
+    <p><b>Acceptable use.</b> Do not misrepresent this portfolio or its contents as your own, and do not use the contact form to send spam or abusive messages.</p>
+    <p class="form-note">Last updated: 25 December 2026 · SAQUE · © 2026 Mohammed Saque N</p>
+  </div></div></section>
+</main>
+"""
+PAGES["terms"] = page("terms", "Terms of Use — Mohammed Saque N Portfolio",
+                      "Terms of use for Mohammed Saque N's portfolio.",
+                      "Contact", TERMS_BODY)
+
+# ---------------- Print-friendly résumé page ----------------
+RESUME_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Résumé · Print-friendly</p>
+    <h1 class="reveal">Mohammed<span class="thin">Saque N</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">B.Tech Information Technology · 2024–2028 · CGPA 8.5/10 · Ambur, India · saquen6666@gmail.com · linkedin.com/in/mohammed-saque-n · github.com/Saque6666</p>
+    <div class="cta-row no-print"><a class="cta primary" href="/resume.pdf">Download PDF</a><button class="cta" type="button" onclick="window.print()">Print this page</button></div>
+  </div></div></section>
+  <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:820px">
+    <h2>Education</h2>
+    <table class="resume-table"><tr><th>2024–2028</th><td><b>B.Tech, Information Technology</b> — C. Abdul Hakeem College of Engineering and Technology, Melvisharam. CGPA 8.5/10.</td></tr>
+    <tr><th>Fellow</th><td><b>NxtWave CCBP 4.0 Fellow</b></td></tr></table>
+    <h2 style="margin-top:34px">Skills</h2>
+    <table class="resume-table">
+    <tr><th>Languages</th><td>Python, Java, JavaScript ES6+, TypeScript, SQL, Bash</td></tr>
+    <tr><th>Frameworks</th><td>React, Next.js, Node.js, Express.js, Spring Boot</td></tr>
+    <tr><th>AI / ML</th><td>OpenAI API, Claude API, Google Gemini, LangChain, Hugging Face, Prompt Engineering, RAG</td></tr>
+    <tr><th>Data &amp; Cloud</th><td>PostgreSQL, MySQL, MongoDB, Redis, Supabase, Firebase/Firestore, Docker, AWS EC2/S3/Lambda, Git, GitHub, GitHub Actions, Postman</td></tr>
+    <tr><th>Concepts</th><td>REST APIs, Microservices, System Design, OOP, Agile/Scrum</td></tr>
+    <tr><th>Cybersecurity</th><td>Malware Analysis, Cybersecurity Fundamentals, Threat Analysis</td></tr>
+    <tr><th>Coursework</th><td>DSA, Operating Systems, DBMS, Machine Learning, Computer Networks, Software Engineering, System Design</td></tr></table>
+    <h2 style="margin-top:34px">Projects</h2>
+    <table class="resume-table">
+    <tr><th>Live × 6</th><td><b>RakshaVaani</b> (voice-scam shield), <b>LRLink</b> (logistics + verified receivable), <b>ExportDoc Copilot</b>, <b>RightsRail</b> (royalties/metadata), <b>BillShield</b> (cloud bill waste), <b>SprintSignal</b> (GTM &amp; AI-visibility audit) — all live on Vercel.</td></tr>
+    <tr><th>Hackathon</th><td><b>Dependency Night Watch + Tech-Debt Crew</b> — WeMakeDevs Night Shift, Dec 2026. Multi-agent system on Omega (Scout/Fixer/Auditor/Reporter), Tirion + SonarQube gate passed, 0 open issues, 6-hour autonomous run. Certificate of Participation, 24 Dec 2026.</td></tr>
+    <tr><th>Earlier</th><td><b>Wisage AI</b> — AI academic learning assistant (Gemini 2.5 Flash; 2/5/16-mark formats; KaTeX/Mermaid/flashcards/audio; Firebase). <b>Build-IEN</b> — AI career intelligence, Claude agent “Nen”, 138 countries, 20+ industries, 1000+ roles. <b>Decision Making AI</b> — LangChain multi-step prompt chaining, OpenAI.</td></tr></table>
+    <h2 style="margin-top:34px">Research</h2>
+    <table class="resume-table"><tr><th>ICMMCS 2027</th><td>“A Reliability-Based Mathematical Framework for Patient-Specific Chemotherapy Selection Under Cardiotoxicity Constraints” — Paper ID 30, accepted for Springer Lecture Notes in Networks and Systems. Co-authors: Abdulla I, Naresh Kanna K, Mukesh Kannan Vm, Vignesh K, Umair Ahamed A. Registration pending organiser confirmation.</td></tr></table>
+    <h2 style="margin-top:34px">Awards &amp; experience</h2>
+    <table class="resume-table">
+    <tr><th>Awards</th><td>OpenAI × NxtWave Buildathon — Selected (2025). Hacktoberfest Chennai — Winner (Oct 2026).</td></tr>
+    <tr><th>Simulations</th><td>JPMorgan Chase Software Engineering simulation, Forage (Apr 2026, Kafka/Spring Boot). Citi ICG Technology simulation, Forage.</td></tr>
+    <tr><th>Applications</th><td>Amazon SDE I Intern — submitted 23 Dec 2026. PayPal ML/AI Intern and Cyber Security Engineer Intern — submitted 23 Dec 2026. All under review.</td></tr></table>
+  </div></div></section>
+</main>
+"""
+PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)",
+                       "Print-friendly résumé of Mohammed Saque N — education, skills, projects, research, awards.",
+                       "Contact", RESUME_BODY)
+
+# ---------------- shared JS ----------------
+MAIN_JS = r'''"use strict";
+/* Shared behaviour for every portfolio page. No backend, no tracking. */
+window.__resumeScrollDrive = function () {};
+document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+
+/* Skill layers */
+document.querySelectorAll('.layer').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var key = btn.getAttribute('data-skill');
+    document.querySelectorAll('.layer').forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-detail]').forEach(function (d) {
+      d.hidden = d.getAttribute('data-detail') !== key;
+    });
+  });
+});
+
+/* Project data for the detail view */
+var PROJECTS = {
+  rakshavaani: { kicker: 'No. 01 · Live · v4.1.2', title: 'RakshaVaani',
+    body: 'Voice-scam defence that detects fraudulent calls and messages and protects families in real time. Built as a complete, installable multi-page product.',
+    tags: ['Applied AI', 'Scam Defence', 'Security'],
+    honest: 'Honest label: the family alert in RakshaVaani is a practice simulation.',
+    links: [['Open live ↗', 'https://rakshavaani.vercel.app']] },
+  lrlink: { kicker: 'No. 02 · Live · v4.2.1', title: 'LRLink',
+    body: 'Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof. The verified-receivable wedge is the paid-pilot focus.',
+    tags: ['Logistics', 'Receivables', 'AI Scoring'],
+    honest: 'Honest label: LRLink data is ephemeral demo storage without real auth or a database.',
+    links: [['Open live ↗', 'https://lrlink.vercel.app']] },
+  exportdoc: { kicker: 'No. 03 · Live · v1.1.2', title: 'ExportDoc Copilot',
+    body: 'AI copilot for export documentation — checking shipment paperwork before errors become penalties, and feeding the verified-receivable score.',
+    tags: ['Trade', 'Documents', 'AI Copilot'],
+    honest: 'Honest label: ExportDoc Copilot data is ephemeral demo storage without real auth or a database.',
+    links: [['Open live ↗', 'https://exportdoc-copilot.vercel.app']] },
+  rightsrail: { kicker: 'No. 04 · Live · v1.1.2', title: 'RightsRail',
+    body: 'Entertainment royalties and metadata rails — tracking who is owed what, across every release.',
+    tags: ['Royalties', 'Metadata', 'Entertainment'],
+    honest: 'Honest label: RightsRail uses ephemeral demo storage.',
+    links: [['Open live ↗', 'https://rightsrail-five.vercel.app']] },
+  billshield: { kicker: 'No. 05 · Live · v1.1.0', title: 'BillShield',
+    body: 'Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets.',
+    tags: ['Cloud', 'Cost', 'AWS'],
+    honest: 'Honest label: BillShield has no real cloud connectors yet.',
+    links: [['Open live ↗', 'https://billshield-cloud.vercel.app']] },
+  sprintsignal: { kicker: 'No. 06 · Live · v2.0.0', title: 'SprintSignal',
+    body: 'Startup GTM and AI-visibility audit — deeper audit, citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner.',
+    tags: ['GTM', 'AI Visibility', 'Agent Trust'],
+    honest: '',
+    links: [['Open live ↗', 'https://sprintsignal.vercel.app']] },
+  nightwatch: { kicker: 'Hackathon · Solo · Dec 2026', title: 'Dependency Night Watch + Tech-Debt Crew',
+    body: 'An autonomous overnight agent crew built for WeMakeDevs Night Shift: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Submitted solo. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.',
+    tags: ['Agent Crew', 'DevTools', 'Night Shift'],
+    honest: '',
+    links: [['Watch demo ↗', 'https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd'],
+            ['GitHub ↗', 'https://github.com/Saque6666/night-crew_shift']] },
+  wisage: { kicker: 'Earlier build', title: 'Wisage AI',
+    body: 'AI academic learning assistant built on Gemini 2.5 Flash: exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering, flashcards and audio, on Firebase.',
+    tags: ['Applied AI', 'Education', 'Gemini'],
+    honest: '',
+    links: [] },
+  buildien: { kicker: 'Earlier build', title: 'Build-IEN',
+    body: 'AI career intelligence guided by the Claude-powered agent “Nen”: 138 countries, 20+ industries, 1000+ roles. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.',
+    tags: ['Career AI', 'Claude', 'Full-Stack'],
+    honest: '',
+    links: [['GitHub ↗', 'https://github.com/zifshaka-source/build-in']] },
+  decisionai: { kicker: 'Earlier build', title: 'Decision Making AI',
+    body: 'LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Built with OpenAI, React, Node.js and PostgreSQL.',
+    tags: ['Decision Support', 'LangChain', 'OpenAI'],
+    honest: '',
+    links: [['GitHub ↗', 'https://github.com/zifshaka-source/wayin']] }
+};
+
+/* Project filters + search + detail dialog */
+var grid = document.getElementById('projectGrid');
+var searchBox = document.getElementById('projectSearch');
+var currentFilter = 'all';
+function applyProjectFilter() {
+  if (!grid) return;
+  var q = (searchBox ? searchBox.value : '').trim().toLowerCase();
+  var visible = 0;
+  grid.querySelectorAll('.proj').forEach(function (card) {
+    var okFilter = currentFilter === 'all' || card.getAttribute('data-cat') === currentFilter;
+    var okSearch = !q || card.textContent.toLowerCase().indexOf(q) >= 0;
+    var show = okFilter && okSearch;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  var note = document.getElementById('noResults');
+  if (note) note.style.display = visible === 0 ? 'block' : 'none';
+}
+document.querySelectorAll('.filter-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    currentFilter = btn.getAttribute('data-filter');
+    document.querySelectorAll('.filter-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    applyProjectFilter();
+  });
+});
+if (searchBox) searchBox.addEventListener('input', applyProjectFilter);
+
+var dlg = document.getElementById('projDialog');
+function openProject(key) {
+  var p = PROJECTS[key];
+  if (!p || !dlg) return;
+  document.getElementById('dlgKicker').textContent = p.kicker;
+  document.getElementById('dlgTitle').textContent = p.title;
+  document.getElementById('dlgBody').textContent = p.body;
+  document.getElementById('dlgTags').innerHTML = p.tags.map(function (t) {
+    return '<span class="chip">' + t + '</span>';
+  }).join('');
+  var h = document.getElementById('dlgHonest');
+  if (p.honest) { h.hidden = false; h.innerHTML = '<b>Honest label.</b> ' + p.honest.replace(/^Honest label: /, ''); }
+  else { h.hidden = true; }
+  document.getElementById('dlgLinks').innerHTML = p.links.map(function (l) {
+    return '<a class="cta' + (l[0].indexOf('Open live') === 0 ? ' primary' : '') + '" href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + '</a>';
+  }).join('');
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+}
+document.querySelectorAll('[data-detail-link]').forEach(function (a) {
+  a.addEventListener('click', function (e) { e.preventDefault(); openProject(a.getAttribute('data-detail-link')); });
+});
+document.querySelectorAll('[data-close-dialog]').forEach(function (b) {
+  b.addEventListener('click', function () { if (dlg) dlg.close(); });
+});
+if (dlg) dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+/* Contact form: mailto fallback, no backend, nothing stored */
+var form = document.getElementById('contactForm');
+if (form) {
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('cfName').value.trim();
+    var email = document.getElementById('cfEmail').value.trim();
+    var topic = document.getElementById('cfTopic').value;
+    var msg = document.getElementById('cfMsg').value.trim();
+    var status = document.getElementById('formStatus');
+    if (!name || !email || !msg || email.indexOf('@') < 0) {
+      status.textContent = 'Please fill in your name, a valid email and a message — then try again.';
+      return;
+    }
+    var subject = encodeURIComponent('Portfolio contact — ' + topic + ' — ' + name);
+    var body = encodeURIComponent('From: ' + name + ' <' + email + '>\nTopic: ' + topic + '\n\n' + msg);
+    window.location.href = 'mailto:saquen6666@gmail.com?subject=' + subject + '&body=' + body;
+    status.textContent = 'Your email app should now open with the message ready to send to saquen6666@gmail.com. Nothing was stored on this site.';
+  });
+}
+
+/* PWA install prompt */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var bar = document.getElementById('installBar');
+  if (bar) bar.classList.add('show');
+});
+var installBtn = document.getElementById('installBtn');
+if (installBtn) installBtn.addEventListener('click', function () {
+  if (deferredPrompt) deferredPrompt.prompt();
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () { /* offline support is best-effort */ });
+  });
+}
+'''
+
+# ---------------- write everything ----------------
+def main():
+    (ROOT / "assets/css").mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets/js").mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
+    (ROOT / "tests").mkdir(parents=True, exist_ok=True)
+
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA)
+    (ROOT / "assets/js/main.js").write_text(MAIN_JS)
+    (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
+    for slug, html in PAGES.items():
+        (ROOT / f"{slug}.html").write_text(html)
+
+    # icons: SVG monogram + PNGs via PIL
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
+           '<rect width="512" height="512" rx="96" fill="#08080a"/>'
+           '<circle cx="256" cy="256" r="196" fill="none" stroke="#c9a45c" stroke-width="10"/>'
+           '<text x="256" y="330" font-family="Georgia,serif" font-size="220" font-weight="700" '
+           'fill="#e8cf9a" text-anchor="middle">S</text></svg>')
+    (ROOT / "assets/icons/icon.svg").write_text(svg)
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        for size in (192, 512):
+            img = Image.new("RGB", (size, size), (8, 8, 10))
+            d = ImageDraw.Draw(img)
+            d.ellipse([size * 0.12, size * 0.12, size * 0.88, size * 0.88],
+                      outline=(201, 164, 92), width=max(3, size // 48))
+            try:
+                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(size * 0.52))
+            except Exception:
+                font = ImageFont.load_default()
+            d.text((size / 2, size / 2), "S", fill=(232, 207, 154), font=font, anchor="mm")
+            img.save(ROOT / f"assets/icons/icon-{size}.png")
+    except Exception as e:
+        print("icon PNG generation failed:", e)
+
+    (ROOT / "manifest.webmanifest").write_text(
+        '{\n  "name": "Mohammed Saque N — Portfolio",\n'
+        '  "short_name": "Saque",\n'
+        '  "description": "Portfolio of Mohammed Saque N — six live AI products, Springer-accepted research, hackathon wins.",\n'
+        '  "start_url": "/",\n  "scope": "/",\n  "display": "standalone",\n'
+        '  "background_color": "#08080a",\n  "theme_color": "#08080a",\n'
+        '  "icons": [\n'
+        '    {"src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},\n'
+        '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
+    (ROOT / "sw.js").write_text(
+        "/* Minimal offline cache for the portfolio shell. */\n"
+        "const CACHE='saque-portfolio-v1';\n"
+        "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/assets/vendor/three.min.js','/manifest.webmanifest'];\n"
+        "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
+        "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
+        "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});return res;}).catch(()=>caches.match('/')));});\n")
+    (ROOT / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
+    routes = ["", "about", "skills", "projects", "experience", "research",
+              "videos", "success", "contact", "privacy", "terms", "resume"]
+    base = "https://mohammed-saque-n-portfolio.vercel.app"
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+               "".join(f'  <url><loc>{base}/{r}</loc><changefreq>monthly</changefreq><priority>{"1.0" if r == "" else "0.8"}</priority></url>\n' for r in routes) +
+               '</urlset>\n')
+    (ROOT / "sitemap.xml").write_text(sitemap)
+    rewrites = [{"source": f"/{r}", "destination": f"/{r}.html"} for r in routes if r]
+    import json
+    (ROOT / "vercel.json").write_text(json.dumps(
+        {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
+    (ROOT / "README.md").write_text(
+        "# Mohammed Saque N — Portfolio (v1.0.0)\n\n"
+        "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
+        "preserved from the portfolio Space (v3 restored). The only 3D object is the "
+        "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "
+        "real time/date, living movement, ruby jewels, balance wheel, engraved case back, "
+        "two-tone bracelet). Scroll disassembles it piece by piece with part labels; "
+        "exploded-view slider; drag-to-rotate. No scroll/cinematic button, no ship, "
+        "no aeroplane, no other 3D objects.\n\n"
+        "Pages: Home, About, Skills, Projects, Experience, Research, Videos & Demos, "
+        "Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored "
+        "locally in `assets/vendor/three.min.js` — no CDN at runtime.\n\n"
+        "Tests: `node --test tests/`\n\n"
+        "## Honest labels\n\n"
+        "- RakshaVaani family alert is a practice simulation.\n"
+        "- LRLink / ExportDoc Copilot data is ephemeral demo storage without real auth/DB.\n"
+        "- RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors.\n"
+        "- ICMMCS 2027 paper accepted; registration pending organiser confirmation.\n"
+        "- Applications listed only as submitted / under review; no outcomes claimed.\n")
+    print("wrote", len(PAGES), "pages")
+
+if __name__ == "__main__":
+    main()

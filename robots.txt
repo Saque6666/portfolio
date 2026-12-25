@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml
