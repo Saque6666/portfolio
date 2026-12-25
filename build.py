@@ -785,6 +785,22 @@ body[data-motion="projects"] .card-grid .proj:nth-child(even),body[data-motion="
 @media (prefers-reduced-motion:reduce){
   .anim-stage *,.viz *,.proj-visual *,.domain-anim *{animation:none!important}
 }
+/* --- next-page flow: a clear way forward at the end of every page --- */
+.next-page{position:relative;z-index:3;padding:10px 6vw 64px}
+.next-page .wrap{max-width:860px}
+.next-card{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:30px 34px;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+.next-card:hover,.next-card:focus-visible{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.2)}
+.next-kicker{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.next-title{display:block;font-family:"Cinzel",Georgia,serif;font-size:26px;font-weight:600;color:var(--ink)}
+.next-arrow{color:var(--gold2)}
+.next-desc{display:block;margin-top:8px;font-size:14.5px;line-height:1.6;color:var(--dim)}
+@media (max-width:820px){
+  .next-card{padding:24px 22px}
+  .next-title{font-size:21px}
+}
+@media print{
+  .next-page{display:none!important}
+}
 """
 
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
@@ -826,6 +842,27 @@ BG_CAPTIONS = {
     "resume": "The movement — drag to spin 360°",
 }
 
+# Next-page flow (25 Dec 2026): at the end of every page, a prominent
+# card takes the visitor to the next page in the tour order — Home →
+# About → Skills → Projects → Experience → Research → Videos → Success
+# → Contact → back to Home. Privacy/Terms/Resume follow their own
+# document order (Privacy → Terms → Resume → Home). No auto-advance:
+# the visitor always chooses; nothing traps them on a timer.
+NEXT = {
+    "index": ("about", "About — the maker", "Who Saque is, the journey, and where this is going."),
+    "about": ("skills", "Skills — the stack", "Five layers, one movement — languages, frameworks, AI, data and security."),
+    "skills": ("projects", "Projects — the collection", "Six live AI products, three earlier builds, and the Night Shift crew."),
+    "projects": ("experience", "Experience — the record", "Education, simulations, hackathons and applications, stated honestly."),
+    "experience": ("research", "Research — ICMMCS 2027", "The Springer-accepted paper, the problem, and the honest status."),
+    "research": ("videos", "Videos & Demos", "Watch the Night Shift film and open every live product."),
+    "videos": ("success", "Success — the record", "The numbers, the timeline, and the ambition."),
+    "success": ("contact", "Contact — the next move", "Say hello to Saque — internships, pilots, research, events."),
+    "contact": ("index", "Home — start again", "Back to the beginning: the watch, the maker, the collection."),
+    "privacy": ("terms", "Terms of use", "The simple terms for this simple site."),
+    "terms": ("resume", "Résumé", "The print-friendly résumé — or the PDF."),
+    "resume": ("index", "Home — start again", "Back to the beginning: the watch, the maker, the collection."),
+}
+
 def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
          watch=False, motion="", watch_mode="full"):
     stage = ""
@@ -850,6 +887,15 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                 'title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button>'
                 '<span class="ctl-hint">Drag the watch to spin it 360°</span>'
                 '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch else ""
+    nxt = NEXT.get(slug)
+    next_section = ""
+    if nxt:
+        nslug, ntitle, ndesc = nxt
+        nhref = "/" if nslug == "index" else "/" + nslug
+        next_section = (f'<section class="next-page"><div class="wrap"><a class="next-card reveal" href="{nhref}">'
+                        f'<span class="next-kicker">Next · Continue the tour</span>'
+                        f'<span class="next-title">{ntitle} <span class="next-arrow">→</span></span>'
+                        f'<span class="next-desc">{ndesc}</span></a></div></section>')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -874,6 +920,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {stage}
 {header(active)}
 {body}
+{next_section}
 {FOOTER}
 {controls}
 <script src="/assets/js/main.js?v=120" defer></script>
