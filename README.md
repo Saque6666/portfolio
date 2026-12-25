@@ -1,4 +1,4 @@
-# Mohammed Saque N — Portfolio (v1.0.0)
+# Mohammed Saque N — Portfolio (v1.0.2)
 
 Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, preserved from the portfolio Space (v3 restored). The only 3D object is the fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with real time/date, living movement, ruby jewels, balance wheel, engraved case back, two-tone bracelet). Scroll disassembles it piece by piece with part labels; exploded-view slider; drag-to-rotate. No scroll/cinematic button, no ship, no aeroplane, no other 3D objects.
 

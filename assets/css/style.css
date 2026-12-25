@@ -277,7 +277,7 @@ details.deep .deep-body a{color:var(--gold2)}
 }
 
 
-/* ---- multi-page additions (v1.0.0) ---- */
+/* ---- multi-page additions (v1.0.2) ---- */
 body{background:var(--bg)}
 body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}

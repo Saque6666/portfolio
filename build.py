@@ -37,7 +37,7 @@ THREE_LOADER = ('<script>function __threeCDN(){if(window.THREE)return;'
                 'document.head.appendChild(s);}</script>')
 
 CSS_EXTRA = """
-/* ---- multi-page additions (v1.0.0) ---- */
+/* ---- multi-page additions (v1.0.2) ---- */
 body{background:var(--bg)}
 body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}
@@ -105,8 +105,8 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
-          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.0<br>'
-          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.0 — gold luxury-watch edition</span></footer>')
+          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.2<br>'
+          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.2 — gold luxury-watch edition</span></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -923,7 +923,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.0)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.2)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "
