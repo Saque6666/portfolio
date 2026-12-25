@@ -243,8 +243,8 @@ details.deep .deep-body a{color:var(--gold2)}
 .field select option{background:#141418}
 .form-note{font-size:13px;color:var(--dim);line-height:1.6;margin-top:14px}
 .copy-btn{appearance:none;cursor:pointer;font-family:inherit}
-#backTop{position:fixed;right:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:10;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(12,12,15,.88);color:var(--gold2);font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s;backdrop-filter:blur(10px)}
-#backTop.show{opacity:1;pointer-events:auto;transform:none}
+#backTop{display:none;position:fixed;right:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:10;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(12,12,15,.88);color:var(--gold2);font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s;backdrop-filter:blur(10px)}
+#backTop.show{display:block;opacity:1;pointer-events:auto;transform:none}
 .footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;text-align:left;max-width:1180px;margin:0 auto 36px}
 .footer-grid h4{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
 .footer-grid a{display:block;color:var(--dim);text-decoration:none;font-size:14px;padding:6px 0;letter-spacing:.02em;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
@@ -264,6 +264,10 @@ details.deep .deep-body a{color:var(--gold2)}
   .steps{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr;gap:26px}
   #cursorGlow{display:none}
+  .hero-ctas{flex-wrap:nowrap;gap:9px;margin-top:22px}
+  .hero-ctas .cta{padding:0 15px;font-size:12.5px;min-height:46px;white-space:nowrap}
+  .rotator{margin-top:16px;font-size:10.5px;letter-spacing:.2em}
+  .hero .scroll-cue{display:none}
   #backTop{right:12px;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media (prefers-reduced-motion:reduce){

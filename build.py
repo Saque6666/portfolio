@@ -12,7 +12,29 @@ CSS = re.search(r"<style>(.*?)</style>", v3, re.S).group(1)
 WATCH_JS = re.search(
     r'<script>\nwindow\.addEventListener\("load".*?</script>', v3, re.S).group(0)
 WATCH_JS = WATCH_JS.replace("<script>", "").replace("</script>", "")
-# watch script references assets/three.min.js; standalone path is assets/vendor/three.min.js (set in page)
+# Retry waiting for THREE: the loader tries the vendored file first and falls
+# back to the identical file served from the GitHub repo (jsDelivr). The scene
+# waits up to ~10s for THREE before showing its graceful note.
+WATCH_JS = WATCH_JS.replace(
+    'window.addEventListener("load",function(){setTimeout(function(){',
+    'window.addEventListener("load",function(){var __tries=0;function __boot(){')
+OLD_CHECK = ("if(!window.THREE){showErr('Three.js failed to load. The portfolio "
+             "content is fully readable.');document.querySelectorAll('.reveal')"
+             ".forEach(function(el){el.classList.add('in');});return;}")
+NEW_CHECK = ("if(!window.THREE){if(++__tries<40){setTimeout(__boot,250);return;}"
+             "showErr('Three.js failed to load. The portfolio content is fully "
+             "readable.');document.querySelectorAll('.reveal')"
+             ".forEach(function(el){el.classList.add('in');});return;}")
+assert OLD_CHECK in WATCH_JS, "watch THREE check not found"
+WATCH_JS = WATCH_JS.replace(OLD_CHECK, NEW_CHECK)
+assert WATCH_JS.rstrip().endswith("},30);});"), "watch tail not found"
+WATCH_JS = WATCH_JS.rstrip()[:-len("},30);});")] + "} setTimeout(__boot,30);});"
+
+THREE_LOADER = ('<script>function __threeCDN(){if(window.THREE)return;'
+                'var s=document.createElement("script");'
+                's.src="https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js";'
+                's.onerror=function(){window.__threeFailed=true;};'
+                'document.head.appendChild(s);}</script>')
 
 CSS_EXTRA = """
 /* ---- multi-page additions (v1.0.0) ---- */
@@ -97,7 +119,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = '<script src="/assets/vendor/three.min.js" defer></script>\n<script src="/assets/js/watch.js" defer></script>' if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/vendor/three.min.js" onerror="__threeCDN()"></script>\n<script src="/assets/js/watch.js" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -912,6 +934,14 @@ def main():
         "Pages: Home, About, Skills, Projects, Experience, Research, Videos & Demos, "
         "Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored "
         "locally in `assets/vendor/three.min.js` — no CDN at runtime.\n\n"
+        "Deployment note (25 Dec 2026): the Vercel connector CLI caps a single argument "
+        "at ~128 KB, so the 865 KB vendored Three.js file cannot be pushed through "
+        "`create_deployment` inline, and the Vercel GitHub integration is not installed "
+        "on the team (so `create_git_project` cannot link the repo yet). The home page "
+        "therefore loads `/assets/vendor/three.min.js` first and falls back to the "
+        "identical vendored file served from this repo via jsDelivr if the local file "
+        "is absent; once the GitHub integration is installed and the project is linked "
+        "to this repo, a git deploy serves the local file with no code change.\n\n"
         "Tests: `node --test tests/`\n\n"
         "## Honest labels\n\n"
         "- RakshaVaani family alert is a practice simulation.\n"

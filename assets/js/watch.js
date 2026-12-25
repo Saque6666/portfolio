@@ -1,10 +1,10 @@
 
-window.addEventListener("load",function(){setTimeout(function(){
+window.addEventListener("load",function(){var __tries=0;function __boot(){
 "use strict";
 var errBox=document.getElementById('err');
 function showErr(m){errBox.style.display='block';errBox.textContent='3D scene note: '+m;}
 window.addEventListener('error',function(e){if(e.message)showErr(e.message);});
-if(!window.THREE){showErr('Three.js failed to load. The portfolio content is fully readable.');document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});return;}
+if(!window.THREE){if(++__tries<40){setTimeout(__boot,250);return;}showErr('Three.js failed to load. The portfolio content is fully readable.');document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});return;}
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var stage=document.getElementById('stage');
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -442,4 +442,4 @@ function frame(){
   }catch(err){showErr(err.message||String(err));}
 }
 frame();
-},30);});
+} setTimeout(__boot,30);});

@@ -4,6 +4,8 @@ Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, prese
 
 Pages: Home, About, Skills, Projects, Experience, Research, Videos & Demos, Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored locally in `assets/vendor/three.min.js` — no CDN at runtime.
 
+Deployment note (25 Dec 2026): the Vercel connector CLI caps a single argument at ~128 KB, so the 865 KB vendored Three.js file cannot be pushed through `create_deployment` inline, and the Vercel GitHub integration is not installed on the team (so `create_git_project` cannot link the repo yet). The home page therefore loads `/assets/vendor/three.min.js` first and falls back to the identical vendored file served from this repo via jsDelivr if the local file is absent; once the GitHub integration is installed and the project is linked to this repo, a git deploy serves the local file with no code change.
+
 Tests: `node --test tests/`
 
 ## Honest labels

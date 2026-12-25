@@ -71,10 +71,13 @@ test('no cinematic button', () => {
   assert.ok(!/scroll-cinematic|btn-cinematic/i.test(all));
 });
 
-test('watch-only: watch code only on home, Three.js vendored locally', () => {
+test('watch-only: watch code only on home, Three.js vendored locally with CDN fallback', () => {
   assert.ok(exists('assets/vendor/three.min.js'), 'vendored three.min.js missing');
   assert.ok(fs.statSync(path.join(ROOT, 'assets/vendor/three.min.js')).size > 100000);
   assert.ok(read('index.html').includes('assets/vendor/three.min.js'));
+  assert.ok(read('index.html').includes('cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/vendor/three.min.js'),
+    'home must fall back to the identical vendored file from the repo if the local file is absent');
+  assert.ok(read('assets/js/watch.js').includes('__tries'), 'watch must wait/retry for THREE before giving up');
   assert.ok(read('index.html').includes('id="stage"'), 'home must have the watch stage');
   for (const p of PAGES.filter((x) => x !== 'index')) {
     assert.ok(!read(`${p}.html`).includes('id="stage"'), `${p} must not carry the 3D stage`);
