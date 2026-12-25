@@ -170,7 +170,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v3'), 'service worker cache must be v3 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v4'), 'service worker cache must be v4 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -179,8 +179,8 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.0.5'), 'footer must say v1.0.5');
-  assert.ok(!all.includes('v1.0.4'), 'no stale v1.0.4 version text');
+  assert.ok(all.includes('v1.0.6'), 'footer must say v1.0.6');
+  assert.ok(!all.includes('v1.0.5'), 'no stale v1.0.5 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
   assert.ok(css.includes('#scrollProgress'), 'scroll progress bar CSS missing');
@@ -211,6 +211,29 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
+});
+
+test('footer is clean: one copyright line, no roman numerals, no duplicate version', () => {
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  for (const p of PAGES) {
+    const html = read(`${p}.html`);
+    const footer = (html.match(/<footer>[\s\S]*?<\/footer>/) || [''])[0];
+    assert.ok(footer, `${p}.html missing footer`);
+    assert.ok(!/MMXXVI/i.test(footer), 'roman-numeral footer text must be gone');
+    assert.ok(footer.includes('© 2026 Mohammed Saque N · SAQUE'), 'clean copyright line missing');
+  }
+  for (const p of PAGES) {
+    const html = read(`${p}.html`);
+    assert.equal((html.match(/v1\.0\.6/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+  }
+});
+
+test('GitHub Pages copies: every clean route has a folder index, .nojekyll present', () => {
+  assert.ok(exists('.nojekyll'), '.nojekyll missing for GitHub Pages');
+  for (const p of PAGES.filter((x) => x !== 'index')) {
+    assert.ok(exists(`${p}/index.html`), `missing GitHub Pages copy ${p}/index.html`);
+    assert.equal(read(`${p}/index.html`), read(`${p}.html`), `${p}/index.html must be identical to ${p}.html`);
+  }
 });
 
 test('vercel.json rewrites cover every route', () => {

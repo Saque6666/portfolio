@@ -383,6 +383,9 @@ body[data-motion="resume"] .page-section,body[data-motion="privacy"] .page-secti
   .reveal{opacity:1;transform:none}
   #scrollProgress,#cursorGlow{display:none}
 }
+/* Clean footer (v1.0.6): one copyright line, one quiet edition line. */
+.footer-line{color:var(--gold2);font-size:13px;letter-spacing:.18em;margin:8px 0 4px}
+.footer-sub{color:var(--faint);font-size:11.5px;letter-spacing:.14em;margin:0}
 """
 
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
@@ -404,8 +407,8 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
-          'SAQUE · MOHAMMED SAQUE N · MMXXVI · v1.0.5<br>'
-          '<span style="letter-spacing:.05em;text-transform:none">Portfolio v1.0.5 — gold luxury-watch edition</span></footer>')
+          '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
+          '<p class="footer-sub">Portfolio v1.0.6 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -1289,6 +1292,19 @@ def main():
     for slug, html in PAGES.items():
         (ROOT / f"{slug}.html").write_text(html)
 
+    # GitHub Pages copies (v1.0.6): Pages has no rewrite engine, so each
+    # clean route gets a folder copy (about/index.html serves /about/).
+    # Vercel ignores the extra folders (its vercel.json rewrites win).
+    # This also makes GitHub Pages serve the site exactly as built,
+    # including the local vendored Three.js — no CDN fallback needed there.
+    (ROOT / ".nojekyll").write_text("")
+    for slug, html in PAGES.items():
+        if slug == "index":
+            continue
+        d = ROOT / slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(html)
+
     # icons: SVG monogram + PNGs via PIL
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
            '<rect width="512" height="512" rx="96" fill="#08080a"/>'
@@ -1323,7 +1339,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v3';\n"
+        "const CACHE='saque-portfolio-v4';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
@@ -1343,7 +1359,7 @@ def main():
     (ROOT / "vercel.json").write_text(json.dumps(
         {"cleanUrls": True, "rewrites": rewrites}, indent=2) + "\n")
     (ROOT / "README.md").write_text(
-        "# Mohammed Saque N — Portfolio (v1.0.5)\n\n"
+        "# Mohammed Saque N — Portfolio (v1.0.6)\n\n"
         "Standalone multi-page static portfolio. Gold + Cinzel luxury-watch design, "
         "preserved from the portfolio Space (v3 restored). The only 3D object is the "
         "fully modelled luxury watch (sapphire crystal, gold bezel, guilloché dial with "

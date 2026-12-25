@@ -523,3 +523,6 @@ body[data-motion="resume"] .page-section,body[data-motion="privacy"] .page-secti
   .reveal{opacity:1;transform:none}
   #scrollProgress,#cursorGlow{display:none}
 }
+/* Clean footer (v1.0.6): one copyright line, one quiet edition line. */
+.footer-line{color:var(--gold2);font-size:13px;letter-spacing:.18em;margin:8px 0 4px}
+.footer-sub{color:var(--faint);font-size:11.5px;letter-spacing:.14em;margin:0}
