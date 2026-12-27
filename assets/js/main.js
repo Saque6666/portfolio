@@ -217,9 +217,13 @@ if ('serviceWorker' in navigator) {
    original 900ms loop does not race it. */
 
 /* ---- Heavy cinematic chrome (v1.0.5, additive) ----
-   Scroll-progress bar, cursor glow, back-to-top, hero parallax,
-   magnetic 3D tilt on cards, and a short page-exit fade on internal
-   navigation. Pure chrome: no content, links or layout change. */
+   Scroll-progress bar, cursor glow, back-to-top, and a short page-exit
+   fade on internal navigation. Pure chrome: no content, links or layout
+   change. Hero parallax and magnetic 3D tilt were REMOVED 28 Dec 2026
+   (see CSS_LAYERPIN): parallax slid a semi-transparent hero column
+   down over the fixed watch as you scrolled, and tilt put cards in a
+   3-D-preserved context with Z-translated children -- both compositing
+   suspects for the watch reading as in front of card text. */
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return;
@@ -234,7 +238,6 @@ if ('serviceWorker' in navigator) {
   topBtn.textContent = '↑';
   document.body.appendChild(topBtn);
   topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  var heroCol = document.querySelector('.hero .col, .page-hero .col');
   var ticking = false;
   function onScroll() {
     if (ticking) return;
@@ -245,10 +248,6 @@ if ('serviceWorker' in navigator) {
       var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
       bar.style.transform = 'scaleX(' + p + ')';
       topBtn.classList.toggle('show', scrollY > 700);
-      if (heroCol && scrollY < innerHeight) {
-        heroCol.style.transform = 'translateY(' + (scrollY * 0.32) + 'px)';
-        heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
-      }
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -268,19 +267,8 @@ if ('serviceWorker' in navigator) {
       requestAnimationFrame(glowLoop);
     })();
   }
-  /* Magnetic 3D tilt on cards (desktop pointers only). */
-  if (window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.proj, .product, .pillar, .layer').forEach(function (card) {
-      card.classList.add('tilt');
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect();
-        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
-        var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
-        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
-      });
-      card.addEventListener('pointerleave', function () { card.style.transform = ''; });
-    });
-  }
+  /* Magnetic 3D tilt REMOVED 28 Dec 2026 (see CSS_LAYERPIN). Cards keep
+     their CSS :hover lift; no JS transform is applied to them. */
   /* Short exit fade before internal navigation, so page changes feel
      cinematic instead of instant. Same-tab links only. */
   document.querySelectorAll('a[href^="/"]').forEach(function (a) {

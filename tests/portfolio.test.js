@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -222,9 +222,16 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   assert.ok(main.includes('IntersectionObserver'), 'scroll reveals must use IntersectionObserver');
   assert.ok(!main.includes("document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });"),
     'old reveal-everything-on-load must be gone');
-  // Hero parallax + magnetic tilt + page-exit fade
-  assert.ok(main.includes('heroCol'), 'hero parallax missing');
-  assert.ok(main.includes('perspective(900px)'), 'magnetic 3D tilt missing');
+  // Hero parallax + magnetic tilt REMOVED 28 Dec 2026 (CSS_LAYERPIN):
+  // parallax slid a semi-transparent hero column down over the fixed
+  // watch as you scrolled, and tilt put cards in a preserve-3d context
+  // with translateZ children -- both compositing suspects for the watch
+  // reading as in front of card text. They must not come back.
+  assert.ok(!main.includes('heroCol'), 'hero parallax must stay removed');
+  assert.ok(!main.includes('perspective(900px)'), 'magnetic 3D tilt must stay removed');
+  assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
+  assert.ok(!css.includes('translateZ('), 'translateZ must stay gone from CSS');
+  assert.ok(!css.includes('will-change:transform'), 'will-change:transform must stay gone');
   assert.ok(main.includes('page-leaving'), 'page-exit fade missing');
   // Per-page heavy signatures
   for (const sig of ['productCascade', 'panelSlide', 'chipIn', 'timelineDraw', 'sealSpin', 'discFloat', 'statFlash', 'contactIn', 'docFade']) {
@@ -295,10 +302,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=130'), 'stylesheet must be cache-busted with ?v=123');
-  assert.ok(all.includes('main.js?v=126'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=131'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -360,7 +367,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -803,5 +810,42 @@ test('see-through subpages + unclipped small boxes 28 Dec: CALM solid cards beat
   assert.ok(gen.includes('CSS_SEETHROUGH'), 'build.py must carry the see-through block');
   // Nothing else changed: BUILD-IEN exact, no dots.
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('watch pinned behind content at every scroll depth + Layer 01 code types in a loop', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  // ROOT CAUSE (real-browser check 02:06 IST): the Home watch is parked
+  // at targetX 1.1, screen centre ~56%, over the right-aligned .col.right
+  // panels and the right ends of left panels; it is FIXED while the page
+  // scrolls, so every section passes under its bright steel strap at some
+  // scroll depth -- that is why the fault "changed with scroll". The
+  // z-index order (stage 0, labels 2, main 3) was always correct, so the
+  // fix pins the stack explicitly AND gives the watch separation from
+  // the text (stronger tint + soft blur + stronger shadow), so it reads
+  // unambiguously as BEHIND glass.
+  assert.ok(css.includes('#stage{z-index:0;pointer-events:none}'), 'stage must be z-index 0 AND pointer-events none so the canvas can never take a front paint slot');
+  assert.ok(css.includes('main,.next-page,footer{isolation:isolate}'), 'main/next-page/footer must isolate their stacking contexts above the stage');
+  assert.ok(css.includes('backdrop-filter:blur(8px)'), 'Home cards must carry a soft blur so bright steel cannot read as a hard foreground edge');
+  assert.ok(css.includes('rgba(217,184,119,.14),rgba(178,140,70,.06)'), 'Home cards must use the stronger .14/.06 tint, not the near-invisible .09/.03');
+  assert.ok(css.includes('main h1,main h2,main h3{text-shadow:0 2px 16px rgba(0,0,0,.9)'), 'headings must carry a strong dark shadow so glyphs stay crisp over the watch');
+  assert.ok(css.includes('.chip,.tag{background:rgba(13,13,16,.78)}'), 'chips/tags must keep a dark backing on EVERY page, not just Home (Skills Bash pill)');
+  // Compositing suspects stay removed (see the heavy-animation test).
+  assert.ok(!main.includes('heroCol'), 'hero parallax must stay removed');
+  assert.ok(!main.includes('perspective(900px)'), 'magnetic tilt must stay removed');
+  assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_LAYERPIN'), 'build.py must carry the layer-pin block');
+  assert.ok(gen.includes('CSS_TYPING'), 'build.py must carry the typing block');
+  // Layer 01 code must TYPE in a visible loop, not sit complete and pulse.
+  assert.ok(css.includes('@keyframes vizType'), 'typing keyframes missing');
+  assert.ok(css.includes('.viz-code .cl{animation:vizType 9s steps(28) infinite}'), 'code lines must type via vizType, not pulse via vizCodeLine');
+  assert.ok(css.includes('.viz-code .cl:nth-child(2){animation-delay:-1.8s}'), 'code lines must be staggered with negative delays so they type in sequence');
+  assert.ok(css.includes('.viz-code .cl:nth-child(5){animation-delay:-7.2s}'), 'last code line must be staggered too');
+  assert.ok(read('skills.html').includes('def score_invoice(doc):'), 'Layer 01 real code lines must stay');
+  // Nothing else changed: watch geometry untouched, BUILD-IEN exact.
+  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

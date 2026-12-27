@@ -516,10 +516,8 @@ body.page-leaving{animation:pageOut .28s ease-in both}
 .reveal.in{opacity:1;transform:none}
 .reveal.in{animation:riseHeavy 1s cubic-bezier(.16,.7,.2,1) both}
 @keyframes riseHeavy{0%{opacity:0;transform:translateY(34px) scale(.985)}60%{opacity:1}100%{opacity:1;transform:none}}
-.hero .col,.page-hero .col{will-change:transform}
 nav{animation:navDrop .9s cubic-bezier(.2,.7,.2,1) .15s both}
 @keyframes navDrop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
-h1,h2{will-change:transform}
 .page-hero h1,.hero h1{animation:heroTitle 1.2s cubic-bezier(.16,.7,.2,1) .2s both}
 @keyframes heroTitle{0%{opacity:0;transform:translateY(46px);letter-spacing:.12em}100%{opacity:1;transform:none}}
 .page-hero .rule,.hero .rule{animation:ruleSweep 1.4s cubic-bezier(.2,.7,.2,1) .55s both}
@@ -529,9 +527,11 @@ h1,h2{will-change:transform}
 .cta,.contact-links a{transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s,background .3s,filter .3s}
 .cta:hover,.contact-links a:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 22px rgba(201,164,92,.28);border-color:var(--gold)}
 .cta.primary:hover{filter:brightness(1.12)}
-.tilt{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
-.tilt:hover{border-color:rgba(201,164,92,.75);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.25),0 0 34px rgba(201,164,92,.18)}
-.tilt .go,.tilt h3{transform:translateZ(24px)}
+/* Magnetic 3D tilt REMOVED 28 Dec 2026 (see CSS_LAYERPIN): it put cards
+   in a 3-D-preserved context with Z-translated children and inline
+   perspective() transforms on hover -- a compositing suspect for the
+   watch reading as in front of card text. Hover lift is kept by the
+   .proj:hover/.product:hover rules. */
 .chip{position:relative;overflow:hidden}
 .chip::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(242,221,171,.35) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s}
 .chip:hover::after{transform:translateX(120%)}
@@ -1179,6 +1179,64 @@ body[data-motion="projects"] .card-grid .proj .proj-visual,body[data-motion="vid
 body[data-motion="projects"] .card-grid .proj .proj-body,body[data-motion="videos"] .card-grid .proj .proj-body{min-width:0;overflow:hidden}
 """
 
+CSS_LAYERPIN = """/* ---- watch pinned BEHIND all content (28 Dec 2026, additive only) ----
+   Real-browser check 02:06 IST: the strap crossed in front of headings
+   and pills at some scroll depths (Home: "Engineered, not assembled",
+   About text, "Tested under pressure", hero edge, the final full stop
+   of "accountable."; Skills: Layer 05 heading, the "Bash" pill, the
+   Layer 02 box). ROOT CAUSE, measured in code: (1) GEOMETRY, not
+   z-index: the Home watch is parked at targetX 1.1, screen centre
+   ~56%, directly over the right-aligned .col.right panels (About,
+   Competition) and the right ends of left panels; the watch is FIXED
+   while the page scrolls, so every section passes under its bright
+   steel strap/case at some scroll depth -- that is why the fault
+   "changes with scroll". The z-index order itself (stage 0, labels 2,
+   main 3) was always correct. (2) SEPARATION was near zero: Home cards
+   used a .09/.03 tint with no blur, so bright steel showed through at
+   ~full brightness and its hard link edges read as being IN FRONT of
+   the text. (3) COMPOSITING SUSPECTS, all removed: magnetic tilt put
+   cards in a 3-D-preserved context with Z-translated children and
+   inline perspective transforms on hover; will-change transform hints
+   promoted h1/h2/hero-col to composited layers; hero parallax slid a
+   semi-transparent hero column down over the fixed watch as you
+   scrolled. Fix: pin the stack explicitly (isolation on main, the
+   next-page card and footer, so no descendant stacking context can
+   ever escape the content layer; pointer-events:none on the stage, so
+   the canvas can never take a paint or interaction slot in front --
+   watch drag still works via the window-level pointer handler in
+   watch.js), and give Home cards a stronger tint + soft blur + stronger
+   text shadow so the watch reads unambiguously as BEHIND glass. Chips
+   and tags get their dark backing on EVERY page now (the "Bash" pill
+   on Skills had a near-transparent backing). Subpages untouched apart
+   from the chip backing and the heading shadow: their .10 tint and .45
+   stage were confirmed passing. No content, wording, BUILD-IEN
+   spelling, pages, order, palette, padding or watch-geometry changes. */
+#stage{z-index:0;pointer-events:none}
+main,.next-page,footer{isolation:isolate}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip,body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col,body[data-motion="home"] .fact{background:linear-gradient(180deg,rgba(217,184,119,.14),rgba(178,140,70,.06));border:1px solid rgba(201,164,92,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)}
+main h1,main h2,main h3{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 32px rgba(0,0,0,.6)}
+.chip,.tag{background:rgba(13,13,16,.78)}
+"""
+
+CSS_TYPING = """/* ---- Layer 01 code actually types, in a visible loop (28 Dec 2026) ----
+   Real-browser check 02:06 IST: the Layer 01 code box looked static /
+   completed in ~6s apart from the blinking caret -- the five real code
+   lines were fully present from first paint and only pulsed opacity
+   (vizCodeLine). Fix: each line now types itself left to right in a
+   9s loop (max-width 0 -> 42ch in steps, staggered negative delays so
+   the lines type in sequence and re-type forever), holds, then wipes.
+   The caret keeps blinking. Same five real code lines, no content
+   change. The reveal uses max-width + overflow:hidden on the monospace
+   lines, so it reads as character-by-character typing. */
+@keyframes vizType{0%{max-width:0}14%{max-width:42ch}72%{max-width:42ch}82%,100%{max-width:0}}
+.viz-code .cl{animation:vizType 9s steps(28) infinite}
+.viz-code .cl:nth-child(1){animation-delay:0s}
+.viz-code .cl:nth-child(2){animation-delay:-1.8s}
+.viz-code .cl:nth-child(3){animation-delay:-3.6s}
+.viz-code .cl:nth-child(4){animation-delay:-5.4s}
+.viz-code .cl:nth-child(5){animation-delay:-7.2s}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1441,7 +1499,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=130">
+<link rel="stylesheet" href="/assets/css/style.css?v=131">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1450,7 +1508,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=126" defer></script>
+<script src="/assets/js/main.js?v=127" defer></script>
 {scripts}
 </body>
 </html>
@@ -2587,9 +2645,13 @@ if ('serviceWorker' in navigator) {
    original 900ms loop does not race it. */
 
 /* ---- Heavy cinematic chrome (v1.0.5, additive) ----
-   Scroll-progress bar, cursor glow, back-to-top, hero parallax,
-   magnetic 3D tilt on cards, and a short page-exit fade on internal
-   navigation. Pure chrome: no content, links or layout change. */
+   Scroll-progress bar, cursor glow, back-to-top, and a short page-exit
+   fade on internal navigation. Pure chrome: no content, links or layout
+   change. Hero parallax and magnetic 3D tilt were REMOVED 28 Dec 2026
+   (see CSS_LAYERPIN): parallax slid a semi-transparent hero column
+   down over the fixed watch as you scrolled, and tilt put cards in a
+   3-D-preserved context with Z-translated children -- both compositing
+   suspects for the watch reading as in front of card text. */
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) return;
@@ -2604,7 +2666,6 @@ if ('serviceWorker' in navigator) {
   topBtn.textContent = '↑';
   document.body.appendChild(topBtn);
   topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  var heroCol = document.querySelector('.hero .col, .page-hero .col');
   var ticking = false;
   function onScroll() {
     if (ticking) return;
@@ -2615,10 +2676,6 @@ if ('serviceWorker' in navigator) {
       var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
       bar.style.transform = 'scaleX(' + p + ')';
       topBtn.classList.toggle('show', scrollY > 700);
-      if (heroCol && scrollY < innerHeight) {
-        heroCol.style.transform = 'translateY(' + (scrollY * 0.32) + 'px)';
-        heroCol.style.opacity = String(Math.max(0.35, 1 - scrollY / (innerHeight * 1.1)));
-      }
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -2638,19 +2695,8 @@ if ('serviceWorker' in navigator) {
       requestAnimationFrame(glowLoop);
     })();
   }
-  /* Magnetic 3D tilt on cards (desktop pointers only). */
-  if (window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.proj, .product, .pillar, .layer').forEach(function (card) {
-      card.classList.add('tilt');
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect();
-        var rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
-        var ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
-        card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
-      });
-      card.addEventListener('pointerleave', function () { card.style.transform = ''; });
-    });
-  }
+  /* Magnetic 3D tilt REMOVED 28 Dec 2026 (see CSS_LAYERPIN). Cards keep
+     their CSS :hover lift; no JS transform is applied to them. */
   /* Short exit fade before internal navigation, so page changes feel
      cinematic instead of instant. Same-tab links only. */
   document.querySelectorAll('a[href^="/"]').forEach(function (a) {
@@ -2754,7 +2800,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2807,7 +2853,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v16';\n"
+        "const CACHE='saque-portfolio-v17';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
