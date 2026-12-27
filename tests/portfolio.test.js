@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -295,9 +295,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=129'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=130'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=126'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -360,7 +360,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v16'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -759,6 +759,48 @@ test('watch behind cards + real viz content 28 Dec: watch centred behind Home ca
   assert.ok(gen.includes('CSS_WATCH_BEHIND'), 'build.py must carry the watch-behind-cards block');
   assert.ok(gen.includes('CSS_REALVIZ'), 'build.py must carry the real-viz block');
   assert.ok(gen.includes('WATCH_BEHIND'), 'build.py must carry the watch-behind geometry fix');
+  // Nothing else changed: BUILD-IEN exact, no dots.
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('see-through subpages + unclipped small boxes 28 Dec: CALM solid cards beaten, proj-visual column, domain-anim fits', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // (1) Root cause verified in code: CSS_CALM sets body.subpage cards
+  // to solid #0b0b0e at specificity 0,2,1, beating the later
+  // transparent rule (0,1,0) -- so the watch could never show through
+  // on /skills or /projects. This block re-asserts the translucent
+  // tint with body.subpage specificity, later in the file, so it wins;
+  // and the stage is raised from .18 (.10 Ventures) to .45 (.30).
+  assert.ok(css.includes('body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage'), 'subpage cards must be re-asserted translucent with body.subpage specificity');
+  assert.ok(css.includes('body.subpage .proj,body.subpage .proj-visual,body.subpage .domain-anim'), 'subpage proj/visual/domain-anim must be translucent too');
+  assert.ok(css.includes('body.subpage #stage{opacity:.45}'), 'subpage stage must be raised to .45 so the watch reads through');
+  assert.ok(css.includes('body[data-motion="ventures"] #stage{opacity:.30}'), 'ventures stage must be .30, after the general subpage rule');
+  assert.ok(css.lastIndexOf('body.subpage #stage{opacity:.45}') > css.indexOf('background-color:#0b0b0e'), 'see-through block must come after the CALM solid rule');
+  // (2) Home layering: stage really is behind main (z0 vs z3); card
+  // borders go crisp gold so the edge reads in front of the watch,
+  // and chips/tags get a solid-ish backing so pill text never washes
+  // out where bright watch parts sit behind it.
+  assert.ok(css.includes('body[data-motion="home"] #stage{z-index:0;opacity:1}'), 'home stage must stay z-index 0');
+  assert.ok(css.includes('border:1px solid rgba(201,164,92,.75)'), 'home card borders must be crisp gold, in front of the watch');
+  assert.ok(css.includes('body[data-motion="home"] .chip,body[data-motion="home"] .tag{background:rgba(13,13,16,.78)}'), 'home chips/tags must keep a dark backing');
+  // (3) Small boxes: domain-anim was 150px with a 130px viz but the
+  // code visual holds ~205px of lines+caret+label, so lines clipped.
+  assert.ok(css.includes('.domain-anim{height:190px}'), 'domain-anim must be tall enough for all code lines');
+  assert.ok(css.includes('.domain-anim .viz{height:170px}'), 'domain-anim viz must fit radar + label too');
+  assert.ok(css.includes('.domain-anim .viz-code{gap:6px}'), 'code lines in small boxes must use tight gaps');
+  assert.ok(css.includes('.viz-sweep .radar{background:radial-gradient(circle,rgba(201,164,92,.12)'), 'radar must carry a faint disc so the circle reads');
+  // (4) REAL BUG: .proj-visual is display:flex with NO flex-direction,
+  // so .viz and .viz-cap laid out SIDE BY SIDE in a 250px box and the
+  // caption clipped at the right edge ("EARLI... / BUIL...").
+  assert.ok(css.includes('.proj-visual{flex-direction:column;gap:10px}'), 'proj-visual must stack viz above caption, not beside it');
+  assert.ok(css.includes('.proj-visual .viz{flex:none;width:100%}'), 'proj-visual viz must take the full visual width');
+  assert.ok(css.includes('body[data-motion="projects"] .card-grid .proj,body[data-motion="videos"] .card-grid .proj{overflow:hidden}'), 'project cards must clip nothing past their border');
+  assert.ok(css.includes('body[data-motion="projects"] .card-grid .proj .proj-body,body[data-motion="videos"] .card-grid .proj .proj-body{min-width:0;overflow:hidden}'), 'project body must never be squeezed under its visual');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_SEETHROUGH'), 'build.py must carry the see-through block');
   // Nothing else changed: BUILD-IEN exact, no dots.
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');

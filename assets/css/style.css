@@ -1121,3 +1121,60 @@ body[data-motion="home"] section.hero .col,body[data-motion="home"] section#cont
 .viz-bars .bar::after{content:attr(data-v) "%";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#f2ddab}
 .viz-plane::after{content:"INDIA → WORLD";position:absolute;left:6%;bottom:8%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
 .viz-film .strip i{background-image:url(/assets/videos/wisage-poster.jpg);background-size:cover;background-position:center}
+/* ---- see-through subpages + unclipped small boxes (28 Dec 2026, additive only) ----
+   Real-browser check 01:50 IST, verified in code (live assets are
+   byte-identical to f4b34dc, md5-matched, so this is NOT a stale deploy):
+   (1) SUBPAGE CARDS WERE SOLID. CSS_CALM (27 Dec) sets
+   body.subpage ... {background-color:#0b0b0e} at specificity 0,2,1,
+   which BEATS the later transparent-cards rule (.panel etc. at
+   0,1,0) -- so on /skills, /projects and every other subpage the
+   cards were solid warm-black and the watch (stage opacity .18,
+   .10 on Ventures) could never show through. Fix: this block
+   re-asserts the translucent gold tint on every subpage card surface
+   with body.subpage specificity (equal to CALM, later in the file,
+   so it wins), and raises the stage to .45 (.30 on Ventures -- the
+   values the project itself used before CALM). The watch is a calm
+   assembled backdrop in bg mode, so it reads through the cards
+   without ghosting over text. Labels stay off on subpages, the
+   controls pill stays off, blur stays off.
+   (2) HOME LAYERING. The stage really is behind main in code
+   (stage z0, labels z2, main z3 -- verified), so no watch part can
+   paint in front of a card; what read as "in front" was bright steel
+   strap/dial showing through the .09 tint right where pill text
+   sits. Fix: card borders go crisp gold so the card edge is
+   unambiguously in front of the watch, and chips/tags get a solid-ish
+   dark backing so pill text never washes out. Watch geometry
+   untouched (targetX 1.1, scale 0.86).
+   (3) SMALL BOXES CLIPPED. .domain-anim is 150px with a 130px .viz,
+   but the code visual holds ~205px of lines+caret+label, so lines
+   were clipped top and bottom; the radar (120px + label) was
+   likewise squeezed. Fix: taller boxes (190/170px), tighter code
+   gaps, and a faint disc fill under the radar sweep so the circle
+   reads even when the wedge is elsewhere.
+   (4) PROJECTS OVERLAP -- REAL BUG. .proj-visual is display:flex
+   with NO flex-direction, so its two children (.viz and .viz-cap)
+   lay out SIDE BY SIDE in a 250px box: the caption was clipped at
+   the right edge ("EARLI... / BUIL...") and the viz was squeezed.
+   Fix: flex-direction:column, viz full width, plus overflow:hidden
+   on the card and min-width:0 on the body so a visual can never
+   reach the heading line. No content, wording, BUILD-IEN spelling,
+   pages, order, palette, padding or watch-geometry changes. */
+body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage,body.subpage .founder-strip,body.subpage .venture-head,body.subpage .venture .pillar,body.subpage .stack .layer,body.subpage .skill-detail,body.subpage .timeline .row,body.subpage .stat,body.subpage .next-card,body.subpage .product,body.subpage .proj,body.subpage .proj-visual,body.subpage .domain-anim,body.subpage .fact,body.subpage .pillar,body.subpage .step,body.subpage .layer,body.subpage .venture>p,body.subpage .venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.10),rgba(178,140,70,.04));border:1px solid rgba(201,164,92,.45);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+body[data-motion="ventures"] .page-hero .col,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.10),rgba(178,140,70,.04));border:1px solid rgba(201,164,92,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.subpage #stage{opacity:.45}
+body[data-motion="ventures"] #stage{opacity:.30}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip,body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col{border:1px solid rgba(201,164,92,.75);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)}
+body[data-motion="home"] .chip,body[data-motion="home"] .tag{background:rgba(13,13,16,.78)}
+.domain-anim{height:190px}
+.domain-anim .viz{height:170px}
+.domain-anim .viz-code{gap:6px}
+.domain-anim .viz-code .cl{display:block;font-size:12px;line-height:1.4}
+.domain-anim .viz-sweep .radar{width:110px;height:110px}
+.viz-sweep .radar{background:radial-gradient(circle,rgba(201,164,92,.12),rgba(201,164,92,.03) 62%,transparent 72%),conic-gradient(from 0deg,rgba(242,221,171,.5),transparent 80deg,transparent)}
+.proj-visual .viz-code{gap:8px}
+.proj-visual{flex-direction:column;gap:10px}
+.proj-visual .viz{flex:none;width:100%}
+.proj-visual .viz-cap{margin-top:0}
+body[data-motion="projects"] .card-grid .proj,body[data-motion="videos"] .card-grid .proj{overflow:hidden}
+body[data-motion="projects"] .card-grid .proj .proj-visual,body[data-motion="videos"] .card-grid .proj .proj-visual{flex:0 0 250px;min-width:0}
+body[data-motion="projects"] .card-grid .proj .proj-body,body[data-motion="videos"] .card-grid .proj .proj-body{min-width:0;overflow:hidden}

@@ -1120,6 +1120,65 @@ CSS_REALVIZ = """/* ---- real content inside every small animation box (28 Dec 2
 .viz-film .strip i{background-image:url(/assets/videos/wisage-poster.jpg);background-size:cover;background-position:center}
 """
 
+CSS_SEETHROUGH = """/* ---- see-through subpages + unclipped small boxes (28 Dec 2026, additive only) ----
+   Real-browser check 01:50 IST, verified in code (live assets are
+   byte-identical to f4b34dc, md5-matched, so this is NOT a stale deploy):
+   (1) SUBPAGE CARDS WERE SOLID. CSS_CALM (27 Dec) sets
+   body.subpage ... {background-color:#0b0b0e} at specificity 0,2,1,
+   which BEATS the later transparent-cards rule (.panel etc. at
+   0,1,0) -- so on /skills, /projects and every other subpage the
+   cards were solid warm-black and the watch (stage opacity .18,
+   .10 on Ventures) could never show through. Fix: this block
+   re-asserts the translucent gold tint on every subpage card surface
+   with body.subpage specificity (equal to CALM, later in the file,
+   so it wins), and raises the stage to .45 (.30 on Ventures -- the
+   values the project itself used before CALM). The watch is a calm
+   assembled backdrop in bg mode, so it reads through the cards
+   without ghosting over text. Labels stay off on subpages, the
+   controls pill stays off, blur stays off.
+   (2) HOME LAYERING. The stage really is behind main in code
+   (stage z0, labels z2, main z3 -- verified), so no watch part can
+   paint in front of a card; what read as "in front" was bright steel
+   strap/dial showing through the .09 tint right where pill text
+   sits. Fix: card borders go crisp gold so the card edge is
+   unambiguously in front of the watch, and chips/tags get a solid-ish
+   dark backing so pill text never washes out. Watch geometry
+   untouched (targetX 1.1, scale 0.86).
+   (3) SMALL BOXES CLIPPED. .domain-anim is 150px with a 130px .viz,
+   but the code visual holds ~205px of lines+caret+label, so lines
+   were clipped top and bottom; the radar (120px + label) was
+   likewise squeezed. Fix: taller boxes (190/170px), tighter code
+   gaps, and a faint disc fill under the radar sweep so the circle
+   reads even when the wedge is elsewhere.
+   (4) PROJECTS OVERLAP -- REAL BUG. .proj-visual is display:flex
+   with NO flex-direction, so its two children (.viz and .viz-cap)
+   lay out SIDE BY SIDE in a 250px box: the caption was clipped at
+   the right edge ("EARLI... / BUIL...") and the viz was squeezed.
+   Fix: flex-direction:column, viz full width, plus overflow:hidden
+   on the card and min-width:0 on the body so a visual can never
+   reach the heading line. No content, wording, BUILD-IEN spelling,
+   pages, order, palette, padding or watch-geometry changes. */
+body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage,body.subpage .founder-strip,body.subpage .venture-head,body.subpage .venture .pillar,body.subpage .stack .layer,body.subpage .skill-detail,body.subpage .timeline .row,body.subpage .stat,body.subpage .next-card,body.subpage .product,body.subpage .proj,body.subpage .proj-visual,body.subpage .domain-anim,body.subpage .fact,body.subpage .pillar,body.subpage .step,body.subpage .layer,body.subpage .venture>p,body.subpage .venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.10),rgba(178,140,70,.04));border:1px solid rgba(201,164,92,.45);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+body[data-motion="ventures"] .page-hero .col,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.10),rgba(178,140,70,.04));border:1px solid rgba(201,164,92,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.subpage #stage{opacity:.45}
+body[data-motion="ventures"] #stage{opacity:.30}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip,body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col{border:1px solid rgba(201,164,92,.75);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)}
+body[data-motion="home"] .chip,body[data-motion="home"] .tag{background:rgba(13,13,16,.78)}
+.domain-anim{height:190px}
+.domain-anim .viz{height:170px}
+.domain-anim .viz-code{gap:6px}
+.domain-anim .viz-code .cl{display:block;font-size:12px;line-height:1.4}
+.domain-anim .viz-sweep .radar{width:110px;height:110px}
+.viz-sweep .radar{background:radial-gradient(circle,rgba(201,164,92,.12),rgba(201,164,92,.03) 62%,transparent 72%),conic-gradient(from 0deg,rgba(242,221,171,.5),transparent 80deg,transparent)}
+.proj-visual .viz-code{gap:8px}
+.proj-visual{flex-direction:column;gap:10px}
+.proj-visual .viz{flex:none;width:100%}
+.proj-visual .viz-cap{margin-top:0}
+body[data-motion="projects"] .card-grid .proj,body[data-motion="videos"] .card-grid .proj{overflow:hidden}
+body[data-motion="projects"] .card-grid .proj .proj-visual,body[data-motion="videos"] .card-grid .proj .proj-visual{flex:0 0 250px;min-width:0}
+body[data-motion="projects"] .card-grid .proj .proj-body,body[data-motion="videos"] .card-grid .proj .proj-body{min-width:0;overflow:hidden}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1382,7 +1441,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=129">
+<link rel="stylesheet" href="/assets/css/style.css?v=130">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2695,7 +2754,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2748,7 +2807,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v15';\n"
+        "const CACHE='saque-portfolio-v16';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
