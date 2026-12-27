@@ -1237,6 +1237,64 @@ CSS_TYPING = """/* ---- Layer 01 code actually types, in a visible loop (28 Dec 
 .viz-code .cl:nth-child(5){animation-delay:-7.2s}
 """
 
+CSS_READABILITY = """/* ---- small body text stays high-contrast over the bright watch (28 Dec 2026, additive only) ----
+   Real-browser check 02:23 IST: watch is behind the glass everywhere (PASS) and Layer 01
+   types in a loop (PASS), but the bright watch bleeds through and washes out SMALL body
+   text -- worst under Home "Tested under pressure." where the bright blurred white/gold
+   strap sits directly behind the card ("A Reliability-Based…", "Selected to build…"
+   faint at some scroll offsets; large headings stay readable), milder behind Skills
+   headings/body ("Python first. Fluent across the stack.", "What the degree actually
+   taught.") and the bottom "See it in the projects" button area. Root cause: separation
+   was tuned for headings only (main h1/h2/h3 carry a strong shadow; body text inherits
+   only the card's soft 1px/14px shadow) while the strap shows through at ~full brightness.
+   Fix, three layers, watch stays visible through the cards and cards stay translucent:
+   (1) dim the watch canvas itself (brightness .80 Home, .85 subpages) so the brightest
+   steel/gold highlights stop competing with glyphs; (2) Home cards go .14/.06 -> .20/.09
+   tint with blur 8px -> 12px, subpage cards .10/.04 -> .15/.06 with blur 6px -- still
+   see-through, watch still reads through the glass; (3) SMALL body text gets its own
+   hard dark halo (crisp 2px core + 10px halo + 24px wide halo) on every page, so each
+   glyph carries its own dark backing instead of relying on the card shadow. No content,
+   wording, BUILD-IEN spelling, pages, order, palette, padding, animation or watch-geometry
+   changes; no solid cards; watch not hidden, not moved to a margin. */
+body[data-motion="home"] #stage canvas{filter:brightness(.8)}
+body.subpage #stage canvas{filter:brightness(.85)}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip,body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col,body[data-motion="home"] .fact{background:linear-gradient(180deg,rgba(217,184,119,.20),rgba(178,140,70,.09));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage,body.subpage .founder-strip,body.subpage .venture-head,body.subpage .venture .pillar,body.subpage .stack .layer,body.subpage .skill-detail,body.subpage .timeline .row,body.subpage .stat,body.subpage .next-card,body.subpage .product,body.subpage .proj,body.subpage .proj-visual,body.subpage .domain-anim,body.subpage .fact,body.subpage .pillar,body.subpage .step,body.subpage .layer,body.subpage .venture>p,body.subpage .venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.15),rgba(178,140,70,.06));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+main p,main li,main .lede,main figcaption,main .meta-row span,main .fact span,main .stat span,main .viz-cap,main .viz-label{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+"""
+
+CSS_AUDIT = """/* ---- full content-visibility audit: every text type crisp over the watch (28 Dec 2026, additive only) ----
+   Ace: not just the small body text -- audit ALL text on ALL pages (headings, body, captions,
+   labels, pills, buttons, links, footer) against the watch showing through. Findings, measured
+   in code: (1) HEADINGS: main h1/h2/h3 carry a strong dark shadow, BUT the infinite moonBreathe
+   animation overrides it with a LIGHT gold glow only, so headings periodically lose their dark
+   separation. Fix: redefine moonBreathe with a dark core kept in both keyframe states, glow kept.
+   (2) EYEBROW: gold text with a light glow only -- worst gold-on-gold. Gets the hard dark halo.
+   (3) NEXT-PAGE CARD: .next-page sits OUTSIDE main, so the body-text halo never reached its
+   kicker/title/desc. Halo added for the whole card. (4) FOOTER: the weakest text on the site --
+   #6f695c faint, 12.5px, no card behind it, only a faint gradient, straight over the watch.
+   Brightened to --dim and given the hard halo; footer links and .footer-line haloed too.
+   (5) VIZ LABELS: flow-track labels, SCANNING readout, gauge 0/100 + RELIABILITY, doc-sheet
+   words, bar values, plane route and code lines are small gold text with NO backing (unlike
+   the orbit/network labels, which already have solid #0b0b0e pills -- verified OK, untouched).
+   Halo added; gauge 0/100 brightened #8a8272 -> #d8d0bf. (6) CAPTIONS/LABELS: .anim-cap (dim),
+   .fact .k/.v (label/value were missed -- only the inner span was haloed), .honest, .form-note,
+   form labels, resume-table th/td, .empty-note, .scroll-cue -- all haloed. (7) LINKS: inline
+   main a haloed. (8) BUTTONS: .cta.primary / .contact-links a.primary / .btn are gold gradient
+   with dark text -- the TEXT is fine, but the gold button loses its EDGE against the bright
+   gold strap. Dark hairline border + dark drop shadow added, gold glow kept. Verified already
+   OK and untouched: nav (solid), chips/tags (.78 backing), controls pill (.86 + blur), .cta
+   default (.72 bg), play-disc (.85 radial bg), dialog (solid + backdrop), .stat .big (38px,
+   card-backed, animated), orbit/network viz labels (solid pill backing), search inputs (.85 bg).
+   No content, wording, BUILD-IEN spelling, pages, order, palette, padding, animation or
+   watch-geometry changes; no solid cards; watch stays visible through the glass. */
+@keyframes moonBreathe{0%,100%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35)}50%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 28px rgba(246,231,193,.8),0 0 72px rgba(201,164,92,.55)}}
+main .eyebrow,main .anim-cap,main .honest,main .form-note,main .form-field label,main table.resume-table th,main table.resume-table td,main .empty-note,main .scroll-cue,main .fact .k,main .fact .v,main a,main .viz-code .cl,main .viz-flow .track::before,main .viz-sweep::after,main .viz-gauge .arc::before,main .viz-gauge .arc::after,main .viz-gauge::after,main .viz-doc .sheet i,main .viz-bars .bar::after,main .viz-plane::after,.next-page .next-card,.next-page .next-card span,footer,footer a,footer .footer-line{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d8d0bf}
+footer{color:var(--dim)}
+.cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1499,7 +1557,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=131">
+<link rel="stylesheet" href="/assets/css/style.css?v=132">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2800,7 +2858,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2853,7 +2911,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v17';\n"
+        "const CACHE='saque-portfolio-v18';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

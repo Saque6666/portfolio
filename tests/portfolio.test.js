@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=131'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=132'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -367,7 +367,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v17'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -847,5 +847,70 @@ test('watch pinned behind content at every scroll depth + Layer 01 code types in
   assert.ok(read('skills.html').includes('def score_invoice(doc):'), 'Layer 01 real code lines must stay');
   // Nothing else changed: watch geometry untouched, BUILD-IEN exact.
   assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('small body text stays high-contrast over the bright watch 28 Dec: dimmed canvas, stronger tint, hard halo on body text', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // Real-browser check 02:23 IST: watch behind glass PASS, Layer 01 typing PASS, but the
+  // bright strap washed out SMALL body text (worst under Home "Tested under pressure.",
+  // milder on Skills). Headings were fine; body text only had the card's soft shadow.
+  // (1) Dim the watch canvas itself so the brightest steel/gold highlights stop
+  // competing with glyphs -- watch stays visible, just not at full brightness.
+  assert.ok(css.includes('body[data-motion="home"] #stage canvas{filter:brightness(.8)}'), 'home watch canvas must be dimmed to .8 brightness');
+  assert.ok(css.includes('body.subpage #stage canvas{filter:brightness(.85)}'), 'subpage watch canvas must be dimmed to .85 brightness');
+  // (2) Stronger card separation, still translucent: Home .14/.06 -> .20/.09 with blur 12px,
+  // subpages .10/.04 -> .15/.06 with blur 6px. Watch must still read through the glass.
+  assert.ok(css.includes('rgba(217,184,119,.20),rgba(178,140,70,.09)'), 'home cards must use the stronger .20/.09 tint');
+  assert.ok(css.includes('backdrop-filter:blur(12px)'), 'home cards must carry the stronger 12px blur');
+  assert.ok(css.includes('rgba(217,184,119,.15),rgba(178,140,70,.06)'), 'subpage cards must use the stronger .15/.06 tint');
+  // (3) SMALL body text gets its own hard dark halo on every page -- crisp core + halo --
+  // so glyphs carry their own dark backing instead of relying on the card shadow.
+  assert.ok(css.includes('main p,main li,main .lede,main figcaption,main .meta-row span,main .fact span,main .stat span,main .viz-cap,main .viz-label{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}'), 'small body text must carry a hard dark halo on every page');
+  // The readability block must come AFTER the layer-pin block so it wins the cascade,
+  // and must live in the generator so a rebuild cannot revert it.
+  assert.ok(css.lastIndexOf('CSS_READABILITY') === -1, 'generated CSS must not leak the block name');
+  assert.ok(gen.includes('CSS_READABILITY'), 'build.py must carry the readability block');
+  assert.ok(gen.indexOf('CSS_READABILITY') > gen.indexOf('CSS_LAYERPIN'), 'readability block must be defined after the layer-pin block');
+  assert.ok(css.lastIndexOf('rgba(217,184,119,.20)') > css.lastIndexOf('rgba(217,184,119,.14),rgba(178,140,70,.06)'), 'stronger home tint must come after the layer-pin tint so it wins');
+  // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
+  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('content visibility audit 28 Dec: every text type crisp over the watch, not just body text', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // Ace: audit ALL text on ALL pages (headings, body, captions, labels, pills, buttons,
+  // links, footer) -- every piece must stay clearly visible with the watch showing through.
+  // (1) HEADINGS: moonBreathe animated away the dark shadow with a light gold glow only.
+  // The redefined keyframes keep a dark core in BOTH states, glow kept.
+  assert.ok(css.includes('@keyframes moonBreathe{0%,100%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 16px rgba(246,231,193,.5)'), 'moonBreathe must keep a dark core in its keyframes, not a light glow only');
+  assert.ok(css.lastIndexOf('@keyframes moonBreathe') > css.indexOf('@keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(246,231,193,.5)'), 'redefined moonBreathe must come after the original so it wins');
+  // (2) EYEBROW + captions/labels missed by the body-text halo: anim-cap, fact label/value,
+  // honest strip, form notes/labels, resume table, empty-note, scroll cue, inline links.
+  assert.ok(css.includes('main .eyebrow,main .anim-cap,main .honest,main .form-note,main .form-field label,main table.resume-table th,main table.resume-table td,main .empty-note,main .scroll-cue,main .fact .k,main .fact .v,main a'), 'eyebrow, captions, fact labels/values, form labels, resume table and inline links must carry the hard halo');
+  // (3) VIZ LABELS with no backing: flow tracks, SCANNING readout, gauge 0/100 + RELIABILITY,
+  // doc-sheet words, bar values, plane route, code lines -- all haloed; gauge numbers brightened.
+  assert.ok(css.includes('main .viz-code .cl,main .viz-flow .track::before,main .viz-sweep::after,main .viz-gauge .arc::before,main .viz-gauge .arc::after,main .viz-gauge::after,main .viz-doc .sheet i,main .viz-bars .bar::after,main .viz-plane::after'), 'unbacked viz labels must carry the hard halo');
+  assert.ok(css.includes('main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d8d0bf}'), 'gauge 0/100 must be brightened from #8a8272');
+  // (4) NEXT-PAGE CARD sits outside main, so the body halo never reached it; FOOTER was the
+  // weakest text on the site (#6f695c faint, no card behind it) -- brightened to --dim + halo.
+  assert.ok(css.includes('.next-page .next-card,.next-page .next-card span,footer,footer a,footer .footer-line{text-shadow:0 1px 2px rgba(0,0,0,.95)'), 'next-page card and footer must carry the hard halo');
+  assert.ok(css.includes('footer{color:var(--dim)}'), 'footer text must be brightened from faint to dim');
+  // (5) BUTTONS: gold primary buttons lose their EDGE against the bright gold strap -- dark
+  // hairline border + dark drop shadow added, gold glow kept.
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}'), 'gold primary buttons must carry a dark border and drop shadow');
+  // The audit block lives in the generator, after the readability block, so it wins and a
+  // rebuild cannot revert it.
+  assert.ok(gen.includes('CSS_AUDIT'), 'build.py must carry the content-visibility audit block');
+  assert.ok(gen.indexOf('CSS_AUDIT') > gen.indexOf('CSS_READABILITY'), 'audit block must be defined after the readability block');
+  // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
+  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
