@@ -403,6 +403,47 @@ for _old, _new in WATCH_PERPAGE:
     assert _old in WATCH_JS, "watch per-page target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Visible watch moment per subpage + no debris in gaps (28 Dec 2026):
+# Real-browser check 02:55 IST: the per-page profiles exist in code but
+# are INVISIBLE -- on subpages the watch sits behind the now near-opaque
+# cards, only peeking as a small face/fragment in gaps, and Skills vs
+# Ventures are indistinguishable. And exploded parts read as random
+# debris in the gaps (gold ring, screws, gears, strap pieces beside the
+# Engineered / Tested cards, a strap smear between the Next strip and
+# the footer). Fix, JS only, Home untouched:
+# (1) Every subpage gets a dedicated .watch-band section (see page(),
+# below): a tall, card-free band where nothing covers the watch. The
+# band drives the motion: while the band is in the viewport the
+# watch performs that page's own profile (pulse / scroll / gentle /
+# none, distinct spin/yaw/scale/gear), at full stage opacity, so the
+# difference between pages is actually SEEN, not just coded.
+# (2) Outside the band the watch is calm and assembled (explode 0),
+# parked in the right margin (x 3.4) and at the usual dim stage
+# opacity -- so in the gaps between cards you see at most a whole,
+# calm watch edge, never scattered fragments, and no strap smear in
+# the Next-to-footer gap. (3) On Home the exploded watch shrinks a
+# little more as it opens (1-e*0.2) and dims slightly, so exploded
+# parts stay a coherent movement in the gaps instead of ballooning
+# into debris. Reduced motion still stops the turntable, sway and
+# pulsing open.
+WATCH_BAND = [
+    ("    if(bg){explodeTarget=pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(pageWatch.explodeCap,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*pageWatch.explodeCap;}",
+     "    var bandEl=document.querySelector('.watch-band');\n"
+     "    var bandInView=false;\n"
+     "    if(bandEl){var br=bandEl.getBoundingClientRect();bandInView=br.bottom>innerHeight*0.12&&br.top<innerHeight*0.88;}\n"
+     "    if(bg){explodeTarget=!bandInView?0:pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(0.5,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*Math.max(pageWatch.explodeCap,0.35);}"),
+    ("    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}",
+     "    if(!mobile){if(bg&&!bandInView){targetX=3.4;targetY=0;}else{targetX=pageWatch.x;targetY=pageWatch.y;}}"),
+    ("*(1-e*0.08)*",
+     "*(1-e*0.2)*"),
+    ("    camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);",
+     "    camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);\n"
+     "    stage.style.opacity=bg?(bandInView?0.95:(pageMotion==='ventures'?0.3:0.45)):String(Math.max(0.62,1-0.3*e));"),
+]
+for _old, _new in WATCH_BAND:
+    assert _old in WATCH_JS, "watch band target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -1477,6 +1518,65 @@ footer{background:#08080a;background-image:none}
 @media (prefers-reduced-motion:reduce){.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),0 24px 56px rgba(0,0,0,.7)}}
 """
 
+CSS_WATCHBAND = """/* ---- visible watch moment per subpage (28 Dec 2026, additive only) ----
+   Real-browser check 02:55 IST: the per-page watch profiles exist in
+   code but are invisible -- on subpages the watch sits behind the
+   near-opaque cards, only peeking as a fragment in gaps, and Skills
+   vs Ventures are indistinguishable. Fix: a tall, card-free band at
+   the end of every subpage (see page() in this generator), before the
+   Next card. The band has no card, no background and no pointer
+   capture, so the fixed watch is the only thing on screen there and
+   each page's own motion is actually seen. The caption sits low and
+   quiet, in the same black + gold palette, and names the motion. */
+.watch-band{min-height:92svh;position:relative;pointer-events:none;background:transparent}
+.watch-band-inner{position:absolute;left:6vw;right:6vw;bottom:9vh;max-width:560px;pointer-events:none}
+.watch-band h2{font-size:clamp(28px,3.4vw,44px);text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.watch-band p{color:var(--dim);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+@media (max-width:820px){.watch-band{min-height:78svh}}
+@media print{.watch-band{display:none}}
+"""
+
+CSS_RESTRAINT = """/* ---- restraint: 3D only where it earns attention (28 Dec 2026) ----
+   Ace's correction, the key direction: 3D buttons / 3D cards / 3D text
+   are for SOME sections only, not everything. The build put heavy 3D
+   depth on every card and button, and that kills the premium quality,
+   attractiveness and attention -- a trillion-dollar founder portfolio
+   needs restraint. Premium is selective, not loud everywhere. So this
+   block, last in the generator so it wins and a rebuild cannot revert
+   it, returns most of the site to clean, flat, quiet luxury: a thin
+   gold hairline and a subtle shadow only, no bevel, no heavy drop
+   shadows, no tilt, no lift, no glowing 3D text. Real 3D depth stays
+   ONLY where it earns attention: the Home hero, the six Home product
+   cards, and the Ventures hero and venture cards -- the flagship
+   moments. Everywhere else -- About stats, Skills layers, Projects
+   rows, Experience, Research, Videos, Success, Contact, footer, small
+   boxes, Next cards -- clean and flat. Colour and design stay
+   cohesive black + gold only, no random colours, no noise. The clean
+   text backgrounds, the watch-behind-glass layering and the watch
+   band are untouched: this block changes only shadows, transforms
+   and heading glow, never backgrounds, content, wording, pages,
+   order, palette or padding. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}
+body.subpage .page-hero .col{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)}
+.proj:hover{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)}
+.cta,.cta.primary,.contact-links a.primary,.btn{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25);transform:none}
+.cta:hover,.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.35)}
+.cta:active,.cta.primary:active,.contact-links a.primary:active,.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25)}
+h2,h3{text-shadow:0 2px 10px rgba(0,0,0,.75)}
+body[data-motion="about"] .page-hero h1,body[data-motion="skills"] .page-hero h1,body[data-motion="projects"] .page-hero h1,body[data-motion="experience"] .page-hero h1,body[data-motion="research"] .page-hero h1,body[data-motion="videos"] .page-hero h1,body[data-motion="success"] .page-hero h1,body[data-motion="contact"] .page-hero h1,body[data-motion="privacy"] .page-hero h1,body[data-motion="terms"] .page-hero h1,body[data-motion="resume"] .page-hero h1{animation:none;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+/* Flagship moments keep their real 3D depth, re-asserted after the
+   flat reset above: Home hero buttons, the six Home product cards,
+   the Home hero panel, and the Ventures hero and venture cards. */
+.hero .cta.primary,.hero .cta,body[data-motion="ventures"] .cta.primary,body[data-motion="ventures"] .cta,body[data-motion="ventures"] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}
+.hero .cta.primary:hover,.hero .cta:hover,body[data-motion="ventures"] .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.28),0 4px 0 rgba(0,0,0,.55),0 18px 38px rgba(0,0,0,.65),0 0 34px rgba(201,164,92,.38)}
+.hero .cta.primary:active,.hero .cta:active,body[data-motion="ventures"] .cta.primary:active,body[data-motion="ventures"] .cta:active,body[data-motion="ventures"] .btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.28),0 0 0 rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.55),0 0 18px rgba(201,164,92,.25)}
+.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.10),inset -1px 0 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7),0 48px 90px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.22),0 0 52px rgba(201,164,92,.16)}
+.product:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+@media (prefers-reduced-motion:reduce){.hero .cta:hover,.hero .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .cta.primary:hover,.product:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none}}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1666,6 +1766,37 @@ BG_CAPTIONS = {
     "resume": "The movement — drag to spin 360°",
 }
 
+# Watch-band captions (28 Dec 2026): one line per subpage naming that
+# page's own watch motion, shown in the card-free .watch-band section
+# where the movement is actually visible. The wording matches the
+# PAGE_WATCH profile for the page (spin direction/speed, sway, explode).
+WATCH_BAND = {
+    "about": ("Slow drift, right of centre",
+              "Turns slowly and sways wide, opening only a little as you scroll — the calmest movement on the site."),
+    "skills": ("Turning backwards, gears at full speed",
+               "The turntable runs backwards while the gears race — and the movement breathes open in rhythm."),
+    "projects": ("Fast spin, opening with your scroll",
+                 "Spins fast and opens as you scroll — the quickest movement on the site."),
+    "ventures": ("Slow and wide",
+                 "Sways wide and slow, barely opening — the movement at its most relaxed."),
+    "experience": ("Facing the other way",
+                   "Turned the other way, opening with your scroll."),
+    "research": ("Still and assembled",
+                 "Barely moves and never opens — precision at rest."),
+    "videos": ("Big, centred and rhythmic",
+               "The largest movement on the site, breathing open in rhythm."),
+    "success": ("The fastest turntable",
+                "Spins faster than any other page, opening as you scroll."),
+    "contact": ("Turning backwards, slowly",
+                "Drifts backwards and opens only a little."),
+    "privacy": ("At rest",
+                "Still and small — the movement at rest."),
+    "terms": ("Far left, near still",
+              "Parked far left and nearly still."),
+    "resume": ("Near centre, opening gently",
+               "Sits near the centre and opens gently as you scroll."),
+}
+
 # Next-page flow (25 Dec 2026): at the end of every page, a prominent
 # card takes the visitor to the next page in the tour order — Home →
 # About → Skills → Projects → Ventures → Experience → Research → Videos → Success
@@ -1703,7 +1834,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=127" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=128" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1721,6 +1852,17 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                         f'<span class="next-kicker">Next · Continue the tour</span>'
                         f'<span class="next-title">{ntitle} <span class="next-arrow">→</span></span>'
                         f'<span class="next-desc">{ndesc}</span></a></div></section>')
+    # Watch band (28 Dec 2026): a tall, card-free section at the end of
+    # every subpage, before the Next card, where the fixed watch is the
+    # only thing on screen -- the page's own motion (see WATCH_BAND) is
+    # actually visible here, instead of hiding behind the cards. The
+    # band is pointer-transparent so dragging the watch still works.
+    # Home has no band: its whole hero is already the watch moment.
+    watch_band = ""
+    if watch and watch_mode == "bg":
+        bt, bd = WATCH_BAND.get(slug, ("The movement", "Drag to spin it 360° — this page's watch moves differently from every other page."))
+        watch_band = (f'<section class="watch-band"><div class="watch-band-inner">'
+                      f'<p class="eyebrow">The movement · {motion or slug}</p><h2>{bt}</h2><p>{bd}</p></div></section>')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1739,12 +1881,13 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=134">
+<link rel="stylesheet" href="/assets/css/style.css?v=135">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
 {header(active)}
 {body}
+{watch_band}
 {next_section}
 {FOOTER}
 {controls}
@@ -3040,7 +3183,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3093,7 +3236,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v20';\n"
+        "const CACHE='saque-portfolio-v21';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=127'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=128'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=134'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=135'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -366,8 +366,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=127'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13');
+  assert.ok(home.includes('watch.js?v=128'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -909,29 +909,86 @@ test('remaining washouts 28 Dec: #work/#contact strong backing, year pills, brig
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
 
-test('3D buttons + 3D-quality cards 28 Dec: bevel + thickness + press on buttons, raised edges + tilt/lift on product and Ventures cards, no preserve-3d/translateZ/will-change', () => {
+test('restraint 28 Dec: 3D ONLY on the flagship moments (hero, six product cards, Ventures hero/cards) -- everywhere else clean, flat, quiet luxury', () => {
   const css = read('assets/css/style.css');
   const gen = read('build.py');
-  // Buttons: top inset highlight + dark bottom thickness edge + layered drop shadow;
-  // hover lifts, :active presses down and the shadow collapses.
-  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.55)'), 'gold buttons must carry bevel + thickness + layered shadow');
-  assert.ok(css.includes('.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:translateY(-2px)'), 'gold buttons must lift on hover');
-  assert.ok(css.includes('.cta.primary:active,.contact-links a.primary:active,.btn:active{transform:translateY(2px)'), 'gold buttons must press down on :active');
-  // Cards: raised edges (inset highlight + inset shade + layered drop), hover tilt + lift.
-  // Tilt uses perspective() on the card's own transform only -- never preserve-3d,
-  // translateZ or will-change, which broke the watch-behind-glass layering before.
-  assert.ok(css.includes('.proj:hover,.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)'), 'product cards must tilt + lift on hover');
-  assert.ok(css.includes('.venture-head:hover,.venture .pillar:hover{transform:translateY(-4px)'), 'Ventures cards must lift on hover');
-  // Tilt uses perspective() on the card's own transform only -- the old tests assert these
-  // strings stay absent from the whole generated stylesheet, so the 3D block (comment
-  // included) must not contain them either.
+  // Ace's correction: 3D buttons / 3D cards / 3D text are for SOME
+  // sections only. The earlier build put heavy 3D depth on everything,
+  // which kills premium quality and attention. The CSS_3D block is
+  // kept (its strings are still the flagship treatment), but the
+  // restraint block, last in the generator, flattens everything else.
+  // (1) The restraint block exists and comes after the clean-background
+  // block, so it wins and a rebuild cannot revert it.
+  assert.ok(gen.includes('CSS_RESTRAINT'), 'build.py must carry the restraint block');
+  assert.ok(gen.indexOf('CSS_RESTRAINT') > gen.indexOf('CSS_CLEANBG'), 'restraint block must be defined after the clean-background block');
+  // (2) Flat reset: non-flagship cards get a thin gold hairline and a
+  // subtle shadow only -- no bevel, no heavy drop shadows, no tilt.
+  assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}'), 'non-flagship cards must be flat: hairline + subtle shadow only');
+  assert.ok(css.includes('.proj:hover{transform:none'), 'Projects rows must not tilt on hover');
+  // (3) Flat buttons everywhere by default: no bevel, no lift.
+  assert.ok(css.includes('.cta,.cta.primary,.contact-links a.primary,.btn{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25);transform:none}'), 'buttons must be flat by default');
+  assert.ok(css.includes('.cta:hover,.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:none'), 'flat buttons must not lift on hover');
+  // (4) Flagship moments keep their real 3D depth, re-asserted after
+  // the flat reset: Home hero buttons, six Home product cards, Home
+  // hero panel, Ventures hero and venture cards.
+  assert.ok(css.includes('.hero .cta.primary,.hero .cta,body[data-motion="ventures"] .cta.primary,body[data-motion="ventures"] .cta,body[data-motion="ventures"] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)'), 'hero + Ventures buttons must keep the 3D bevel + thickness + layered shadow');
+  assert.ok(css.includes('.hero .cta.primary:hover,.hero .cta:hover,body[data-motion="ventures"] .cta.primary:hover'), 'flagship buttons must still lift on hover');
+  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship cards must keep the deep 3D bevel + layered shadows');
+  assert.ok(css.includes('.proj:hover,.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)'), 'six product cards must still tilt + lift on hover');
+  // (5) 3D text is selective too: non-flagship page-hero headings lose
+  // the glowing moonlight animation; Home hero and Ventures hero keep it.
+  assert.ok(css.includes('h2,h3{text-shadow:0 2px 10px rgba(0,0,0,.75)}'), 'h2/h3 must be flat with a dark shadow only, no glow');
+  assert.ok(css.includes('body[data-motion="skills"] .page-hero h1'), 'non-flagship page heroes must lose the glowing heading animation');
+  assert.ok(css.includes('.hero h1,.page-hero h1{animation:moonBreathe'), 'hero headings must keep the moonlight animation');
+  // (6) No new colours, no noise: the restraint block uses only the
+  // black + gold palette already in the stylesheet.
   assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
   assert.ok(!css.includes('translateZ('), 'translateZ must stay gone from CSS');
   assert.ok(!css.includes('will-change:transform'), 'will-change:transform must stay gone');
-  assert.ok(css.includes('@media (prefers-reduced-motion:reduce){.cta:hover,.cta.primary:hover'), '3D hover must be disabled under reduced motion');
-  assert.ok(gen.includes('CSS_3D'), 'build.py must carry the 3D block');
-  assert.ok(gen.indexOf('CSS_3D') > gen.indexOf('CSS_WASHOUT'), '3D block must be defined after the washout block');
-  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('visible watch moment per subpage + no debris in gaps 28 Dec: every subpage gets a card-free watch band where its own motion is seen, calm and assembled elsewhere', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // Real-browser check 02:55 IST: per-page profiles existed in code
+  // but were invisible behind the near-opaque cards, and exploded
+  // parts read as random debris in the gaps. The fix: a dedicated
+  // card-free .watch-band at the end of every subpage, and the watch
+  // only performs its profile while the band is in view.
+  assert.ok(gen.includes('WATCH_BAND'), 'build.py must carry the watch-band patch');
+  assert.ok(gen.indexOf('WATCH_BAND') > gen.indexOf('WATCH_PERPAGE'), 'watch-band patch must be applied after the per-page patch');
+  assert.ok(watch.includes("document.querySelector('.watch-band')"), 'watch must find the band element');
+  assert.ok(watch.includes('bandInView'), 'watch must gate its motion on the band being in view');
+  assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
+  assert.ok(watch.includes('Math.max(pageWatch.explodeCap,0.35)'), 'gentle profiles must open enough to be seen inside the band');
+  assert.ok(watch.includes("if(bg&&!bandInView){targetX=3.4;targetY=0;}"), 'watch must park in the right margin, calm, outside the band');
+  assert.ok(watch.includes("stage.style.opacity=bg?(bandInView?0.95:"), 'stage must go full opacity inside the band');
+  assert.ok(watch.includes('*(1-e*0.2)*'), 'Home watch must shrink more as it opens so exploded parts stay coherent');
+  assert.ok(css.includes('.watch-band{min-height:92svh'), 'watch band must be a tall card-free section');
+  assert.ok(css.includes('.watch-band-inner{position:absolute'), 'band caption must sit over the empty band');
+  assert.ok(gen.includes('CSS_WATCHBAND'), 'build.py must carry the watch-band CSS block');
+  assert.ok(gen.indexOf('CSS_WATCHBAND') > gen.indexOf('CSS_CLEANBG'), 'watch-band CSS must be defined after the clean-background block');
+  // Every subpage carries the band with its own motion caption; Home
+  // has none (its whole hero is already the watch moment).
+  const SUBPAGES = ['about', 'skills', 'projects', 'ventures', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume'];
+  const captions = [];
+  for (const p of SUBPAGES) {
+    const html = read(`${p}.html`);
+    assert.ok(html.includes('class="watch-band"'), `${p} must carry the watch band`);
+    const m = html.match(/<section class="watch-band">[\s\S]*?<h2>([^<]+)<\/h2>/);
+    assert.ok(m, `${p} band must name its motion in a heading`);
+    captions.push(m[1]);
+  }
+  assert.equal(new Set(captions).size, SUBPAGES.length, 'no two subpages may share a watch-band motion caption');
+  assert.ok(!read('index.html').includes('class="watch-band"'), 'Home must not carry a watch band');
+  // Earlier pinned fixes survive: per-page profiles, clean backgrounds,
+  // restraint, typing loop, BUILD-IEN exact.
+  assert.ok(watch.includes('PAGE_WATCH'), 'per-page watch profiles must survive');
+  assert.ok(css.includes('backdrop-filter:blur(28px)'), 'clean 28px card blur must survive');
+  assert.ok(css.includes('@keyframes vizType'), 'typing loop must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

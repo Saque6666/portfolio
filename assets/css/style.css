@@ -1409,3 +1409,58 @@ footer{background:#08080a;background-image:none}
 .product:hover,.proj:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
 .venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
 @media (prefers-reduced-motion:reduce){.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),0 24px 56px rgba(0,0,0,.7)}}
+/* ---- visible watch moment per subpage (28 Dec 2026, additive only) ----
+   Real-browser check 02:55 IST: the per-page watch profiles exist in
+   code but are invisible -- on subpages the watch sits behind the
+   near-opaque cards, only peeking as a fragment in gaps, and Skills
+   vs Ventures are indistinguishable. Fix: a tall, card-free band at
+   the end of every subpage (see page() in this generator), before the
+   Next card. The band has no card, no background and no pointer
+   capture, so the fixed watch is the only thing on screen there and
+   each page's own motion is actually seen. The caption sits low and
+   quiet, in the same black + gold palette, and names the motion. */
+.watch-band{min-height:92svh;position:relative;pointer-events:none;background:transparent}
+.watch-band-inner{position:absolute;left:6vw;right:6vw;bottom:9vh;max-width:560px;pointer-events:none}
+.watch-band h2{font-size:clamp(28px,3.4vw,44px);text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.watch-band p{color:var(--dim);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+@media (max-width:820px){.watch-band{min-height:78svh}}
+@media print{.watch-band{display:none}}
+/* ---- restraint: 3D only where it earns attention (28 Dec 2026) ----
+   Ace's correction, the key direction: 3D buttons / 3D cards / 3D text
+   are for SOME sections only, not everything. The build put heavy 3D
+   depth on every card and button, and that kills the premium quality,
+   attractiveness and attention -- a trillion-dollar founder portfolio
+   needs restraint. Premium is selective, not loud everywhere. So this
+   block, last in the generator so it wins and a rebuild cannot revert
+   it, returns most of the site to clean, flat, quiet luxury: a thin
+   gold hairline and a subtle shadow only, no bevel, no heavy drop
+   shadows, no tilt, no lift, no glowing 3D text. Real 3D depth stays
+   ONLY where it earns attention: the Home hero, the six Home product
+   cards, and the Ventures hero and venture cards -- the flagship
+   moments. Everywhere else -- About stats, Skills layers, Projects
+   rows, Experience, Research, Videos, Success, Contact, footer, small
+   boxes, Next cards -- clean and flat. Colour and design stay
+   cohesive black + gold only, no random colours, no noise. The clean
+   text backgrounds, the watch-behind-glass layering and the watch
+   band are untouched: this block changes only shadows, transforms
+   and heading glow, never backgrounds, content, wording, pages,
+   order, palette or padding. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}
+body.subpage .page-hero .col{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)}
+.proj:hover{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)}
+.cta,.cta.primary,.contact-links a.primary,.btn{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25);transform:none}
+.cta:hover,.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.35)}
+.cta:active,.cta.primary:active,.contact-links a.primary:active,.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25)}
+h2,h3{text-shadow:0 2px 10px rgba(0,0,0,.75)}
+body[data-motion="about"] .page-hero h1,body[data-motion="skills"] .page-hero h1,body[data-motion="projects"] .page-hero h1,body[data-motion="experience"] .page-hero h1,body[data-motion="research"] .page-hero h1,body[data-motion="videos"] .page-hero h1,body[data-motion="success"] .page-hero h1,body[data-motion="contact"] .page-hero h1,body[data-motion="privacy"] .page-hero h1,body[data-motion="terms"] .page-hero h1,body[data-motion="resume"] .page-hero h1{animation:none;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+/* Flagship moments keep their real 3D depth, re-asserted after the
+   flat reset above: Home hero buttons, the six Home product cards,
+   the Home hero panel, and the Ventures hero and venture cards. */
+.hero .cta.primary,.hero .cta,body[data-motion="ventures"] .cta.primary,body[data-motion="ventures"] .cta,body[data-motion="ventures"] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}
+.hero .cta.primary:hover,.hero .cta:hover,body[data-motion="ventures"] .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.28),0 4px 0 rgba(0,0,0,.55),0 18px 38px rgba(0,0,0,.65),0 0 34px rgba(201,164,92,.38)}
+.hero .cta.primary:active,.hero .cta:active,body[data-motion="ventures"] .cta.primary:active,body[data-motion="ventures"] .cta:active,body[data-motion="ventures"] .btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.28),0 0 0 rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.55),0 0 18px rgba(201,164,92,.25)}
+.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.10),inset -1px 0 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7),0 48px 90px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.22),0 0 52px rgba(201,164,92,.16)}
+.product:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+@media (prefers-reduced-motion:reduce){.hero .cta:hover,.hero .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .cta.primary:hover,.product:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none}}

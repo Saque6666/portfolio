@@ -397,7 +397,10 @@ function frame(){
     var dt=Math.min((nowMs-lastNow)/1000,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
     var p=scrollProgress(),mobile=innerWidth<821;
     if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
-    if(bg){explodeTarget=pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(pageWatch.explodeCap,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*pageWatch.explodeCap;}
+    var bandEl=document.querySelector('.watch-band');
+    var bandInView=false;
+    if(bandEl){var br=bandEl.getBoundingClientRect();bandInView=br.bottom>innerHeight*0.12&&br.top<innerHeight*0.88;}
+    if(bg){explodeTarget=!bandInView?0:pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(0.5,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*Math.max(pageWatch.explodeCap,0.35);}
     if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
     explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
@@ -424,12 +427,12 @@ function frame(){
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35*pageWatch.spin;}}
     var side=1;/* parked right on Home: no side travel, never straddles a card border */
     var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);
-    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}
+    if(!mobile){if(bg&&!bandInView){targetX=3.4;targetY=0;}else{targetX=pageWatch.x;targetY=pageWatch.y;}}
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
-    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
+    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.2)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.scale.multiplyScalar(pageWatch.scale);
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
@@ -439,6 +442,7 @@ function frame(){
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.position.z+=pageWatch.camZ;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
+    stage.style.opacity=bg?(bandInView?0.95:(pageMotion==='ventures'?0.3:0.45)):String(Math.max(0.62,1-0.3*e));
     renderer.render(scene,camera);
     var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;
     var _lw=innerWidth,_lh=innerHeight;
