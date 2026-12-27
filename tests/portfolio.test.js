@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v23'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v23'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=137'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=138'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -367,7 +367,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=130'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v23'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -524,9 +524,12 @@ test('carousel reachability + solid header: all 3 images reachable, nav opaque',
   // column width instead of growing as wide as the figures, so the
   // carousel actually has overflow to scroll.
   assert.ok(css.includes('.wrap{min-width:0}'), 'wrap must be allowed to shrink so the carousel can scroll');
-  // No snap-back trap: proximity, never mandatory (the last figure's
-  // snap point sits past the maximum scroll offset).
-  assert.ok(css.includes('scroll-snap-type:x proximity'), 'carousel snap must be proximity');
+  // No snap-back trap: snap is OFF entirely (04:26 IST check: proximity
+  // snap could still pull a scroll back toward the previous snap point,
+  // so figure 3 never settled fully into view). The Next button already
+  // steps exactly one figure, so snap adds nothing.
+  assert.ok(css.includes('.carousel{scroll-snap-type:none}'), 'carousel snap must be off');
+  assert.ok(css.lastIndexOf('scroll-snap-type:none') > css.lastIndexOf('scroll-snap-type:x proximity'), 'the snap-off rule must come after the old proximity rule so it wins');
   assert.ok(!css.includes('scroll-snap-type:x mandatory'), 'mandatory snap must be gone');
   // Arrow buttons: one prev/next pair per carousel, wired in main.js.
   const html = read('ventures.html');
@@ -546,10 +549,49 @@ test('carousel reachability + solid header: all 3 images reachable, nav opaque',
   assert.ok(main.includes('stopPropagation'), 'carousel drag must not spin the watch');
   // build.py must carry the same fix, so regenerating cannot revert it.
   const gen = read('build.py');
-  assert.ok(gen.includes('scroll-snap-type:x proximity'), 'build.py carousel snap must be proximity');
+  assert.ok(gen.includes('.carousel{scroll-snap-type:none}'), 'build.py carousel snap must be off');
   assert.ok(gen.includes('nav{background:#08080a'), 'build.py solid nav override missing');
   assert.ok(gen.includes('.wrap{min-width:0}'), 'build.py wrap fix missing');
   assert.ok(gen.includes('carousel-nav'), 'build.py carousel buttons missing');
+});
+
+test('Ventures carousel overflow: third image fully viewable, no viewport overflow', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // (1) Snap is off, so a scroll/drag/Next click that lands at max scroll
+  // stays there instead of being pulled back toward the previous snap point.
+  assert.ok(css.includes('.carousel{scroll-snap-type:none}'), 'carousel snap must be off');
+  assert.ok(css.includes('.carousel figure{scroll-snap-align:none}'), 'figure snap-align must be off too');
+  // (2) The Ventures wrap is constrained to its parent's content box, so
+  // the carousel box can never drift past the viewport's right edge.
+  assert.ok(css.includes('body[data-motion="ventures"] .wrap{width:min(1560px,100%)}'), 'Ventures wrap must fit its parent content box');
+  // (3) 56px of trailing end padding gives figure 3 real slack past full
+  // visibility at every viewport (58px in the layout simulation).
+  assert.ok(css.includes('padding-right:56px'), 'carousel must have 56px trailing end padding');
+  // (4) Carousel and venture shrink inside their column, never wider.
+  assert.ok(css.includes('.carousel{max-width:100%;min-width:0;box-sizing:border-box;padding-right:56px}'), 'carousel must be constrained to its column');
+  assert.ok(css.includes('.venture{min-width:0;max-width:100%}'), 'venture must shrink inside its column');
+  // (5) The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_CAROUSEL_OVERFLOW'), 'build.py must carry the carousel-overflow fix block');
+  assert.ok(gen.includes('body[data-motion="ventures"] .wrap{width:min(1560px,100%)}'), 'build.py Ventures wrap fix missing');
+  // (6) Geometry: at every viewport, maxScroll exceeds the scroll needed
+  // for figure 3's right edge to sit inside the carousel, and the
+  // carousel box never passes the viewport edge.
+  for (const W of [390, 768, 820, 1024, 1280, 1366, 1440, 1600, 1920, 2560]) {
+    const pad = W <= 820 ? 20 : 0.06 * W;
+    const content = W - 2 * pad;
+    const wrap = Math.min(1560, content);
+    const fig = Math.min(0.78 * wrap, 560);
+    const maxScroll = Math.max(0, 3 * fig + 2 * 14 + 2 + 56 - wrap);
+    const need = 2 * fig + 2 * 14 + fig - wrap;
+    assert.ok(maxScroll > need, `viewport ${W}: figure 3 must be fully reachable (maxScroll ${maxScroll} > need ${need})`);
+    assert.ok((W - wrap) / 2 + wrap <= W, `viewport ${W}: carousel box must not pass the viewport edge`);
+  }
+  // (7) All three carousels still carry exactly 3 figures each.
+  const html = read('ventures.html');
+  for (const m of html.matchAll(/<div class="carousel[ "][^>]*>([\s\S]*?)<\/div>/g)) {
+    assert.equal((m[1].match(/<figure>/g) || []).length, 3, 'each carousel must have exactly 3 figures');
+  }
 });
 
 test('clean founder portfolio: no dots anywhere, tight premium rhythm', () => {

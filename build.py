@@ -1727,6 +1727,35 @@ CSS_FLAT3 = """/* ---- flat secondary cards, final: !important (28 Dec 2026) ---
 .layer.active{border-color:var(--gold)!important}
 """
 
+CSS_CAROUSEL_OVERFLOW = """/* ---- Ventures carousel overflow: third image fully viewable (28 Dec 2026, additive only) ----
+   Real-browser check 04:26 IST: the third image in each Ventures carousel
+   (Wisage AI, Quetra, BUILD-IEN) is still cut off at the right viewport
+   edge. Root causes, all in the carousel mechanics, not the content:
+   (1) scroll-snap-type:x proximity + scroll-snap-align:start on the
+   figures -- after a scroll, drag or Next click lands at max scroll, the
+   snap engine can pull the carousel back toward the previous snap point,
+   so figure 3 never settles fully into view. That is why the fault is
+   flaky across checks: one check saw Next reach image 3, two saw it
+   clipped. The snap adds nothing here -- the Next button already steps
+   exactly one figure -- so it goes off entirely. (2) The Ventures .wrap
+   is width:min(1560px,92vw) inside a .page-section with 6vw side
+   padding, so at mid viewports the wrap is wider than its parent's
+   content box and the carousel box drifts toward the viewport edge.
+   Constrain it to its parent's content box (100%, still capped at
+   1560px, so nothing changes at 1920px). (3) Only 28px of trailing end
+   padding left ~32px of slack past full visibility, so any pull-back or
+   rounding clipped figure 3. Raise it to 56px. The carousel and its
+   .venture ancestor are also forced to shrink inside their column.
+   No content, wording, BUILD-IEN spelling, pages, order, palette,
+   padding, flat secondary cards, flagship 3D, or watch containment
+   changes. */
+.carousel{scroll-snap-type:none}
+.carousel figure{scroll-snap-align:none}
+body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
+.carousel{max-width:100%;min-width:0;box-sizing:border-box;padding-right:56px}
+.venture{min-width:0;max-width:100%}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2031,7 +2060,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=137">
+<link rel="stylesheet" href="/assets/css/style.css?v=138">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3333,7 +3362,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3386,7 +3415,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v23';\n"
+        "const CACHE='saque-portfolio-v24';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
