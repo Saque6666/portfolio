@@ -481,6 +481,55 @@ for _old, _new in WATCH_CONTAIN:
     assert _old in WATCH_JS, "watch containment target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch containment, round 2 (28 Dec 2026): the 04:16 IST real-browser
+# check found the previous fix did NOT take effect, and the code shows
+# why -- two gating holes, not a deployment problem (live is v129):
+# (1) HOME was never gated at all: targetOp was
+# max(0.62,1-0.3*e) everywhere except when the Next card entered, so
+# the watch sat at >=0.62 opacity behind the hero, Maker and Collection
+# cards for the whole scroll, sliced by every card edge it passed
+# under. (2) The subpage band gate was far too loose: bandInView fired
+# as soon as the 92svh band's top edge entered the viewport, i.e. while
+# the BUILD-IEN cards above it still filled most of the screen -- so on
+# Ventures the watch appeared at 0.95 behind BUILD-IEN and was sliced
+# into three pieces (top strap above the first card, middle strap in
+# the gap, bottom strap below the second card, face hidden). Fix:
+# (a) bandInView now means the band DOMINATES the viewport -- it
+# covers the viewport centre AND more than 55% of the viewport height
+# is visible -- so the watch only appears once the cards above have
+# scrolled away; (b) Home is gated on the hero the same way: the watch
+# is visible ONLY while the hero section still covers >45% of the
+# viewport, and fades to 0 everywhere else (Maker, Collection,
+# Reassembled, Next); (c) when the smoothed opacity drops below 0.02
+# the stage is visibility:hidden, so no fragment can ever linger at
+# near-zero opacity; the fade is faster (dt*8) so it dissolves in
+# ~0.5s; (d) Home watch re-parked for a WHOLE view in the hero moment:
+# x 2.0 -> 5.8, scale 0.95 -> 0.62. Why: the camera lookAt follows the
+# watch at 0.55x, so x barely moves the watch on screen (x 2.0 put the
+# dial centre at ~55% of the viewport, i.e. half behind the hero card
+# that ends at 55%, which is exactly the "only strap poking" the
+# browser saw). At x 5.8 the dial centre sits at ~64% with the whole
+# case (half-width ~7%) clear of the hero card, and at scale 0.62 the
+# full strap (half-height ~4.1 world units) fits inside the viewport
+# height. Mobile is untouched (targetX 0, targetY 3.2 already parks
+# the watch above the full-width hero panel).
+WATCH_CONTAIN2 = [
+    ("    if(bandEl){var br=bandEl.getBoundingClientRect();bandInView=br.bottom>innerHeight*0.12&&br.top<innerHeight*0.88;}",
+     "    if(bandEl){var br=bandEl.getBoundingClientRect();var bandVis=Math.max(0,Math.min(br.bottom,innerHeight)-Math.max(br.top,0));bandInView=bandVis>innerHeight*0.55&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;}"),
+    ("    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(nextInView?0:Math.max(0.62,1-0.3*e));",
+     "    var heroEl=document.querySelector('section.hero');var heroInView=false;\n"
+     "    if(heroEl){var hr=heroEl.getBoundingClientRect();var heroVis=Math.max(0,Math.min(hr.bottom,innerHeight)-Math.max(hr.top,0));heroInView=heroVis>innerHeight*0.45;}\n"
+     "    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(heroInView&&!nextInView?Math.max(0.85,1-0.15*e):0);"),
+    ("    stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*5);",
+     "    stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*8);\n"
+     "    stage.style.visibility=(stage._op<0.02)?'hidden':'visible';"),
+    ("home:{x:2.0,y:0,scale:0.95",
+     "home:{x:5.8,y:0,scale:0.62"),
+]
+for _old, _new in WATCH_CONTAIN2:
+    assert _old in WATCH_JS, "watch containment-2 target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -1640,6 +1689,44 @@ body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero 
 .panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none;box-shadow:none}
 """
 
+# Flat secondary cards, round 2 (28 Dec 2026): FLAT2 did NOT take effect
+# in the browser, and the code shows why -- SPECIFICITY, not order.
+# FLAT2's selectors are (0,1,0)/(0,2,0), but the gradient rules it was
+# meant to beat are higher-specificity and come from later blocks:
+#   body.subpage .panel / .stack .layer / .fact ... (0,2,1)/(0,3,1) at
+#   CSS_SEETHROUGH (1162) and CSS_READABILITY (1257);
+#   body[data-motion="home"] .panel / .fact / section.hero .col /
+#   section#contact .col (0,3,1) at CSS_LAYERPIN (1215) and
+#   CSS_WASHOUT (1256);
+#   body[data-motion="home"] section#work .col.panel and
+#   section#contact .col (1,3,2) at CSS_WASHOUT (1330) and
+#   CSS_CLEANBG (1406) -- the Reassembled card and the Collection
+#   intro panel, which FLAT2 never even listed (.col was not in it);
+#   body[data-motion="skills"] .skill-detail (0,3,1) at CSS_WASHOUT;
+#   body[data-motion="home"] .next-card (0,3,1) at CSS_CLEANBG.
+# So Skills Layer 01-05 buttons, the Concepts/Coursework .col.panel
+# panels, Home Maker .fact boxes, the Reassembled #contact .col and
+# the NEXT banner all kept their brown top gradient + blur + glow.
+# Two selectors FLAT2 never listed at all kept gradients too:
+# .venture>p (the Quetra "bigger vision" paragraph) and
+# .venture>.journey (the BUILD-IEN journey list), both re-gradiented
+# at (0,3,1) by CSS_CLEANBG (1406). Fix, exactly as the task directs:
+# ONE final rule, last in the generator, with !important on every
+# declaration -- !important beats any specificity, so this cannot lose
+# again. It covers every secondary surface named above plus the two
+# missed selectors, and the non-Ventures subpage hero panels.
+# Flagship surfaces are NOT in the list: the six .product cards,
+# .venture-head, section.hero .col (Home hero) and the Ventures
+# .page-hero .col keep their 3D depth. .layer.active keeps its gold
+# border (re-asserted after the flat rule) so the selected skill layer
+# still reads as selected. No content, wording, BUILD-IEN spelling,
+# pages, order, palette or padding changes.
+CSS_FLAT3 = """/* ---- flat secondary cards, final: !important (28 Dec 2026) ---- */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:#0b0b0e!important;background-image:none!important;box-shadow:none!important;border:1px solid rgba(201,164,92,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{transform:none!important;box-shadow:none!important;background:#0b0b0e!important;background-image:none!important}
+.layer.active{border-color:var(--gold)!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1897,7 +1984,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=129" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=130" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1944,7 +2031,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=136">
+<link rel="stylesheet" href="/assets/css/style.css?v=137">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3246,7 +3333,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3299,7 +3386,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v22';\n"
+        "const CACHE='saque-portfolio-v23';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
