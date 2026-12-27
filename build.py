@@ -332,6 +332,24 @@ for _old, _new in WATCH_PARK:
     assert _old in WATCH_JS, "watch park target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch BEHIND the cards on Home (28 Dec 2026, additive):
+# the 01:41 IST real-browser check found the watch only in the black
+# space beside/between cards, never behind the card fill -- because it
+# was parked at targetX 3.0 in the right margin, beside the content
+# column, and the .16/.07 gold tint hid the dark steel movement. Ace
+# wants the watch CLEARLY visible through the cards while the text
+# stays readable. So the watch moves to targetX 1.1 and grows
+# 0.72 -> 0.86, sitting centred behind the content column (hero,
+# products, right panels) instead of in the margin. Subpages (bg mode,
+# targetX 3.4) are untouched and stay calm.
+WATCH_BEHIND = [
+    ("(mobile?0:side*3.0)", "(mobile?0:1.1)"),
+    ("(mobile?0.46:0.72)", "(mobile?0.46:0.86)"),
+]
+for _old, _new in WATCH_BEHIND:
+    assert _old in WATCH_JS, "watch behind target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -1029,6 +1047,79 @@ body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .co
 
 
 
+CSS_WATCH_BEHIND = """/* ---- watch BEHIND the cards on Home (28 Dec 2026, additive only) ----
+   Real-browser check 01:41 IST: the watch appeared only in the black
+   space beside/between cards, never behind the card fill -- it was
+   parked at targetX 3.0 in the right margin, beside the content column,
+   and the .16/.07 gold tint over near-black hid the dark steel movement.
+   Ace wants the watch CLEARLY visible through the cards while the text
+   stays readable. Fix: (1) the watch moves to targetX 1.1 and grows
+   0.72 -> 0.86, so it sits centred behind the content column (hero,
+   products, right panels) instead of in the margin (see WATCH_BEHIND);
+   (2) Home cards use a LIGHTER tint of the SAME next-card treatment
+   (.09/.03 instead of .16/.07), with a stronger text shadow, so the
+   movement reads through the fill; (3) the layering is pinned
+   explicitly -- stage z-index 0, labels 2, main/next-page/footer above
+   at 3 -- so no exploded part can ever sit IN FRONT of or straddle a
+   card border: the watch is behind, the cards are in front, clean
+   layered look. Subpages untouched (still calm .18). No content,
+   wording, BUILD-IEN spelling, pages, order, palette, padding or
+   animation changes. */
+body[data-motion="home"] #stage{z-index:0;opacity:1}
+body[data-motion="home"] #labels{z-index:2}
+body[data-motion="home"] .vignette{z-index:1}
+body[data-motion="home"] main{position:relative;z-index:3}
+body[data-motion="home"] .next-page,body[data-motion="home"] footer{position:relative;z-index:3}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip{background:linear-gradient(180deg,rgba(217,184,119,.09),rgba(178,140,70,.03));border:1px solid rgba(201,164,92,.45);text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)}
+body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(217,184,119,.09),rgba(178,140,70,.03));border:1px solid rgba(201,164,92,.45);text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)}
+"""
+
+CSS_REALVIZ = """/* ---- real content inside every small animation box (28 Dec 2026) ----
+   Ace: add REAL animation inside the small boxes -- actual animation
+   like the watch, or real images -- never just bare lines/circles.
+   Every viz type now carries real, readable content that moves:
+   orbit rings carry real tech words (one chip rides the spinning
+   ring); network links are labelled with the real product names;
+   data-flow tracks are labelled pipeline steps; code lines are REAL
+   code with a blinking caret; the radar gets a LIVE SCANNING readout;
+   the gauge gets a 0-100 scale + RELIABILITY label; document sheets
+   carry real document words; bars carry their real values; the plane
+   flies a real INDIA -> WORLD route; the film strip frames are the
+   REAL Wisage film poster image. No dots, no new hues, no content,
+   wording, BUILD-IEN spelling, pages, order or palette changes. */
+.viz .ring::after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#0b0b0e;border:1px solid rgba(201,164,92,.6);border-radius:999px;padding:3px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;color:#f2ddab;white-space:nowrap}
+.viz .ring.r1::after{content:"Python"}
+.viz .ring.r2::after{content:"React"}
+.viz .ring.r3::after{content:"OpenAI"}
+.viz-nodes .link::after{position:absolute;top:-9px;left:0;background:#0b0b0e;border:1px solid rgba(201,164,92,.55);border-radius:999px;padding:2px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;letter-spacing:.12em;color:#e8cf9a;white-space:nowrap}
+.viz-nodes .l1::after{content:"RakshaVaani"}
+.viz-nodes .l2::after{content:"LRLink"}
+.viz-nodes .l3::after{content:"ExportDoc"}
+.viz-nodes .l4::after{content:"RightsRail"}
+.viz-flow .track::before{position:absolute;top:-20px;left:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#e8cf9a;white-space:nowrap}
+.viz-flow .track:nth-child(1)::before{content:"INVOICE → POD"}
+.viz-flow .track:nth-child(2)::before{content:"POD → SCORE"}
+.viz-flow .track:nth-child(3)::before{content:"SCORE → PAID"}
+.viz-code .cl{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#e8cf9a;text-align:left;white-space:nowrap;overflow:hidden;width:auto;max-width:100%}
+.viz-sweep{flex-direction:column;gap:14px}
+.viz-sweep::after{content:"SCANNING — LIVE";font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;color:#e8cf9a}
+.viz-gauge{position:relative}
+.viz-gauge .arc{position:relative}
+.viz-gauge .arc::before{content:"0";position:absolute;left:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
+.viz-gauge .arc::after{content:"100";position:absolute;right:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
+.viz-gauge::after{content:"RELIABILITY";position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
+.viz-doc .sheet i{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;line-height:1.4;letter-spacing:.04em;color:#d8d0bf;text-align:left;white-space:nowrap}
+.viz-doc .sheet i:nth-child(1)::after{content:"INVOICE #1042"}
+.viz-doc .sheet i:nth-child(2)::after{content:"PACKING LIST"}
+.viz-doc .sheet i:nth-child(3)::after{content:"BILL OF LADING"}
+.viz-doc .sheet i:nth-child(4)::after{content:"CERTIFICATE"}
+.viz-doc .sheet i:nth-child(5)::after{content:"SIGNED ✓"}
+.viz-bars .bar{position:relative}
+.viz-bars .bar::after{content:attr(data-v) "%";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#f2ddab}
+.viz-plane::after{content:"INDIA → WORLD";position:absolute;left:6%;bottom:8%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
+.viz-film .strip i{background-image:url(/assets/videos/wisage-poster.jpg);background-size:cover;background-position:center}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1255,7 +1346,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=125" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=126" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1291,7 +1382,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=128">
+<link rel="stylesheet" href="/assets/css/style.css?v=129">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1496,7 +1587,7 @@ SKILLS_BODY = """
       </div>
       <div class="col panel skill-detail reveal" style="max-width:none">
         <div data-detail="languages">
-          <div class="domain-anim"><div class="viz viz-code"><span class="cl" style="--w:82%"></span><span class="cl" style="--w:64%"></span><span class="cl" style="--w:74%"></span><span class="cl" style="--w:52%"></span><span class="cl" style="--w:68%"></span><span class="caret"></span><span class="viz-label">Languages · Python first</span></div></div>
+          <div class="domain-anim"><div class="viz viz-code"><span class="cl" style="--w:82%">def score_invoice(doc):</span><span class="cl" style="--w:64%">return doc.pod and doc.total</span><span class="cl" style="--w:74%">if scam_score > 0.8: alert()</span><span class="cl" style="--w:52%">await agent.run(task)</span><span class="cl" style="--w:68%">print("shipped.")</span><span class="caret"></span><span class="viz-label">Languages · Python first</span></div></div>
           <p class="eyebrow">Layer 01 · Languages</p>
           <h2>Python first.<br><em>Fluent across the stack.</em></h2>
           <p>Python is the preferred language for AI and security work — it carries the scam detection in RakshaVaani, the agent crew in Dependency Night Watch, and the prompt chaining in Decision Making AI. Java covers backend systems and Spring Boot services, the way the JPMorgan Chase simulation required. JavaScript and TypeScript carry the product front ends end to end, and SQL and Bash cover data and automation.</p>
@@ -1581,9 +1672,9 @@ PROJECTS_BODY = """
       <article class="proj" data-cat="live" data-proj="lrlink"><div class="proj-visual"><div class="viz viz-flow"><span class="track"></span><span class="track"></span><span class="track"></span></div><p class="viz-cap">No. 02 · Live · v4.2.1</p></div><div class="proj-body"><span class="num">No. 02 · Live · v4.2.1</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof. A transporter with a stack of lorry receipts has no easy way to show a lender those receivables are real; LRLink scores and routes them so the paperwork becomes something a business can borrow against. This is the paid-pilot focus of the product line. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Logistics</span><span class="tag">Receivables</span><span class="tag">AI Scoring</span></div><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="lrlink">Details →</a></div></div></article>
       <article class="proj" data-cat="live" data-proj="exportdoc"><div class="proj-visual"><div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div><p class="viz-cap">No. 03 · Live · v1.1.2</p></div><div class="proj-body"><span class="num">No. 03 · Live · v1.1.2</span><h3>ExportDoc Copilot</h3><p>AI copilot for export documentation — checking shipment paperwork before errors become penalties. One wrong code or missing certificate can hold a container at the port; the copilot reviews the documents first and flags the problems. It also feeds the verified-receivable score in LRLink. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Trade</span><span class="tag">Documents</span><span class="tag">AI Copilot</span></div><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="exportdoc">Details →</a></div></div></article>
       <article class="proj" data-cat="live" data-proj="rightsrail"><div class="proj-visual"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div><p class="viz-cap">No. 04 · Live · v1.1.2</p></div><div class="proj-body"><span class="num">No. 04 · Live · v1.1.2</span><h3>RightsRail</h3><p>Entertainment royalties and metadata rails — tracking who is owed what, across every release. Music and video royalties pass through so many hands that artists lose track of what they are owed; RightsRail keeps the metadata and the money trail in one place. Demo storage is ephemeral.</p><div class="tags"><span class="tag">Royalties</span><span class="tag">Metadata</span><span class="tag">Entertainment</span></div><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rightsrail">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="billshield"><div class="proj-visual"><div class="viz viz-bars"><span class="bar" style="--h:42%"></span><span class="bar" style="--h:66%"></span><span class="bar" style="--h:52%"></span><span class="bar" style="--h:84%"></span></div><p class="viz-cap">No. 05 · Live · v1.1.0</p></div><div class="proj-body"><span class="num">No. 05 · Live · v1.1.0</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets. Cloud bills grow quietly: a test server left running, a database sized for a launch that never came. BillShield surfaces the waste so it can be switched off. No real cloud connectors yet.</p><div class="tags"><span class="tag">Cloud</span><span class="tag">Cost</span><span class="tag">AWS</span></div><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="billshield">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="billshield"><div class="proj-visual"><div class="viz viz-bars"><span class="bar" style="--h:42%" data-v="42"></span><span class="bar" style="--h:66%" data-v="66"></span><span class="bar" style="--h:52%" data-v="52"></span><span class="bar" style="--h:84%" data-v="84"></span></div><p class="viz-cap">No. 05 · Live · v1.1.0</p></div><div class="proj-body"><span class="num">No. 05 · Live · v1.1.0</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets. Cloud bills grow quietly: a test server left running, a database sized for a launch that never came. BillShield surfaces the waste so it can be switched off. No real cloud connectors yet.</p><div class="tags"><span class="tag">Cloud</span><span class="tag">Cost</span><span class="tag">AWS</span></div><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="billshield">Details →</a></div></div></article>
       <article class="proj" data-cat="live" data-proj="sprintsignal"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div><p class="viz-cap">No. 06 · Live · v2.0.0</p></div><div class="proj-body"><span class="num">No. 06 · Live · v2.0.0</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner. As AI assistants become the front door to the internet, startups need to know whether those assistants can see them, cite them and trust them. SprintSignal measures exactly that, and tells the team what to fix first.</p><div class="tags"><span class="tag">GTM</span><span class="tag">AI Visibility</span><span class="tag">Agent Trust</span></div><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="sprintsignal">Details →</a></div></div></article>
-      <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-visual"><div class="viz viz-code"><span class="cl" style="--w:78%"></span><span class="cl" style="--w:58%"></span><span class="cl" style="--w:70%"></span><span class="cl" style="--w:48%"></span><span class="cl" style="--w:64%"></span><span class="caret"></span></div><p class="viz-cap">Hackathon · Solo · Dec 2026</p></div><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
+      <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-visual"><div class="viz viz-code"><span class="cl" style="--w:78%">crew.watch(deps)  # night shift</span><span class="cl" style="--w:58%">fixer.patch(issue)</span><span class="cl" style="--w:70%">auditor.gate()  # SonarQube</span><span class="cl" style="--w:48%">reporter.log(run)</span><span class="cl" style="--w:64%">if debt: refactor()</span><span class="caret"></span></div><p class="viz-cap">Hackathon · Solo · Dec 2026</p></div><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="wisage"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">Learn</span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant built on Gemini 2.5 Flash. Students don't need another chatbot — they need exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering for maths and diagrams, flashcards and audio for revision. Wisage puts all of it in one place, on Firebase.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="/videos#wisage-film">Watch film ↗</a><a href="#" data-detail-link="wisage">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">138</span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>BUILD-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-visual"><div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
@@ -1782,7 +1873,7 @@ EXP_BODY = """
       </div>
     </div>
     <div class="anim-stage reveal">
-      <div class="viz viz-bars"><span class="bar" style="--h:46%"></span><span class="bar" style="--h:68%"></span><span class="bar" style="--h:56%"></span><span class="bar" style="--h:88%"></span></div>
+      <div class="viz viz-bars"><span class="bar" style="--h:46%" data-v="46"></span><span class="bar" style="--h:68%" data-v="68"></span><span class="bar" style="--h:56%" data-v="56"></span><span class="bar" style="--h:88%" data-v="88"></span></div>
       <p class="anim-cap">Selection, wins, and entries still being judged — the record climbs.</p>
     </div>
   </div></section>
@@ -1839,6 +1930,7 @@ RES_BODY = """
         <text class="axis-label" x="30" y="192">personalised dose →</text>
         <text class="axis-label" x="30" y="30">reliability ↑</text>
         <path class="curve" d="M28 164 C 90 156, 140 118, 190 78 S 280 30, 312 24"></path>
+        <text class="axis-label" x="236" y="18">personalised</text>
         
       </svg>
       <p class="anim-cap">The idea in one picture: as treatment is personalised to the patient, reliability rises.</p>
@@ -1937,7 +2029,7 @@ VID_BODY = """
       <article class="proj"><div class="proj-visual"><div class="viz viz-flow"><span class="track"></span><span class="track"></span><span class="track"></span></div><p class="viz-cap">Demo · No. 02</p></div><div class="proj-body"><span class="num">Demo · No. 02</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics, live — watch transport documents become a score a lender can read. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
       <article class="proj"><div class="proj-visual"><div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div><p class="viz-cap">Demo · No. 03</p></div><div class="proj-body"><span class="num">Demo · No. 03</span><h3>ExportDoc Copilot</h3><p>Export documentation checked by an AI copilot, live — see the paperwork reviewed before errors become penalties. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
       <article class="proj"><div class="proj-visual"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div><p class="viz-cap">Demo · No. 04</p></div><div class="proj-body"><span class="num">Demo · No. 04</span><h3>RightsRail</h3><p>Royalties and metadata rails for entertainment, live — follow who is owed what, across every release. Demo storage is ephemeral.</p><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual"><div class="viz viz-bars"><span class="bar" style="--h:42%"></span><span class="bar" style="--h:66%"></span><span class="bar" style="--h:52%"></span><span class="bar" style="--h:84%"></span></div><p class="viz-cap">Demo · No. 05</p></div><div class="proj-body"><span class="num">Demo · No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection, live — see the idle, oversized and forgotten resources that drain budgets, surfaced in one view. No real cloud connectors yet.</p><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-visual"><div class="viz viz-bars"><span class="bar" style="--h:42%" data-v="42"></span><span class="bar" style="--h:66%" data-v="66"></span><span class="bar" style="--h:52%" data-v="52"></span><span class="bar" style="--h:84%" data-v="84"></span></div><p class="viz-cap">Demo · No. 05</p></div><div class="proj-body"><span class="num">Demo · No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection, live — see the idle, oversized and forgotten resources that drain budgets, surfaced in one view. No real cloud connectors yet.</p><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
       <article class="proj"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div><p class="viz-cap">Demo · No. 06</p></div><div class="proj-body"><span class="num">Demo · No. 06</span><h3>SprintSignal</h3><p>GTM and AI-visibility audit with citation tracking, live — check whether AI assistants can see, cite and trust a startup, and what to fix first.</p><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
     </div>
   </div></section>
@@ -1992,7 +2084,7 @@ SUCCESS_BODY = """
       </div>
     </div>
     <div class="anim-stage reveal">
-      <div class="viz viz-bars"><span class="bar" style="--h:44%"></span><span class="bar" style="--h:62%"></span><span class="bar" style="--h:76%"></span><span class="bar" style="--h:96%"></span></div>
+      <div class="viz viz-bars"><span class="bar" style="--h:44%" data-v="44"></span><span class="bar" style="--h:62%" data-v="62"></span><span class="bar" style="--h:76%" data-v="76"></span><span class="bar" style="--h:96%" data-v="96"></span></div>
       <p class="anim-cap">Every bar is a year of the record — and the latest bar is the tallest.</p>
     </div>
   </div></section>
@@ -2603,7 +2695,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2656,7 +2748,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v14';\n"
+        "const CACHE='saque-portfolio-v15';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

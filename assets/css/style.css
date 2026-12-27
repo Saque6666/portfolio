@@ -1052,3 +1052,72 @@ body[data-motion="home"] section.hero{min-height:100svh}
    changes; watch behaviour is kept (see WATCH_PARK). */
 body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:clamp(28px,4vw,32px);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
 .panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+/* ---- watch BEHIND the cards on Home (28 Dec 2026, additive only) ----
+   Real-browser check 01:41 IST: the watch appeared only in the black
+   space beside/between cards, never behind the card fill -- it was
+   parked at targetX 3.0 in the right margin, beside the content column,
+   and the .16/.07 gold tint over near-black hid the dark steel movement.
+   Ace wants the watch CLEARLY visible through the cards while the text
+   stays readable. Fix: (1) the watch moves to targetX 1.1 and grows
+   0.72 -> 0.86, so it sits centred behind the content column (hero,
+   products, right panels) instead of in the margin (see WATCH_BEHIND);
+   (2) Home cards use a LIGHTER tint of the SAME next-card treatment
+   (.09/.03 instead of .16/.07), with a stronger text shadow, so the
+   movement reads through the fill; (3) the layering is pinned
+   explicitly -- stage z-index 0, labels 2, main/next-page/footer above
+   at 3 -- so no exploded part can ever sit IN FRONT of or straddle a
+   card border: the watch is behind, the cards are in front, clean
+   layered look. Subpages untouched (still calm .18). No content,
+   wording, BUILD-IEN spelling, pages, order, palette, padding or
+   animation changes. */
+body[data-motion="home"] #stage{z-index:0;opacity:1}
+body[data-motion="home"] #labels{z-index:2}
+body[data-motion="home"] .vignette{z-index:1}
+body[data-motion="home"] main{position:relative;z-index:3}
+body[data-motion="home"] .next-page,body[data-motion="home"] footer{position:relative;z-index:3}
+body[data-motion="home"] .panel,body[data-motion="home"] .product,body[data-motion="home"] .founder-strip{background:linear-gradient(180deg,rgba(217,184,119,.09),rgba(178,140,70,.03));border:1px solid rgba(201,164,92,.45);text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)}
+body[data-motion="home"] section.hero .col,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(217,184,119,.09),rgba(178,140,70,.03));border:1px solid rgba(201,164,92,.45);text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)}
+/* ---- real content inside every small animation box (28 Dec 2026) ----
+   Ace: add REAL animation inside the small boxes -- actual animation
+   like the watch, or real images -- never just bare lines/circles.
+   Every viz type now carries real, readable content that moves:
+   orbit rings carry real tech words (one chip rides the spinning
+   ring); network links are labelled with the real product names;
+   data-flow tracks are labelled pipeline steps; code lines are REAL
+   code with a blinking caret; the radar gets a LIVE SCANNING readout;
+   the gauge gets a 0-100 scale + RELIABILITY label; document sheets
+   carry real document words; bars carry their real values; the plane
+   flies a real INDIA -> WORLD route; the film strip frames are the
+   REAL Wisage film poster image. No dots, no new hues, no content,
+   wording, BUILD-IEN spelling, pages, order or palette changes. */
+.viz .ring::after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#0b0b0e;border:1px solid rgba(201,164,92,.6);border-radius:999px;padding:3px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.14em;color:#f2ddab;white-space:nowrap}
+.viz .ring.r1::after{content:"Python"}
+.viz .ring.r2::after{content:"React"}
+.viz .ring.r3::after{content:"OpenAI"}
+.viz-nodes .link::after{position:absolute;top:-9px;left:0;background:#0b0b0e;border:1px solid rgba(201,164,92,.55);border-radius:999px;padding:2px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;letter-spacing:.12em;color:#e8cf9a;white-space:nowrap}
+.viz-nodes .l1::after{content:"RakshaVaani"}
+.viz-nodes .l2::after{content:"LRLink"}
+.viz-nodes .l3::after{content:"ExportDoc"}
+.viz-nodes .l4::after{content:"RightsRail"}
+.viz-flow .track::before{position:absolute;top:-20px;left:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.16em;color:#e8cf9a;white-space:nowrap}
+.viz-flow .track:nth-child(1)::before{content:"INVOICE → POD"}
+.viz-flow .track:nth-child(2)::before{content:"POD → SCORE"}
+.viz-flow .track:nth-child(3)::before{content:"SCORE → PAID"}
+.viz-code .cl{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;color:#e8cf9a;text-align:left;white-space:nowrap;overflow:hidden;width:auto;max-width:100%}
+.viz-sweep{flex-direction:column;gap:14px}
+.viz-sweep::after{content:"SCANNING — LIVE";font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;color:#e8cf9a}
+.viz-gauge{position:relative}
+.viz-gauge .arc{position:relative}
+.viz-gauge .arc::before{content:"0";position:absolute;left:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
+.viz-gauge .arc::after{content:"100";position:absolute;right:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
+.viz-gauge::after{content:"RELIABILITY";position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
+.viz-doc .sheet i{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;line-height:1.4;letter-spacing:.04em;color:#d8d0bf;text-align:left;white-space:nowrap}
+.viz-doc .sheet i:nth-child(1)::after{content:"INVOICE #1042"}
+.viz-doc .sheet i:nth-child(2)::after{content:"PACKING LIST"}
+.viz-doc .sheet i:nth-child(3)::after{content:"BILL OF LADING"}
+.viz-doc .sheet i:nth-child(4)::after{content:"CERTIFICATE"}
+.viz-doc .sheet i:nth-child(5)::after{content:"SIGNED ✓"}
+.viz-bars .bar{position:relative}
+.viz-bars .bar::after{content:attr(data-v) "%";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#f2ddab}
+.viz-plane::after{content:"INDIA → WORLD";position:absolute;left:6%;bottom:8%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
+.viz-film .strip i{background-image:url(/assets/videos/wisage-poster.jpg);background-size:cover;background-position:center}

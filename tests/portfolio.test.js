@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=125'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=126'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -295,9 +295,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=128'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=129'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=126'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -359,8 +359,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=125'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13');
+  assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v15'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -699,17 +699,67 @@ test('transparent cards 28 Dec: no solid blocks, watch shows through, hero + Rea
   // generous padding on ALL sides (clamp 28-32px).
   assert.ok(css.includes('body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .col{'), 'hero + Reassembled panels must carry the padding fix');
   assert.ok(css.includes('padding:clamp(28px,4vw,32px)'), 'hero + Reassembled padding must be 28-32px on all sides');
-  // (3) Watch parked right on Home: no side-to-side travel (that is
-  // what made the artwork straddle card borders), slightly smaller so
-  // the exploded parts stay tighter. Scroll explode, auto-demo,
-  // turntable, drag and labels are untouched.
+  // (3) Watch parked on Home: no side-to-side travel (that is what
+  // made the artwork straddle card borders). Scroll explode, auto-demo,
+  // turntable, drag and labels are untouched. Its position/scale are
+  // now set by the watch-behind-cards fix (targetX 1.1, scale 0.86).
   assert.ok(watch.includes('var side=1;'), 'home watch must be parked, not travelling side to side');
   assert.ok(!watch.includes('var side=keyframe(p,X_KEYS);'), 'home watch must not use the side-travel keyframes');
-  assert.ok(watch.includes('(mobile?0.46:0.72)'), 'home watch must be slightly smaller so parts stay clear of card edges');
+  assert.ok(watch.includes('(mobile?0.46:0.86)'), 'home watch must be bigger and centred behind the cards (was 0.72 parked right)');
   assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
   // The fix lives in the generator, so regenerating cannot revert it.
   assert.ok(gen.includes('CSS_TRANSPARENT'), 'build.py must carry the transparent-cards block');
   assert.ok(gen.includes('WATCH_PARK'), 'build.py must carry the watch-park fix');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('watch behind cards + real viz content 28 Dec: watch centred behind Home cards, every small box has real words/images', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // (1) Watch BEHIND the cards on Home: centred behind the content
+  // column (targetX 1.1, not 3.0 in the right margin) and bigger
+  // (0.86, not 0.72), so it shows through the cards instead of only
+  // in the black space beside them. Subpages (bg mode, 3.4) untouched.
+  assert.ok(watch.includes('(mobile?0:1.1)'), 'home watch must sit at targetX 1.1, centred behind the content column');
+  assert.ok(!watch.includes('(mobile?0:side*3.0)'), 'home watch must not sit at targetX 3.0 in the right margin');
+  assert.ok(watch.includes('(mobile?0.46:0.86)'), 'home watch must be 0.86 scale so it reads through the cards');
+  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'subpage bg watch must stay parked at 3.4');
+  // (2) Layering pinned: stage below, labels above stage, main above
+  // both -- no exploded part can sit in front of or straddle a border.
+  assert.ok(css.includes('body[data-motion="home"] #stage{z-index:0;opacity:1}'), 'home stage must be z-index 0');
+  assert.ok(css.includes('body[data-motion="home"] #labels{z-index:2}'), 'home labels must be z-index 2');
+  assert.ok(css.includes('body[data-motion="home"] main{position:relative;z-index:3}'), 'home main must be z-index 3 above the stage');
+  // (3) Home cards use a LIGHTER tint of the same next-card treatment
+  // (.09/.03) with a stronger shadow, so the movement reads through.
+  assert.ok(css.includes('rgba(217,184,119,.09),rgba(178,140,70,.03)'), 'home cards must use the lighter .09/.03 tint');
+  assert.ok(css.includes('text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)'), 'home card text must keep contrast with a stronger shadow');
+  // (4) Every small animation box carries REAL content, not bare
+  // lines/circles: real words on the orbits, real product names on the
+  // network, real pipeline steps on the flow, REAL code lines, a live
+  // radar readout, a gauge scale, real document words, real bar
+  // values, a real route, and a REAL image in the film strip.
+  assert.ok(css.includes('.viz .ring.r1::after{content:"Python"}'), 'orbit rings must carry the real word Python');
+  assert.ok(css.includes('.viz .ring.r2::after{content:"React"}'), 'orbit rings must carry the real word React');
+  assert.ok(css.includes('.viz .ring.r3::after{content:"OpenAI"}'), 'orbit rings must carry the real word OpenAI');
+  assert.ok(css.includes('.viz-nodes .l1::after{content:"RakshaVaani"}'), 'network links must be labelled RakshaVaani');
+  assert.ok(css.includes('.viz-flow .track:nth-child(1)::before{content:"INVOICE → POD"}'), 'flow tracks must be labelled pipeline steps');
+  assert.ok(all.includes('def score_invoice(doc):'), 'code visuals must show real code, not bare lines');
+  assert.ok(all.includes('crew.watch(deps)'), 'night-watch code visual must show real code');
+  assert.ok(css.includes('content:"SCANNING — LIVE"'), 'radar must carry a live readout');
+  assert.ok(css.includes('.viz-gauge .arc::after{content:"100";'), 'gauge must carry a 0-100 scale');
+  assert.ok(css.includes('.viz-doc .sheet i:nth-child(1)::after{content:"INVOICE #1042"}'), 'document visuals must carry real document words');
+  assert.ok(all.includes('data-v="84"'), 'bars must carry their real values');
+  assert.ok(css.includes('content:"INDIA → WORLD"'), 'plane visual must fly a real route');
+  assert.ok(css.includes('.viz-film .strip i{background-image:url(/assets/videos/wisage-poster.jpg)'), 'film strip frames must be the real Wisage poster image');
+  assert.ok(all.includes('>personalised</text>'), 'reliability curve must carry a real endpoint label');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_WATCH_BEHIND'), 'build.py must carry the watch-behind-cards block');
+  assert.ok(gen.includes('CSS_REALVIZ'), 'build.py must carry the real-viz block');
+  assert.ok(gen.includes('WATCH_BEHIND'), 'build.py must carry the watch-behind geometry fix');
+  // Nothing else changed: BUILD-IEN exact, no dots.
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
