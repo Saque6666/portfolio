@@ -327,3 +327,61 @@ if ('serviceWorker' in navigator) {
   }
   requestAnimationFrame(tick);
 })();
+
+/* ---- Venture carousels: every image reachable (28 Dec 2026) ----
+   The third image could not be reached: the carousel never scrolled
+   (its column would not shrink, so it grew as wide as its figures)
+   and mandatory snap could pull a scroll back. The CSS fix constrains
+   the column and softens the snap; this wiring adds the rest, so all
+   three images per venture are reachable by scroll, touch drag, mouse
+   drag, keyboard, and the prev/next buttons below each carousel.
+   Mouse drag stops at the carousel so it never spins the watch
+   (watch.js drags from any non-interactive area); touch keeps native
+   scrolling. Buttons scroll exactly one figure (figure width + the
+   14px flex gap) and disable at each end. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var behavior = reduced ? 'auto' : 'smooth';
+  document.querySelectorAll('.carousel').forEach(function (carousel) {
+    var nav = carousel.nextElementSibling;
+    if (!nav || !nav.classList || !nav.classList.contains('carousel-nav')) {
+      nav = carousel.parentNode ? carousel.parentNode.querySelector('.carousel-nav') : null;
+    }
+    var prev = nav ? nav.querySelector('.carousel-prev') : null;
+    var next = nav ? nav.querySelector('.carousel-next') : null;
+    function step() {
+      var fig = carousel.querySelector('figure');
+      var w = fig ? fig.getBoundingClientRect().width : carousel.clientWidth * 0.78;
+      return w + 14;
+    }
+    function updateButtons() {
+      var max = carousel.scrollWidth - carousel.clientWidth;
+      if (prev) prev.disabled = carousel.scrollLeft <= 1;
+      if (next) next.disabled = carousel.scrollLeft >= max - 1;
+    }
+    if (prev) prev.addEventListener('click', function () {
+      carousel.scrollBy({ left: -step(), behavior: behavior });
+    });
+    if (next) next.addEventListener('click', function () {
+      carousel.scrollBy({ left: step(), behavior: behavior });
+    });
+    carousel.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+    /* Mouse drag-to-scroll (touch uses native scrolling). */
+    var dragging = false, startX = 0, startLeft = 0;
+    carousel.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; startX = e.clientX; startLeft = carousel.scrollLeft;
+      try { carousel.setPointerCapture(e.pointerId); } catch (err) {}
+      e.stopPropagation();
+    });
+    carousel.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      carousel.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    carousel.addEventListener('pointerup', function () { dragging = false; });
+    carousel.addEventListener('pointercancel', function () { dragging = false; });
+    carousel.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
+})();

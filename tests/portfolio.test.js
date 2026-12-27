@@ -294,8 +294,8 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=122'), 'stylesheet must be cache-busted with ?v=122');
-  assert.ok(all.includes('main.js?v=122'), 'main.js must be cache-busted with ?v=122');
+  assert.ok(all.includes('style.css?v=123'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('main.js?v=123'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -501,4 +501,42 @@ test('moonlight glow: cohesive gold glow across the whole portfolio, no new hues
   for (const bad of ['#4F46E5', '#0891B2', '#6366F1', '#0ea5e9', '#3b82f6']) {
     assert.ok(!css.includes(bad), `moonlight glow must not introduce blue ${bad}`);
   }
+});
+
+test('carousel reachability + solid header: all 3 images reachable, nav opaque', () => {
+  const css = read('assets/css/style.css');
+  // Solid header: the nav must be opaque black with a gold hairline, so
+  // scrolled content can never show through behind the links.
+  assert.ok(css.includes('nav{background:#08080a;border-bottom:1px solid rgba(201,164,92,.28)'), 'nav must be solid opaque black with a gold hairline');
+  assert.ok(css.includes('@media (max-width:820px){.nav-links{background:#08080a}}'), 'mobile nav dropdown must be solid too');
+  // Carousel must be constrained: the .wrap flex item shrinks to its
+  // column width instead of growing as wide as the figures, so the
+  // carousel actually has overflow to scroll.
+  assert.ok(css.includes('.wrap{min-width:0}'), 'wrap must be allowed to shrink so the carousel can scroll');
+  // No snap-back trap: proximity, never mandatory (the last figure's
+  // snap point sits past the maximum scroll offset).
+  assert.ok(css.includes('scroll-snap-type:x proximity'), 'carousel snap must be proximity');
+  assert.ok(!css.includes('scroll-snap-type:x mandatory'), 'mandatory snap must be gone');
+  // Arrow buttons: one prev/next pair per carousel, wired in main.js.
+  const html = read('ventures.html');
+  assert.equal((html.match(/class="carousel-nav"/g) || []).length, 3, 'one carousel-nav per carousel');
+  assert.equal((html.match(/class="carousel-prev"/g) || []).length, 3, 'one prev button per carousel');
+  assert.equal((html.match(/class="carousel-next"/g) || []).length, 3, 'one next button per carousel');
+  // Every carousel still carries exactly 3 figures.
+  for (const m of html.matchAll(/<div class="carousel[ "][^>]*>([\s\S]*?)<\/div>/g)) {
+    assert.equal((m[1].match(/<figure>/g) || []).length, 3, 'each carousel must have exactly 3 figures');
+  }
+  assert.ok(css.includes('.carousel-nav button'), 'carousel button styles missing');
+  const main = read('assets/js/main.js');
+  assert.ok(main.includes("querySelectorAll('.carousel')"), 'carousel wiring missing in main.js');
+  assert.ok(main.includes('scrollBy'), 'carousel buttons must scroll the carousel');
+  assert.ok(main.includes('carousel-prev'), 'prev button wiring missing');
+  assert.ok(main.includes('carousel-next'), 'next button wiring missing');
+  assert.ok(main.includes('stopPropagation'), 'carousel drag must not spin the watch');
+  // build.py must carry the same fix, so regenerating cannot revert it.
+  const gen = read('build.py');
+  assert.ok(gen.includes('scroll-snap-type:x proximity'), 'build.py carousel snap must be proximity');
+  assert.ok(gen.includes('nav{background:#08080a'), 'build.py solid nav override missing');
+  assert.ok(gen.includes('.wrap{min-width:0}'), 'build.py wrap fix missing');
+  assert.ok(gen.includes('carousel-nav'), 'build.py carousel buttons missing');
 });

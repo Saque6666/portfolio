@@ -697,10 +697,18 @@ h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
 .venture-head .tagline{font-family:"Cinzel",Georgia,serif;font-size:19px;color:var(--gold2);text-shadow:0 0 24px rgba(232,207,154,.45);margin-bottom:12px}
 .venture-head p{line-height:1.7;color:#d8d0bf;font-size:15.5px}
 .venture-head p+p{margin-top:10px}
-.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 2px 10px;-webkit-overflow-scrolling:touch}
+.carousel{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:22px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.55) transparent}
 .carousel figure{flex:0 0 min(78%,560px);scroll-snap-align:start;margin:0}
 .carousel img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid rgba(201,164,92,.45);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 36px rgba(201,164,92,.18);display:block}
 .carousel figcaption{margin-top:10px;font-size:13px;line-height:1.55;color:var(--dim);text-align:center}
+.carousel::-webkit-scrollbar{height:6px}
+.carousel::-webkit-scrollbar-thumb{background:rgba(201,164,92,.55);border-radius:999px}
+.carousel::-webkit-scrollbar-track{background:transparent}
+.carousel-nav{display:flex;justify-content:flex-end;gap:10px;margin:2px 2px 0}
+.carousel-nav button{appearance:none;background:rgba(13,13,16,.9);border:1px solid rgba(201,164,92,.55);color:var(--gold2);border-radius:999px;min-width:44px;min-height:44px;padding:10px 18px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;box-shadow:0 0 22px rgba(201,164,92,.14)}
+.carousel-nav button:hover:not(:disabled){border-color:var(--gold2);box-shadow:0 0 28px rgba(201,164,92,.30)}
+.carousel-nav button:disabled{opacity:.35;cursor:default}
+.carousel-nav button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .venture h3.venture-sub{font-family:"Cinzel",Georgia,serif;font-size:22px;margin:26px 0 10px;text-shadow:0 0 24px rgba(201,164,92,.30)}
 .venture .pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
 .venture .pillar{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(13,13,16,.72);box-shadow:0 0 26px rgba(201,164,92,.08)}
@@ -778,6 +786,24 @@ body[data-motion="home"] .controls{box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34
 .hero h1,.page-hero h1{animation:moonBreathe 6s ease-in-out infinite}
 @keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35)}50%{text-shadow:0 0 28px rgba(246,231,193,.8),0 0 72px rgba(201,164,92,.55)}}
 @media (prefers-reduced-motion:reduce){.hero h1,.page-hero h1{animation:none}}
+"""
+
+CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
+   Two defects, one block. (1) Carousel: the third image could not be
+   reached. The .wrap flex item would not shrink below its content, so
+   the carousel grew as wide as its figures and never scrolled; and
+   mandatory snap could also pull a half-finished scroll back. .wrap
+   gets min-width:0 so the carousel is constrained to its column and
+   scrolls; snap is proximity (see the .carousel rule above), and the
+   arrow buttons in main.js scroll one figure at a time. (2) Header:
+   the base nav from the Space is a translucent gradient, so scrolled
+   content showed through behind the links. The nav is now solid
+   #08080a (the --bg black) with a gold hairline, on desktop and in
+   the mobile dropdown, so nothing ever shows through. No content,
+   wording, pages, order or palette changes; the watch is untouched. */
+nav{background:#08080a;border-bottom:1px solid rgba(201,164,92,.28);box-shadow:0 12px 32px rgba(0,0,0,.55)}
+@media (max-width:820px){.nav-links{background:#08080a}}
+.wrap{min-width:0}
 """
 
 CSS_EXPAND = """/* ---- expanded subpages (25 Dec 2026, additive only) ----
@@ -1052,7 +1078,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=122">
+<link rel="stylesheet" href="/assets/css/style.css?v=123">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1061,7 +1087,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=122" defer></script>
+<script src="/assets/js/main.js?v=123" defer></script>
 {scripts}
 </body>
 </html>
@@ -1400,11 +1426,12 @@ VENTURES_BODY = """
         <p>Built around the formats students actually face: Anna University Semester V, Database Management Systems, Normalization — in the 2-mark, 5-mark and 16-mark formats. Pre-launch now, with an early-access waitlist.</p>
         <div class="cta-row"><a class="cta primary" href="/videos#wisage-film">Watch the Wisage film</a><a class="cta" href="/videos">Videos &amp; demos</a></div>
       </div>
-      <div class="carousel reveal" aria-label="Wisage AI images">
+      <div class="carousel reveal" aria-label="Wisage AI images" tabindex="0">
         <figure><img src="/assets/images/ventures/wisage-1.webp" alt="Wisage AI — a student studying DBMS Normalization on the glowing Wisage dashboard at night" loading="lazy"><figcaption>Syllabus first — the Wisage dashboard turns the DBMS Normalization syllabus into a plan.</figcaption></figure>
         <figure><img src="/assets/images/ventures/wisage-2.webp" alt="Wisage AI — learning interface showing Normalization to 3NF, flashcards and 2, 5 and 16-mark question formats" loading="lazy"><figcaption>Understand, don't memorise — concepts, flashcards and the 2, 5 and 16-mark formats in one place.</figcaption></figure>
         <figure><img src="/assets/images/ventures/wisage-3.webp" alt="Wisage AI — a student confidently answering exam questions with glowing practice progress" loading="lazy"><figcaption>Practice that proves it — revision and progress that carry into the exam hall.</figcaption></figure>
       </div>
+      <div class="carousel-nav"><button type="button" class="carousel-prev" aria-label="Previous Wisage AI image">← Previous</button><button type="button" class="carousel-next" aria-label="Next Wisage AI image">Next →</button></div>
       <h3 class="venture-sub">What Wisage does</h3>
       <div class="pillars">
         <div class="pillar"><b>Academic understanding</b><p>Syllabus-based learning that explains the concept — Normalization, step by step — instead of handing over an answer to copy.</p></div>
@@ -1423,11 +1450,12 @@ VENTURES_BODY = """
         <p>Most learning, discussion and connection stays inside one college. Quetra brings students together across colleges through shared interests, domains and ambitions — so the person asking the same question, learning the same skill or chasing the same goal is no longer a stranger on another campus.</p>
         <p class="form-note">The Quetra introduction film is in production and is not published yet — no video is claimed here.</p>
       </div>
-      <div class="carousel reveal" aria-label="Quetra images">
+      <div class="carousel reveal" aria-label="Quetra images" tabindex="0">
         <figure><img src="/assets/images/ventures/quetra-1.webp" alt="Quetra — a glowing network connecting many college campuses across a dark map" loading="lazy"><figcaption>Disconnected campuses, connected — one community across colleges.</figcaption></figure>
         <figure><img src="/assets/images/ventures/quetra-2.webp" alt="Quetra — app interface with student profiles from different colleges and domain chips for Technology, Medicine, Business, Science and Design" loading="lazy"><figcaption>Discover your domain — Technology, Medicine, Business, Science, Design.</figcaption></figure>
         <figure><img src="/assets/images/ventures/quetra-3.webp" alt="Quetra — students from different colleges collaborating on a project, discussing how to deploy a first machine learning model" loading="lazy"><figcaption>Build together — ask, share, learn, and collaborate across colleges.</figcaption></figure>
       </div>
+      <div class="carousel-nav"><button type="button" class="carousel-prev" aria-label="Previous Quetra image">← Previous</button><button type="button" class="carousel-next" aria-label="Next Quetra image">Next →</button></div>
       <h3 class="venture-sub">How Quetra works</h3>
       <div class="pillars">
         <div class="pillar"><b>Discover your domain</b><p>Explore communities around the fields you care about — Technology, Medicine, Business, Science, Design and more.</p></div>
@@ -1446,11 +1474,12 @@ VENTURES_BODY = """
         <p>BUILD-IEN is a Career Intelligence and Discovery Platform. It helps people understand themselves, discover career possibilities, experiment with different professional paths, and build a direction for their future.</p>
         <p>The central idea: <b>people shouldn't have to spend years studying or working in a career just to discover that it was never right for them.</b> BUILD-IEN helps them discover, understand and experience possibilities before making life-changing decisions. It grew from the earlier BUILD-IEN career-intelligence build — comparing careers across 138 countries with the Claude-powered agent “Nen” — into a full intelligence platform.</p>
       </div>
-      <div class="carousel reveal" aria-label="BUILD-IEN images">
+      <div class="carousel reveal" aria-label="BUILD-IEN images" tabindex="0">
         <figure><img src="/assets/images/ventures/buildien-1.webp" alt="BUILD-IEN — a young person at a crossroads of glowing golden career paths branching into many professions" loading="lazy"><figcaption>Zero clarity, many paths — BUILD-IEN maps the possibilities before you choose.</figcaption></figure>
         <figure><img src="/assets/images/ventures/buildien-2.webp" alt="BUILD-IEN — a student trying a career experiment, building a small AI app with a glowing model-training dashboard" loading="lazy"><figcaption>Try before you commit — experiment with a career before choosing it.</figcaption></figure>
         <figure><img src="/assets/images/ventures/buildien-3.webp" alt="BUILD-IEN — glowing personalised career roadmap and knowledge graph connecting skills, projects, experiences and opportunities" loading="lazy"><figcaption>Your direction, mapped — skills, projects, experiences and opportunities, connected.</figcaption></figure>
       </div>
+      <div class="carousel-nav"><button type="button" class="carousel-prev" aria-label="Previous BUILD-IEN image">← Previous</button><button type="button" class="carousel-next" aria-label="Next BUILD-IEN image">Next →</button></div>
       <h3 class="venture-sub">The five core pillars</h3>
       <div class="pillars">
         <div class="pillar"><b>01 · Intelligence</b><p>Understand the individual through structured assessments, interests, strengths, preferences, skills and aspirations — a meaningful personal capability profile.</p></div>
@@ -2303,6 +2332,64 @@ if ('serviceWorker' in navigator) {
   }
   requestAnimationFrame(tick);
 })();
+
+/* ---- Venture carousels: every image reachable (28 Dec 2026) ----
+   The third image could not be reached: the carousel never scrolled
+   (its column would not shrink, so it grew as wide as its figures)
+   and mandatory snap could pull a scroll back. The CSS fix constrains
+   the column and softens the snap; this wiring adds the rest, so all
+   three images per venture are reachable by scroll, touch drag, mouse
+   drag, keyboard, and the prev/next buttons below each carousel.
+   Mouse drag stops at the carousel so it never spins the watch
+   (watch.js drags from any non-interactive area); touch keeps native
+   scrolling. Buttons scroll exactly one figure (figure width + the
+   14px flex gap) and disable at each end. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var behavior = reduced ? 'auto' : 'smooth';
+  document.querySelectorAll('.carousel').forEach(function (carousel) {
+    var nav = carousel.nextElementSibling;
+    if (!nav || !nav.classList || !nav.classList.contains('carousel-nav')) {
+      nav = carousel.parentNode ? carousel.parentNode.querySelector('.carousel-nav') : null;
+    }
+    var prev = nav ? nav.querySelector('.carousel-prev') : null;
+    var next = nav ? nav.querySelector('.carousel-next') : null;
+    function step() {
+      var fig = carousel.querySelector('figure');
+      var w = fig ? fig.getBoundingClientRect().width : carousel.clientWidth * 0.78;
+      return w + 14;
+    }
+    function updateButtons() {
+      var max = carousel.scrollWidth - carousel.clientWidth;
+      if (prev) prev.disabled = carousel.scrollLeft <= 1;
+      if (next) next.disabled = carousel.scrollLeft >= max - 1;
+    }
+    if (prev) prev.addEventListener('click', function () {
+      carousel.scrollBy({ left: -step(), behavior: behavior });
+    });
+    if (next) next.addEventListener('click', function () {
+      carousel.scrollBy({ left: step(), behavior: behavior });
+    });
+    carousel.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+    /* Mouse drag-to-scroll (touch uses native scrolling). */
+    var dragging = false, startX = 0, startLeft = 0;
+    carousel.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; startX = e.clientX; startLeft = carousel.scrollLeft;
+      try { carousel.setPointerCapture(e.pointerId); } catch (err) {}
+      e.stopPropagation();
+    });
+    carousel.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      carousel.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    carousel.addEventListener('pointerup', function () { dragging = false; });
+    carousel.addEventListener('pointercancel', function () { dragging = false; });
+    carousel.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
+})();
 '''
 
 # ---------------- write everything ----------------
@@ -2312,7 +2399,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
