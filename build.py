@@ -237,6 +237,35 @@ WATCH_JS = WATCH_JS.replace(
     "  dragging=true;lastPX=e.clientX;lastPY=e.clientY;\n"
     "});")
 
+# Subpage watch stays calm (27 Dec 2026, additive): the scroll-driven
+# explode + auto-demo made the watch fully exploded mid-scroll on every
+# subpage, so scattered parts and part labels ghosted over Ventures and
+# About text and carousels, and the slider sat at maximum on load. On
+# background pages the watch is now a quiet, assembled backdrop only:
+# explode forced to 0, auto-demo off, labels off, parked further right
+# and smaller. Home is untouched (bg is false there).
+WATCH_CALM = [
+    ("if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}",
+     "if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}"),
+    ("if(autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}",
+     "if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}"),
+    ("slider.addEventListener('input',function(){\n"
+     "  scrollDriven=false;explodeTarget=slider.value/1000;\n"
+     "});",
+     "slider.addEventListener('input',function(){\n"
+     "  if(bg)return;scrollDriven=false;explodeTarget=slider.value/1000;\n"
+     "});"),
+    ("var targetX=bg?(mobile?0:2.4):(mobile?0:side*3.0),targetY=bg?0:(mobile?3.2:0);",
+     "var targetX=bg?(mobile?0:3.4):(mobile?0:side*3.0),targetY=bg?0:(mobile?3.2:0);"),
+    ("watch.scale.setScalar((bg?(mobile?0.38:0.62):(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));",
+     "watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));"),
+    ("    var showLabels=e>0.45&&!mobile;",
+     "    var showLabels=!bg&&e>0.45&&!mobile;"),
+]
+for _old, _new in WATCH_CALM:
+    assert _old in WATCH_JS, "watch calm target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -709,6 +738,48 @@ body[data-motion="ventures"] .page-hero .reveal.in{animation-duration:.5s}
 body[data-motion="ventures"] .page-hero .reveal{transition-duration:.45s}
 """
 
+CSS_CALM = """/* ---- calm subpage watch (27 Dec 2026, additive only) ----
+   Root cause of the Ventures/About overlay, verified in a real browser:
+   the fixed stage and part labels sit below main (z-index 0/2 vs 3),
+   but every content panel was translucent AND backdrop-filter:blur() --
+   the blur samples the watch and labels below and composites them INTO
+   the panel, so exploded parts and gold labels ghosted over text and
+   carousels. Fix, subpages only (Home untouched): stage fainter,
+   labels off, controls pill off (it floated over headings and
+   captions), and every content surface gets a solid warm-dark backing
+   with the blur removed, so nothing can show through. The watch stays
+   visible only as a faint glow in the gaps between sections. */
+body.subpage #stage{opacity:.18}
+body.subpage #labels{display:none}
+body.subpage .controls{display:none}
+body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage,body.subpage .founder-strip,body.subpage .venture-head,body.subpage .venture .pillar,body.subpage .stack .layer,body.subpage .skill-detail,body.subpage .timeline .row,body.subpage .stat,body.subpage .next-card,body.subpage .product,body.subpage .proj,body.subpage .proj-visual{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.subpage .carousel figcaption{text-shadow:0 1px 8px #000,0 0 16px #000}
+"""
+
+CSS_MOONLIGHT = """/* ---- moonlight glow (27 Dec 2026, additive only) ----
+   Entire portfolio, one cohesive light: gold + moonlight only
+   (#c9a45c gold, #e8cf9a gold2, #f2ddab / #f6e7c1 moonlight -- all
+   already in the palette; no new hues, no random colours). Headings,
+   cards, buttons, hero and the Home watch glow like moonlight at
+   night -- luminous but calm. No content, structure, wording, page
+   order or Home watch behaviour changes. */
+h1,h2,h3{text-shadow:0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35),0 0 90px rgba(201,164,92,.18)}
+.eyebrow{color:var(--gold2);text-shadow:0 0 18px rgba(246,231,193,.65),0 0 42px rgba(201,164,92,.3)}
+.rule{box-shadow:0 0 16px rgba(242,221,171,.7)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.next-card,.proj-visual{box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(201,164,92,.16),0 0 46px rgba(201,164,92,.14)}
+.cta.primary{box-shadow:0 10px 34px rgba(201,164,92,.45),0 0 30px rgba(242,221,171,.35)}
+.cta:hover{box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 36px rgba(242,221,171,.4)}
+nav a:hover,nav a.active{color:var(--gold2);text-shadow:0 0 16px rgba(246,231,193,.65)}
+footer a:hover{color:var(--gold2);text-shadow:0 0 14px rgba(246,231,193,.6)}
+.carousel img{box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(201,164,92,.22)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.22),0 0 22px rgba(242,221,171,.25);outline:none}
+body[data-motion="home"] #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.22),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(242,221,171,.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#1b1b21,#08080a 78%)}
+body[data-motion="home"] .controls{box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.28)}
+.hero h1,.page-hero h1{animation:moonBreathe 6s ease-in-out infinite}
+@keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35)}50%{text-shadow:0 0 28px rgba(246,231,193,.8),0 0 72px rgba(201,164,92,.55)}}
+@media (prefers-reduced-motion:reduce){.hero h1,.page-hero h1{animation:none}}
+"""
+
 CSS_EXPAND = """/* ---- expanded subpages (25 Dec 2026, additive only) ----
    Every subpage now reads like Home: spacious alternating split
    sections — text panel on one side, a live animated visual on the
@@ -945,7 +1016,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=121" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=122" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -981,7 +1052,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=121">
+<link rel="stylesheet" href="/assets/css/style.css?v=122">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -990,7 +1061,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=121" defer></script>
+<script src="/assets/js/main.js?v=122" defer></script>
 {scripts}
 </body>
 </html>
@@ -2241,7 +2312,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2294,7 +2365,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v9';\n"
+        "const CACHE='saque-portfolio-v10';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

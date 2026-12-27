@@ -860,3 +860,41 @@ body[data-motion="ventures"] .page-hero h1{animation-duration:.7s;animation-dela
 body[data-motion="ventures"] .page-hero .rule{animation-delay:.15s}
 body[data-motion="ventures"] .page-hero .reveal.in{animation-duration:.5s}
 body[data-motion="ventures"] .page-hero .reveal{transition-duration:.45s}
+/* ---- calm subpage watch (27 Dec 2026, additive only) ----
+   Root cause of the Ventures/About overlay, verified in a real browser:
+   the fixed stage and part labels sit below main (z-index 0/2 vs 3),
+   but every content panel was translucent AND backdrop-filter:blur() --
+   the blur samples the watch and labels below and composites them INTO
+   the panel, so exploded parts and gold labels ghosted over text and
+   carousels. Fix, subpages only (Home untouched): stage fainter,
+   labels off, controls pill off (it floated over headings and
+   captions), and every content surface gets a solid warm-dark backing
+   with the blur removed, so nothing can show through. The watch stays
+   visible only as a faint glow in the gaps between sections. */
+body.subpage #stage{opacity:.18}
+body.subpage #labels{display:none}
+body.subpage .controls{display:none}
+body.subpage .page-hero .col,body.subpage .panel,body.subpage .anim-stage,body.subpage .founder-strip,body.subpage .venture-head,body.subpage .venture .pillar,body.subpage .stack .layer,body.subpage .skill-detail,body.subpage .timeline .row,body.subpage .stat,body.subpage .next-card,body.subpage .product,body.subpage .proj,body.subpage .proj-visual{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.subpage .carousel figcaption{text-shadow:0 1px 8px #000,0 0 16px #000}
+/* ---- moonlight glow (27 Dec 2026, additive only) ----
+   Entire portfolio, one cohesive light: gold + moonlight only
+   (#c9a45c gold, #e8cf9a gold2, #f2ddab / #f6e7c1 moonlight -- all
+   already in the palette; no new hues, no random colours). Headings,
+   cards, buttons, hero and the Home watch glow like moonlight at
+   night -- luminous but calm. No content, structure, wording, page
+   order or Home watch behaviour changes. */
+h1,h2,h3{text-shadow:0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35),0 0 90px rgba(201,164,92,.18)}
+.eyebrow{color:var(--gold2);text-shadow:0 0 18px rgba(246,231,193,.65),0 0 42px rgba(201,164,92,.3)}
+.rule{box-shadow:0 0 16px rgba(242,221,171,.7)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.next-card,.proj-visual{box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(201,164,92,.16),0 0 46px rgba(201,164,92,.14)}
+.cta.primary{box-shadow:0 10px 34px rgba(201,164,92,.45),0 0 30px rgba(242,221,171,.35)}
+.cta:hover{box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 36px rgba(242,221,171,.4)}
+nav a:hover,nav a.active{color:var(--gold2);text-shadow:0 0 16px rgba(246,231,193,.65)}
+footer a:hover{color:var(--gold2);text-shadow:0 0 14px rgba(246,231,193,.6)}
+.carousel img{box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(201,164,92,.22)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.22),0 0 22px rgba(242,221,171,.25);outline:none}
+body[data-motion="home"] #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.22),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(242,221,171,.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#1b1b21,#08080a 78%)}
+body[data-motion="home"] .controls{box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.28)}
+.hero h1,.page-hero h1{animation:moonBreathe 6s ease-in-out infinite}
+@keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35)}50%{text-shadow:0 0 28px rgba(246,231,193,.8),0 0 72px rgba(201,164,92,.55)}}
+@media (prefers-reduced-motion:reduce){.hero h1,.page-hero h1{animation:none}}

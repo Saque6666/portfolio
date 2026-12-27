@@ -346,7 +346,7 @@ var clockEl=document.getElementById('clock');
 var dragY=0,dragX=0,velY=0,velX=0,dragging=false,lastPX=0,lastPY=0,autoAngle=0,spinOn=true,lastDragEnd=-99;
 window.__resumeScrollDrive=function(){scrollDriven=true;};
 slider.addEventListener('input',function(){
-  scrollDriven=false;explodeTarget=slider.value/1000;
+  if(bg)return;scrollDriven=false;explodeTarget=slider.value/1000;
 });
 var spinBtn=document.getElementById('spinToggle');
 if(spinBtn){spinBtn.addEventListener('click',function(){spinOn=!spinOn;spinBtn.textContent=spinOn?'\u21bb 360\u00b0: on':'\u21bb 360\u00b0: paused';spinBtn.setAttribute('aria-pressed',String(spinOn));});}
@@ -403,8 +403,8 @@ function frame(){
     if(!degraded&&frameGap>90&&elapsed>2){if(++slowFrames>24){degraded=true;renderer.setPixelRatio(0.72);var _sd=stageSize();renderer.setSize(_sd.w,_sd.h);}}
     var dt=Math.min((nowMs-lastNow)/1000,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
     var p=scrollProgress(),mobile=innerWidth<821;
-    if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
-    if(autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
+    if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
+    if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
     explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
     if(document.activeElement!==slider)slider.value=Math.round(explode*1000);
@@ -429,12 +429,12 @@ function frame(){
     clockEl.innerHTML='Your time <b>'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'</b>';
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35;}}
     var side=keyframe(p,X_KEYS);
-    var targetX=bg?(mobile?0:2.4):(mobile?0:side*3.0),targetY=bg?0:(mobile?3.2:0);
+    var targetX=bg?(mobile?0:3.4):(mobile?0:side*3.0),targetY=bg?0:(mobile?3.2:0);
     var sway=reduced?0:Math.sin(t*0.45)*0.22;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
-    watch.scale.setScalar((bg?(mobile?0.38:0.62):(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
+    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
@@ -443,7 +443,7 @@ function frame(){
     var dust=scene.getObjectByName('dust');
     if(dust){dust.rotation.z=t*0.05;dust.position.y=Math.sin(t*0.12)*0.3;}
     renderer.render(scene,camera);
-    var showLabels=e>0.45&&!mobile;
+    var showLabels=!bg&&e>0.45&&!mobile;
     var _lw=innerWidth,_lh=innerHeight;
     parts.forEach(function(part){
       if(!part.el)return;

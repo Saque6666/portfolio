@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=121'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=122'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -102,8 +102,8 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   assert.ok(watch.includes('__threeReady'), 'watch must boot from the __threeReady promise, with no arbitrary retry timeout');
   assert.ok(!watch.includes('__tries'), 'old 10-second retry window must be gone');
   assert.ok(watch.includes("dataset.mode==='bg'"), 'watch.js must detect bg mode');
-  assert.ok(watch.includes('bg?(mobile?0:2.4)'), 'bg watch must park to the right, not side-travel with scroll');
-  assert.ok(watch.includes('bg?(mobile?0.38:0.62)'), 'bg watch must be smaller and subtler than Home');
+  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch must park further right, not side-travel with scroll');
+  assert.ok(watch.includes('bg?(mobile?0.30:0.48)'), 'bg watch must be smaller and subtler than Home');
   // Drag must reach the watch: main sits above the fixed stage, so a
   // canvas-only listener never fires -- a mouse drag starting on
   // non-interactive page area must also spin it.
@@ -198,7 +198,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v4 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -292,10 +292,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v6');
+  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=121'), 'stylesheet must be cache-busted with ?v=121');
-  assert.ok(all.includes('main.js?v=121'), 'main.js must be cache-busted with ?v=121');
+  assert.ok(all.includes('style.css?v=122'), 'stylesheet must be cache-busted with ?v=122');
+  assert.ok(all.includes('main.js?v=122'), 'main.js must be cache-busted with ?v=122');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -355,8 +355,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=121'), 'watch.js must be cache-busted with ?v=121');
-  assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v7');
+  assert.ok(home.includes('watch.js?v=122'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -454,4 +454,51 @@ test('Ventures fixes: colon spacing, dimmed watch, fast first paint', () => {
   // First paint: intro veil lifts fast on Ventures only, animation kept.
   assert.ok(css.includes('body[data-motion="ventures"]::before{animation-duration:.45s;animation-delay:0s}'), 'ventures veil must lift fast');
   assert.ok(!css.includes('body[data-motion="about"] #stage{opacity:.30}'), 'watch dimming must not leak to other pages');
+});
+
+test('subpage watch stays calm: never exploded, no labels, no controls pill over content', () => {
+  const watch = read('assets/js/watch.js');
+  const css = read('assets/css/style.css');
+  // Background pages force the watch assembled: scroll explode and the
+  // self-playing auto-demo are both gated off in bg mode, and the slider
+  // cannot explode it either -- so the slider can never sit at maximum
+  // on load and scattered parts can never ghost over text or carousels.
+  assert.ok(watch.includes('if(bg){explodeTarget=0;}'), 'bg watch must force explode to 0');
+  assert.ok(watch.includes('!bg&&autoDemo===0'), 'auto-demo must be off on bg pages');
+  assert.ok(watch.includes('if(bg)return;scrollDriven=false'), 'explode slider must be inert on bg pages');
+  assert.ok(watch.includes('!bg&&e>0.45'), 'part labels must be off on bg pages');
+  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch must park further right than before');
+  assert.ok(watch.includes('bg?(mobile?0.30:0.48)'), 'bg watch must be smaller than before');
+  // Home keeps the full experience: scroll explode, auto-demo, labels.
+  assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
+  assert.ok(watch.includes('autoDemo===1'), 'home auto-demo must survive');
+  // CSS: stage fainter, labels and controls pill hidden on subpages only,
+  // content surfaces solid-backed with no backdrop blur (the blur was
+  // sampling the watch below and compositing it into the panels).
+  assert.ok(css.includes('body.subpage #stage{opacity:.18}'), 'subpage stage must be fainter');
+  assert.ok(css.includes('body.subpage #labels{display:none}'), 'subpage part labels must be hidden');
+  assert.ok(css.includes('body.subpage .controls{display:none}'), 'subpage controls pill must not float over content');
+  assert.ok(css.includes('body.subpage .page-hero .col,body.subpage .panel'), 'subpage content surfaces must be solid-backed');
+  assert.ok(css.includes('backdrop-filter:none'), 'subpage panels must not blur the watch through');
+  assert.ok(!css.includes('body[data-motion="home"] .controls{display:none}'), 'home controls must stay visible');
+  assert.ok(!css.includes('body[data-motion="home"] #labels{display:none}'), 'home labels must stay visible');
+  // The controls markup is still in every page's HTML (hidden by CSS on
+  // subpages), so the pill is one stylesheet change away if ever wanted.
+  for (const p of PAGES) {
+    assert.ok(read(`${p}.html`).includes('class="controls"'), `${p} must still carry the controls markup`);
+  }
+});
+
+test('moonlight glow: cohesive gold glow across the whole portfolio, no new hues', () => {
+  const css = read('assets/css/style.css');
+  assert.ok(css.includes('moonBreathe'), 'moonlight breathing glow missing');
+  assert.ok(css.includes('246,231,193'), 'moonlight highlight colour missing');
+  assert.ok(css.includes('0 0 46px rgba(201,164,92'), 'card halo glow missing');
+  assert.ok(css.includes('body[data-motion="home"] #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.22)'), 'home stage moonlight glow missing');
+  assert.ok(css.includes('@media (prefers-reduced-motion:reduce){.hero h1,.page-hero h1{animation:none}}'), 'moonlight glow must respect reduced motion');
+  // No random colours introduced: the glow uses only the existing gold /
+  // moonlight family already in the palette.
+  for (const bad of ['#4F46E5', '#0891B2', '#6366F1', '#0ea5e9', '#3b82f6']) {
+    assert.ok(!css.includes(bad), `moonlight glow must not introduce blue ${bad}`);
+  }
 });
