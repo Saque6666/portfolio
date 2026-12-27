@@ -28,16 +28,18 @@ window.__resumeScrollDrive = function () {};
   }, 3000);
 })();
 
-/* Watch-controls pill: hide while scrolling down so the fixed pill can
-   never cover content mid-page (it hid the "OpenAI API" chip), show it
-   again on scroll up or near the top. */
+/* Watch-controls pill: hidden whenever the page is scrolled at all, so
+   the fixed pill can never cover a section heading scrolling under it
+   (it covered section 01 at scroll 0 once the hero shrank below one
+   viewport). It returns only at the very top, where the hero is a full
+   viewport tall and its 96px bottom padding clears the pill's 70px band. */
 (function () {
   var pill = document.querySelector('.controls');
   if (!pill) return;
   var lastY = window.scrollY || 0, ticking = false;
   function onScroll() {
     var y = window.scrollY || 0;
-    pill.classList.toggle('controls-hidden', y > 140 && y > lastY + 4);
+    pill.classList.toggle('controls-hidden', y > 8);
     lastY = y;
     ticking = false;
   }

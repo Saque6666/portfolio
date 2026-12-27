@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -295,10 +295,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12');
+  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=126'), 'stylesheet must be cache-busted with ?v=123');
-  assert.ok(all.includes('main.js?v=125'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=127'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('main.js?v=126'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -360,7 +360,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=124'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12');
+  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -650,6 +650,35 @@ test('layout fixes round 2: centred Ventures, full Home columns, carousel end-re
   // The fix lives in the generator, so regenerating cannot revert it.
   assert.ok(gen.includes('CSS_LAYOUT_FIX2'), 'build.py must carry the round-2 layout-fix block');
   // Nothing else changed: BUILD-IEN exact.
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('final fixes 28 Dec: Ventures hero full width + centred, Home hero full viewport + pill never covers section 01', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  // (1) Ventures hero: the 1560px wrap left ~180px of empty black on each
+  // side at 1920px and the left-aligned heading left the right half of the
+  // panel empty. The hero wrap widens to 1760px (inset ~80px) and the
+  // hero text is centred inside the panel.
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .wrap{width:min(1760px,94vw)}'), 'ventures hero wrap must widen to 1760px');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{text-align:center}'), 'ventures hero text must be centred in the panel');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .rule{margin-left:auto;margin-right:auto}'), 'ventures hero rule must be centred');
+  // (2) Home controls pill covered section 01 at scroll 0. Root cause:
+  // CSS_LAYOUT_FIX set min-height:auto on all Home sections, cancelling
+  // the base 100svh, so the hero shrank to content height and section 01
+  // was already on screen under the pill. The hero is a full viewport
+  // tall again, so section 01 is below the fold at scroll 0; and the
+  // pill hides whenever the page is scrolled at all, so no heading can
+  // ever scroll under it. Measured pill band is 70px (56px pill + 14px
+  // offset), cleared by the hero's 96px bottom padding.
+  assert.ok(css.includes('body[data-motion="home"] section.hero{min-height:100svh}'), 'home hero must be a full viewport tall');
+  assert.ok(css.includes('body[data-motion="home"] section.hero{padding-bottom:96px}'), 'home hero bottom padding must clear the 70px pill band');
+  assert.ok(main.includes("pill.classList.toggle('controls-hidden', y > 8)"), 'controls pill must hide whenever the page is scrolled');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_FINAL_FIX'), 'build.py must carry the final-fix block');
+  // Nothing else changed: BUILD-IEN exact, passing cards/stats untouched.
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

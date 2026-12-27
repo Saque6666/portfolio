@@ -946,6 +946,46 @@ body[data-motion="home"] footer{padding-bottom:72px}
 body[data-motion="home"] #contact{padding-bottom:64px}
 """
 
+CSS_FINAL_FIX = """/* ---- final fixes, 28 Dec 2026 (additive only) ----
+   Real-browser check 28 Dec 00:50 IST, after 1bcabb5 (cards 2/5 padding,
+   About stats, filled animations and the watch all PASS - untouched):
+   (1) Ventures hero still read as a narrow left-aligned panel: the hero
+   .col already spans its .wrap, but the wrap is 1560px, so at 1920px the
+   panel sits ~180px in from each viewport edge, and the heading/lede are
+   left-aligned in a 1560px-wide panel, leaving the whole right half of
+   the panel empty. Fix: widen the hero wrap to 1760px (inset ~80px),
+   narrow the hero section side padding to 3vw, and centre the hero
+   text (eyebrow, heading, gold rule, lede) inside the panel, so the
+   panel reads balanced, not half-empty. Articles below stay at 1560px.
+   (2) Home controls pill STILL covered section 01 at scroll 0. Root
+   cause, measured: CSS_LAYOUT_FIX set `body[data-motion="home"]
+   section{min-height:auto}`, which cancelled the base `section{
+   min-height:100svh}` - so the hero shrank to its content height
+   (~640px at 1920x959) instead of filling the viewport, and section 01
+   "THE MAKER" was already on screen at scroll 0 with its heading
+   sitting in the pill band. The 96px hero bottom padding could never
+   fix that: it pads the hero, not section 01. Measured pill height:
+   tallest child is the range input at 36px + 9px top + 9px bottom
+   padding + 2px border = 56px, sitting 14px above the viewport bottom,
+   so the pill covers a 70px band at the bottom of the viewport
+   (mobile: 42px button + 8px + 8px + 2px = 60px, band 74px; the 96px
+   hero padding already clears both). Fix: restore the hero to a full
+   viewport tall (`section.hero{min-height:100svh}`), so at scroll 0
+   section 01 is entirely below the fold and the pill only ever sits
+   over the hero own bottom 96px of padding - and in main.js the pill
+   now hides whenever the page is scrolled at all (scrollY > 8), so no
+   section heading can ever scroll under it; it returns only at the
+   very top. No content, wording, BUILD-IEN spelling, pages, order or
+   palette changes. */
+body[data-motion="ventures"] .page-hero{padding-left:3vw;padding-right:3vw}
+body[data-motion="ventures"] .page-hero .wrap{width:min(1760px,94vw)}
+body[data-motion="ventures"] .page-hero .col{text-align:center}
+body[data-motion="ventures"] .page-hero .rule{margin-left:auto;margin-right:auto}
+body[data-motion="ventures"] .page-hero .lede{max-width:920px;margin-left:auto;margin-right:auto}
+body[data-motion="home"] section.hero{min-height:100svh}
+"""
+
+
 
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
@@ -1209,7 +1249,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=126">
+<link rel="stylesheet" href="/assets/css/style.css?v=127">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1218,7 +1258,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=125" defer></script>
+<script src="/assets/js/main.js?v=126" defer></script>
 {scripts}
 </body>
 </html>
@@ -2165,16 +2205,18 @@ window.__resumeScrollDrive = function () {};
   }, 3000);
 })();
 
-/* Watch-controls pill: hide while scrolling down so the fixed pill can
-   never cover content mid-page (it hid the "OpenAI API" chip), show it
-   again on scroll up or near the top. */
+/* Watch-controls pill: hidden whenever the page is scrolled at all, so
+   the fixed pill can never cover a section heading scrolling under it
+   (it covered section 01 at scroll 0 once the hero shrank below one
+   viewport). It returns only at the very top, where the hero is a full
+   viewport tall and its 96px bottom padding clears the pill's 70px band. */
 (function () {
   var pill = document.querySelector('.controls');
   if (!pill) return;
   var lastY = window.scrollY || 0, ticking = false;
   function onScroll() {
     var y = window.scrollY || 0;
-    pill.classList.toggle('controls-hidden', y > 140 && y > lastY + 4);
+    pill.classList.toggle('controls-hidden', y > 8);
     lastY = y;
     ticking = false;
   }
@@ -2519,7 +2561,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2572,7 +2614,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v12';\n"
+        "const CACHE='saque-portfolio-v13';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
