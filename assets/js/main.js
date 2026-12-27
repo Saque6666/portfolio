@@ -85,7 +85,7 @@ var PROJECTS = {
     body: 'AI academic learning assistant built on Gemini 2.5 Flash: exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering, flashcards and audio, on Firebase. Students do not need another chatbot — they need exam formats, maths and diagram rendering, and revision tools in one place. Wisage puts all of it together.',
     tags: ['Applied AI', 'Education', 'Gemini'],
     honest: '',
-    links: [] },
+    links: [['Watch film ↗', '/videos#wisage-film']] },
   buildien: { kicker: 'Earlier build', title: 'Build-IEN',
     body: 'AI career intelligence guided by the Claude-powered agent “Nen”: 138 countries, 20+ industries, 1000+ roles. Choosing a career means comparing all of that — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.',
     tags: ['Career AI', 'Claude', 'Full-Stack'],

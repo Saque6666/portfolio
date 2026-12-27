@@ -361,3 +361,18 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
 });
+
+test('Wisage film on Videos page: top hero, video player, Projects link', () => {
+  const st = fs.statSync(path.join(ROOT, 'assets/videos/wisage-product-introduction-final.mp4'));
+  assert.ok(st.size > 10000000, 'Wisage film missing or too small');
+  assert.ok(exists('assets/videos/wisage-poster.jpg'), 'Wisage poster missing');
+  const html = read('videos.html');
+  assert.ok(html.includes('id="wisage-film"'), 'Wisage film section missing');
+  assert.ok(html.includes('Learn for your exams.'), 'Wisage tagline missing');
+  assert.ok(html.includes('Understand for the real world.'), 'Wisage tagline missing');
+  assert.ok(html.includes('<video'), 'Wisage video player missing');
+  assert.ok(html.includes('/assets/videos/wisage-product-introduction-final.mp4'), 'Wisage video path missing');
+  assert.ok(html.indexOf('wisage-film') < html.indexOf('WeMakeDevs Night Shift'), 'Wisage film must come before Night Shift');
+  const proj = read('projects.html');
+  assert.ok(proj.includes('/videos#wisage-film'), 'Projects Wisage card must link to the film');
+});
