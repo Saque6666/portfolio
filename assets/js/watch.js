@@ -431,7 +431,7 @@ function frame(){
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
     renderer.render(scene,camera);
-    var showLabels=!bg&&e>0.45&&!mobile;
+    var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;
     var _lw=innerWidth,_lh=innerHeight;
     parts.forEach(function(part){
       if(!part.el)return;

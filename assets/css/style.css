@@ -925,3 +925,15 @@ h2{margin-bottom:16px}
 body.subpage footer{padding-bottom:48px}
 body[data-motion="home"] footer{padding-bottom:120px}
 @media (max-width:820px){.page-section{padding:26px 20px 40px}.page-hero{padding:112px 20px 28px}}
+/* ---- layout fixes: watch never obscures Home, no dead space, Ventures centred, no empty animation boxes (28 Dec 2026, additive only) ----
+   Real-browser check 27 Dec 23:51 IST: (1) on Home the scroll-exploded watch and its part labels ghosted through the translucent panels over the project cards and the intro line, the skills card's right edge sat under the watch, and ~300px of dead space sat below the Founder card; (2) on Ventures the 720px hero card ended mid-page leaving an empty right column, a void sat under the hero, and the faint watch showed through the BUILD-IEN bare text; (3) the next-page card sat in a full-viewport section, leaving a ~400px empty band before the footer. (4) Ace 28 Dec: every anim-stage / domain-anim / proj-visual box is pure decoration with no real content — the boxes are deleted from the HTML, and a split section left with a single text panel collapses to one centred 860px column instead of an empty half. Root causes: the base section rule is min-height:100svh, so .next-page and the short Home sections centred their content in a full viewport of empty space; Home panels were translucent with backdrop blur, which sampled the watch below and composited it into the panels (same mechanism CSS_CALM fixed for subpages). No content, wording, pages, order or palette changes; the dots stay gone; the watch itself is untouched. */
+.next-page{min-height:0}
+body[data-motion="home"] section{min-height:auto}
+body[data-motion="home"] .col,body[data-motion="home"] .panel,body[data-motion="home"] .product{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="ventures"] .page-hero .col{max-width:880px}
+body[data-motion="ventures"] .page-hero{min-height:0;padding-bottom:24px}
+body[data-motion="ventures"] .page-section{padding-top:24px}
+body[data-motion="ventures"] #stage{opacity:.10}
+body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background-color:#0b0b0e;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.page-section .wrap.split:has(>.col.panel:only-child){grid-template-columns:1fr}
+.page-section .wrap.split:has(>.col.panel:only-child)>.col.panel{max-width:860px;margin-left:auto;margin-right:auto}

@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=123'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=124'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -297,7 +297,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=124'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=125'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=124'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -359,7 +359,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=123'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(home.includes('watch.js?v=124'), 'watch.js must be cache-busted with ?v=122');
   assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
@@ -582,4 +582,66 @@ test('clean founder portfolio: no dots anywhere, tight premium rhythm', () => {
   assert.ok(read('about.html').includes('Founder of Wisage AI, Quetra &amp; BUILD-IEN') ||
     read('about.html').includes('Founder of Wisage AI, Quetra & BUILD-IEN'), 'About founder strip must stay');
   for (const p of PAGES) assert.ok(read(`${p}.html`).includes('id="stage"'), `${p} must keep the watch stage`);
+});
+
+test('layout fixes + no empty animation boxes (28 Dec 2026): Home watch never obscures text, no dead space, Ventures centred, all anim-stage/domain-anim/proj-visual boxes gone', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // (1) Home: content surfaces solid-backed with no backdrop blur, so the
+  // scroll-exploded watch and its labels can never ghost through a panel
+  // or card the way they did around "Six movements, running live".
+  assert.ok(css.includes('body[data-motion="home"] .col,body[data-motion="home"] .panel,body[data-motion="home"] .product{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}'),
+    'home panels/cards must be solid-backed with no blur');
+  // Part labels only while the hero is on screen; they must never sit
+  // over the scrolled content sections.
+  assert.ok(watch.includes('var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;'),
+    'home part labels must be gated to the hero viewport');
+  assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
+  assert.ok(watch.includes('autoDemo===1'), 'home auto-demo must survive');
+  // (2) Dead space: Home sections hug their content instead of centring
+  // it in a full viewport, and the products column fills the dead right
+  // column beside the watch.
+  assert.ok(css.includes('body[data-motion="home"] section{min-height:auto}'), 'home sections must hug their content');
+  assert.ok(read('index.html').includes('style="max-width:880px"'), 'home products column must be widened to 880px');
+  // (3) Next-page card must not sit in a full-viewport section: the
+  // ~400px empty band before the footer came from section min-height.
+  assert.ok(css.includes('.next-page{min-height:0}'), 'next-page section must not force a full viewport');
+  // (4) Ventures: hero card widened to fill the empty right column, hero
+  // void removed, watch dimmer, bare BUILD-IEN text solid-backed.
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:880px}'), 'ventures hero card must be widened');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero{min-height:0;padding-bottom:24px}'), 'ventures hero void must be removed');
+  assert.ok(css.includes('body[data-motion="ventures"] #stage{opacity:.10}'), 'ventures watch must be dimmer still');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background-color:#0b0b0e;'),
+    'ventures bare text blocks must be solid-backed');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+  // (5) No empty animation-only boxes anywhere: every anim-stage,
+  // domain-anim and proj-visual is deleted from every generated page.
+  // Real content stays: text panels, timelines, stats, chips, carousels,
+  // videos, play-disc links, the Home watch and the skill-layer buttons.
+  for (const p of PAGES) {
+    const html = read(`${p}.html`);
+    assert.ok(!html.includes('anim-stage'), `${p}.html must not contain an anim-stage box`);
+    assert.ok(!html.includes('domain-anim'), `${p}.html must not contain a domain-anim box`);
+    assert.ok(!html.includes('proj-visual'), `${p}.html must not contain a proj-visual box`);
+    assert.ok(!html.includes('anim-cap'), `${p}.html must not contain an anim-stage caption`);
+    assert.ok(!html.includes('class="viz '), `${p}.html must not contain an animation visual`);
+    assert.ok(html.includes('id="stage"'), `${p} must keep the watch stage`);
+  }
+  // A split section left with a single text panel collapses to one
+  // centred 860px column instead of an empty half.
+  assert.ok(css.includes('.page-section .wrap.split:has(>.col.panel:only-child){grid-template-columns:1fr}'),
+    'single-panel split sections must collapse to one column');
+  assert.ok(css.includes('.page-section .wrap.split:has(>.col.panel:only-child)>.col.panel{max-width:860px;margin-left:auto;margin-right:auto}'),
+    'single-panel split sections must centre at 860px');
+  // The removal is in the generator, so regenerating cannot bring boxes back.
+  const gen = read('build.py');
+  assert.ok(gen.includes('CSS_LAYOUT_FIX'), 'build.py must carry the layout-fix block');
+  assert.ok(!gen.includes('class="anim-stage'), 'build.py page bodies must not contain anim-stage markup');
+  assert.ok(!gen.includes('class="domain-anim'), 'build.py page bodies must not contain domain-anim markup');
+  assert.ok(!gen.includes('class="proj-visual'), 'build.py page bodies must not contain proj-visual markup');
+  // Nothing else changed: no dots, no Ambur, BUILD-IEN exact.
+  assert.ok(!/Build-In|Build In|BUILD-IN/.test(all.replace(/BUILD-IEN/g, '').replace(/build-ien/g, '').replace(/github.com\/zifshaka-source\/build-in/g, '')),
+    'wrong BUILD-IEN spelling present somewhere on the site');
 });

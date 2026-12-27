@@ -294,6 +294,23 @@ for _old, _new in WATCH_CALM:
     assert _old in WATCH_JS, "watch calm target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Home labels only while the hero is on screen (28 Dec 2026, additive):
+# the scroll-exploded watch is the Home signature, but its part labels
+# ("BEZEL", "POLISHED CASE", "MOVEMENT · 27 JEWELS") tracked the parts
+# across the whole page and landed on top of the project cards and the
+# intro line around "Six movements, running live". Labels now only show
+# while the hero is still on screen (scrollY < one viewport); once the
+# visitor scrolls into the content sections the exploded parts keep
+# moving behind the (now solid) panels, but no label can sit over text
+# or a card. Subpages already hide labels entirely (WATCH_CALM above).
+WATCH_LABELS = [
+    ("    var showLabels=!bg&&e>0.45&&!mobile;",
+     "    var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;"),
+]
+for _old, _new in WATCH_LABELS:
+    assert _old in WATCH_JS, "watch labels target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -850,6 +867,21 @@ body[data-motion="home"] footer{padding-bottom:120px}
 """
 
 
+CSS_LAYOUT_FIX = """/* ---- layout fixes: watch never obscures Home, no dead space, Ventures centred, no empty animation boxes (28 Dec 2026, additive only) ----
+   Real-browser check 27 Dec 23:51 IST: (1) on Home the scroll-exploded watch and its part labels ghosted through the translucent panels over the project cards and the intro line, the skills card's right edge sat under the watch, and ~300px of dead space sat below the Founder card; (2) on Ventures the 720px hero card ended mid-page leaving an empty right column, a void sat under the hero, and the faint watch showed through the BUILD-IEN bare text; (3) the next-page card sat in a full-viewport section, leaving a ~400px empty band before the footer. (4) Ace 28 Dec: every anim-stage / domain-anim / proj-visual box is pure decoration with no real content — the boxes are deleted from the HTML, and a split section left with a single text panel collapses to one centred 860px column instead of an empty half. Root causes: the base section rule is min-height:100svh, so .next-page and the short Home sections centred their content in a full viewport of empty space; Home panels were translucent with backdrop blur, which sampled the watch below and composited it into the panels (same mechanism CSS_CALM fixed for subpages). No content, wording, pages, order or palette changes; the dots stay gone; the watch itself is untouched. */
+.next-page{min-height:0}
+body[data-motion="home"] section{min-height:auto}
+body[data-motion="home"] .col,body[data-motion="home"] .panel,body[data-motion="home"] .product{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="ventures"] .page-hero .col{max-width:880px}
+body[data-motion="ventures"] .page-hero{min-height:0;padding-bottom:24px}
+body[data-motion="ventures"] .page-section{padding-top:24px}
+body[data-motion="ventures"] #stage{opacity:.10}
+body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background-color:#0b0b0e;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.page-section .wrap.split:has(>.col.panel:only-child){grid-template-columns:1fr}
+.page-section .wrap.split:has(>.col.panel:only-child)>.col.panel{max-width:860px;margin-left:auto;margin-right:auto}
+"""
+
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1076,7 +1108,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=123" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=124" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1112,7 +1144,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=124">
+<link rel="stylesheet" href="/assets/css/style.css?v=125">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1156,7 +1188,7 @@ HOME_BODY = """
     <div class="cta-row"><a class="cta" href="/about">Full story</a></div>
   </div></div></section>
 
-  <section id="products"><div class="wrap"><div class="col reveal" style="max-width:640px">
+  <section id="products"><div class="wrap"><div class="col reveal" style="max-width:880px">
     <p class="eyebrow">02 · The Collection</p>
     <h2>Six movements,<br><em>running live.</em></h2>
     <p class="lede" style="margin-bottom:26px">Each one is a complete, installable product — not a prototype. Tap any piece to open it.</p>
@@ -1231,10 +1263,6 @@ ABOUT_BODY = """
       <p>Based in India and open to relocating anywhere in the world. My work is aimed at an international audience from the start: the products are built for real users in real operations, not for a classroom demo.</p>
       <p>You can find me on GitHub as <b>Saque6666</b>, on LinkedIn at linkedin.com/in/md-saque-n-, and by email at saquen6666@gmail.com — I reply personally.</p>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div>
-      <p class="anim-cap">One centre, many orbits — study, products, research, competition.</p>
-    </div>
   </div></section>
 
   <section class="page-section"><div class="wrap split flip">
@@ -1244,10 +1272,6 @@ ABOUT_BODY = """
       <p>It started with the degree — B.Tech IT from 2024 — and the NxtWave fellowship running alongside it. The first builds were learning tools with a real user in mind: <b>Wisage AI</b>, an academic learning assistant; <b>BUILD-IEN</b>, career intelligence across 138 countries; and <b>Decision Making AI</b>, which turns hard choices into structured steps.</p>
       <p>Then came selection, not just participation: the <b>OpenAI × NxtWave Buildathon</b> in 2025, a <b>Hacktoberfest Chennai win</b> in October 2026, and a solo entry at <b>WeMakeDevs Night Shift</b> in December 2026 — an autonomous agent crew that worked a full six-hour overnight run. Along the way, a research paper was accepted for <b>Springer Lecture Notes in Networks and Systems</b> at ICMMCS 2027.</p>
       <p>By the end of 2026 the six products in the collection were all live, and applications were in at Amazon and PayPal. Every step is documented on this site — nothing here is a claim without a link, a date, or a demo behind it.</p>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-flow"></div>
-      <p class="anim-cap">2024 → 2028 — study, first builds, selection, research, live products.</p>
     </div>
   </div></section>
 
@@ -1263,10 +1287,6 @@ ABOUT_BODY = """
       <p>The answers are complete products, not prototypes — installable, multi-page, with brand, settings, privacy and terms — because that is the only honest way to test whether an idea works. And where something is still a simulation or demo storage, it is labelled as such, on the product page and on this site.</p>
       <p>Underneath it all is the same foundation: applied AI, agent systems, and cybersecurity — including malware analysis — because you cannot defend people from scams and attacks without understanding how the attacks work.</p>
       <div class="cta-row"><a class="cta primary" href="/projects">See the six products</a><a class="cta" href="/skills">The skill stack</a></div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div>
-      <p class="anim-cap">Six products, one network — each one feeds the others.</p>
     </div>
   </div></section>
 
@@ -1285,10 +1305,6 @@ ABOUT_BODY = """
         <div class="fact"><div class="k">Elsewhere</div><div class="v">GitHub Saque6666<span>linkedin.com/in/md-saque-n-</span></div></div>
       </div>
       <div class="cta-row"><a class="cta primary" href="/resume.pdf">Download résumé (PDF)</a><a class="cta" href="/projects">See the work</a><a class="cta" href="/contact">Get in touch</a></div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-plane"><span class="plane"></span></div>
-      <p class="anim-cap">The next move is always forward — top AI companies, and a product line of my own.</p>
     </div>
   </div></section>
 </main>
@@ -1317,7 +1333,6 @@ SKILLS_BODY = """
       </div>
       <div class="col panel skill-detail reveal" style="max-width:none">
         <div data-detail="languages">
-          <div class="domain-anim" aria-hidden="true"><div class="viz viz-code"><span class="cl" style="--w:82%"></span><span class="cl" style="--w:64%"></span><span class="cl" style="--w:74%"></span><span class="cl" style="--w:52%"></span><span class="cl" style="--w:68%"></span><span class="caret"></span></div></div>
           <p class="eyebrow">Layer 01 · Languages</p>
           <h2>Python first.<br><em>Fluent across the stack.</em></h2>
           <p>Python is the preferred language for AI and security work — it carries the scam detection in RakshaVaani, the agent crew in Dependency Night Watch, and the prompt chaining in Decision Making AI. Java covers backend systems and Spring Boot services, the way the JPMorgan Chase simulation required. JavaScript and TypeScript carry the product front ends end to end, and SQL and Bash cover data and automation.</p>
@@ -1325,7 +1340,6 @@ SKILLS_BODY = """
           <div class="chips"><span class="chip hot">Python</span><span class="chip">Java</span><span class="chip">JavaScript ES6+</span><span class="chip">TypeScript</span><span class="chip">SQL</span><span class="chip">Bash</span></div>
         </div>
         <div data-detail="frameworks" hidden>
-          <div class="domain-anim" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">Full-stack</span></div></div>
           <p class="eyebrow">Layer 02 · Frameworks</p>
           <h2>Complete products,<br><em>not prototypes.</em></h2>
           <p>React and Next.js on the front end, Node.js and Express.js for APIs, Spring Boot for enterprise-style backend systems — the same stack that carries all six live products. Each product is a complete, installable, multi-page application with brand, settings, privacy and terms, and that only happens when the framework layer is treated as a system, not a demo scaffold.</p>
@@ -1333,7 +1347,6 @@ SKILLS_BODY = """
           <div class="chips"><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Spring Boot</span></div>
         </div>
         <div data-detail="ai" hidden>
-          <div class="domain-anim" aria-hidden="true"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div></div>
           <p class="eyebrow">Layer 03 · AI / ML</p>
           <h2>Intelligence,<br><em>put to work.</em></h2>
           <p>LLM systems and agent crews that do real operational work — detecting voice scams in RakshaVaani, auditing AI visibility in SprintSignal, chaining prompts in Decision Making AI, guiding career search as the agent “Nen” in BUILD-IEN, and running an autonomous overnight crew in Dependency Night Watch. The models come from OpenAI, Claude and Google Gemini; LangChain and Hugging Face hold the pipelines together; RAG grounds the answers in real documents.</p>
@@ -1341,7 +1354,6 @@ SKILLS_BODY = """
           <div class="chips"><span class="chip hot">OpenAI API</span><span class="chip">Claude API</span><span class="chip">Google Gemini</span><span class="chip">LangChain</span><span class="chip">Hugging Face</span><span class="chip">Prompt Engineering</span><span class="chip">RAG</span></div>
         </div>
         <div data-detail="data" hidden>
-          <div class="domain-anim" aria-hidden="true"><div class="viz viz-flow"></div></div>
           <p class="eyebrow">Layer 04 · Data &amp; Cloud</p>
           <h2>Deployed,<br><em>and running.</em></h2>
           <p>Relational and document data, caching, backend-as-a-service, containerised services and cloud deployment — PostgreSQL, MySQL and MongoDB for storage, Redis for speed, Supabase and Firebase for product backends, Docker for packaging and AWS (EC2, S3, Lambda) for running it. Git, GitHub Actions and Postman keep the whole pipeline reliable from commit to live site.</p>
@@ -1349,7 +1361,6 @@ SKILLS_BODY = """
           <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Supabase</span><span class="chip">Firebase / Firestore</span><span class="chip">Docker</span><span class="chip">AWS EC2 / S3 / Lambda</span><span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">GitHub Actions</span><span class="chip">Postman</span></div>
         </div>
         <div data-detail="security" hidden>
-          <div class="domain-anim" aria-hidden="true"><div class="viz viz-sweep"><span class="radar"></span></div></div>
           <p class="eyebrow">Layer 05 · Cybersecurity</p>
           <h2>Know the attack.<br><em>Build the shield.</em></h2>
           <p>Malware analysis and cybersecurity fundamentals applied to defence — understanding how fraudulent calls, messages and malicious software actually work, then engineering the detection that stops them. Threat analysis is what turns a scam pattern into a rule RakshaVaani can enforce, and it is why the security layer sits on top of the whole stack: it watches everything below it.</p>
@@ -1398,16 +1409,16 @@ PROJECTS_BODY = """
       <button class="filter-btn" type="button" data-filter="hackathon" aria-pressed="false">Hackathon · 1</button>
     </div>
     <div class="card-grid" id="projectGrid">
-      <article class="proj" data-cat="live" data-proj="rakshavaani"><div class="proj-visual" aria-hidden="true"><div class="viz viz-sweep"><span class="radar"></span></div></div><div class="proj-body"><span class="num">No. 01 · Live · v4.1.2</span><h3>RakshaVaani</h3><p>Voice-scam defence that detects fraudulent calls and messages and protects families in real time. Scam calls are one of the fastest-growing frauds in the world, and they target the people least equipped to spot them — so RakshaVaani is built to catch the fraud first and explain it in plain language. The family alert is a practice simulation.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Scam Defence</span><span class="tag">Security</span></div><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rakshavaani">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="lrlink"><div class="proj-visual" aria-hidden="true"><div class="viz viz-flow"></div></div><div class="proj-body"><span class="num">No. 02 · Live · v4.2.1</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof. A transporter with a stack of lorry receipts has no easy way to show a lender those receivables are real; LRLink scores and routes them so the paperwork becomes something a business can borrow against. This is the paid-pilot focus of the product line. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Logistics</span><span class="tag">Receivables</span><span class="tag">AI Scoring</span></div><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="lrlink">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="exportdoc"><div class="proj-visual" aria-hidden="true"><div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div></div><div class="proj-body"><span class="num">No. 03 · Live · v1.1.2</span><h3>ExportDoc Copilot</h3><p>AI copilot for export documentation — checking shipment paperwork before errors become penalties. One wrong code or missing certificate can hold a container at the port; the copilot reviews the documents first and flags the problems. It also feeds the verified-receivable score in LRLink. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Trade</span><span class="tag">Documents</span><span class="tag">AI Copilot</span></div><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="exportdoc">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="rightsrail"><div class="proj-visual" aria-hidden="true"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div></div><div class="proj-body"><span class="num">No. 04 · Live · v1.1.2</span><h3>RightsRail</h3><p>Entertainment royalties and metadata rails — tracking who is owed what, across every release. Music and video royalties pass through so many hands that artists lose track of what they are owed; RightsRail keeps the metadata and the money trail in one place. Demo storage is ephemeral.</p><div class="tags"><span class="tag">Royalties</span><span class="tag">Metadata</span><span class="tag">Entertainment</span></div><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rightsrail">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="billshield"><div class="proj-visual" aria-hidden="true"><div class="viz viz-bars"><span class="bar" style="--h:42%"></span><span class="bar" style="--h:66%"></span><span class="bar" style="--h:52%"></span><span class="bar" style="--h:84%"></span></div></div><div class="proj-body"><span class="num">No. 05 · Live · v1.1.0</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets. Cloud bills grow quietly: a test server left running, a database sized for a launch that never came. BillShield surfaces the waste so it can be switched off. No real cloud connectors yet.</p><div class="tags"><span class="tag">Cloud</span><span class="tag">Cost</span><span class="tag">AWS</span></div><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="billshield">Details →</a></div></div></article>
-      <article class="proj" data-cat="live" data-proj="sprintsignal"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div></div><div class="proj-body"><span class="num">No. 06 · Live · v2.0.0</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner. As AI assistants become the front door to the internet, startups need to know whether those assistants can see them, cite them and trust them. SprintSignal measures exactly that, and tells the team what to fix first.</p><div class="tags"><span class="tag">GTM</span><span class="tag">AI Visibility</span><span class="tag">Agent Trust</span></div><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="sprintsignal">Details →</a></div></div></article>
-      <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-visual" aria-hidden="true"><div class="viz viz-code"><span class="cl" style="--w:78%"></span><span class="cl" style="--w:58%"></span><span class="cl" style="--w:70%"></span><span class="cl" style="--w:48%"></span><span class="cl" style="--w:64%"></span><span class="caret"></span></div></div><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
-      <article class="proj" data-cat="earlier" data-proj="wisage"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">Learn</span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant built on Gemini 2.5 Flash. Students don't need another chatbot — they need exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering for maths and diagrams, flashcards and audio for revision. Wisage puts all of it in one place, on Firebase.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="/videos#wisage-film">Watch film ↗</a><a href="#" data-detail-link="wisage">Details →</a></div></div></article>
-      <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">138</span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>BUILD-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
-      <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-visual" aria-hidden="true"><div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="rakshavaani"><div class="proj-body"><span class="num">No. 01 · Live · v4.1.2</span><h3>RakshaVaani</h3><p>Voice-scam defence that detects fraudulent calls and messages and protects families in real time. Scam calls are one of the fastest-growing frauds in the world, and they target the people least equipped to spot them — so RakshaVaani is built to catch the fraud first and explain it in plain language. The family alert is a practice simulation.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Scam Defence</span><span class="tag">Security</span></div><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rakshavaani">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="lrlink"><div class="proj-body"><span class="num">No. 02 · Live · v4.2.1</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics — turning transport documents into creditworthy proof. A transporter with a stack of lorry receipts has no easy way to show a lender those receivables are real; LRLink scores and routes them so the paperwork becomes something a business can borrow against. This is the paid-pilot focus of the product line. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Logistics</span><span class="tag">Receivables</span><span class="tag">AI Scoring</span></div><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="lrlink">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="exportdoc"><div class="proj-body"><span class="num">No. 03 · Live · v1.1.2</span><h3>ExportDoc Copilot</h3><p>AI copilot for export documentation — checking shipment paperwork before errors become penalties. One wrong code or missing certificate can hold a container at the port; the copilot reviews the documents first and flags the problems. It also feeds the verified-receivable score in LRLink. Demo data is ephemeral, without real auth or a database.</p><div class="tags"><span class="tag">Trade</span><span class="tag">Documents</span><span class="tag">AI Copilot</span></div><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="exportdoc">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="rightsrail"><div class="proj-body"><span class="num">No. 04 · Live · v1.1.2</span><h3>RightsRail</h3><p>Entertainment royalties and metadata rails — tracking who is owed what, across every release. Music and video royalties pass through so many hands that artists lose track of what they are owed; RightsRail keeps the metadata and the money trail in one place. Demo storage is ephemeral.</p><div class="tags"><span class="tag">Royalties</span><span class="tag">Metadata</span><span class="tag">Entertainment</span></div><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="rightsrail">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="billshield"><div class="proj-body"><span class="num">No. 05 · Live · v1.1.0</span><h3>BillShield</h3><p>Cloud bill waste detection — finding the idle, oversized and forgotten resources draining budgets. Cloud bills grow quietly: a test server left running, a database sized for a launch that never came. BillShield surfaces the waste so it can be switched off. No real cloud connectors yet.</p><div class="tags"><span class="tag">Cloud</span><span class="tag">Cost</span><span class="tag">AWS</span></div><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="billshield">Details →</a></div></div></article>
+      <article class="proj" data-cat="live" data-proj="sprintsignal"><div class="proj-body"><span class="num">No. 06 · Live · v2.0.0</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner. As AI assistants become the front door to the internet, startups need to know whether those assistants can see them, cite them and trust them. SprintSignal measures exactly that, and tells the team what to fix first.</p><div class="tags"><span class="tag">GTM</span><span class="tag">AI Visibility</span><span class="tag">Agent Trust</span></div><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="sprintsignal">Details →</a></div></div></article>
+      <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
+      <article class="proj" data-cat="earlier" data-proj="wisage"><div class="proj-body"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant built on Gemini 2.5 Flash. Students don't need another chatbot — they need exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering for maths and diagrams, flashcards and audio for revision. Wisage puts all of it in one place, on Firebase.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="/videos#wisage-film">Watch film ↗</a><a href="#" data-detail-link="wisage">Details →</a></div></div></article>
+      <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-body"><span class="num">Earlier build</span><h3>BUILD-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
+      <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
     </div>
     <p class="empty-note" id="noResults">No projects match that search. Try a different word, or clear the search.</p>
     <div class="honest"><b>Honest labels.</b> The family alert in RakshaVaani is a practice simulation. LRLink and ExportDoc Copilot use ephemeral demo storage without real auth or a database. RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors yet.</div>
@@ -1419,10 +1430,6 @@ PROJECTS_BODY = """
       <p>Because the problems are connected. A logistics company that uses LRLink to prove its receivables also files export paperwork in ExportDoc Copilot — and the score from one feeds the other. A family protected by RakshaVaani is the same family that pays the cloud bill BillShield watches. Each product is useful alone; together they are a product line, built the way a watchmaker builds a movement — one part at a time, every part accountable.</p>
       <p>The earlier builds are the practice pieces: Wisage AI, BUILD-IEN and Decision Making AI are where the AI patterns were learned. The Night Shift crew is where the agent patterns were proven under a deadline. Everything on this page is a step in the same direction.</p>
       <div class="cta-row"><a class="cta primary" href="/videos">Videos &amp; live demos</a><a class="cta" href="/ventures">Founder ventures</a><a class="cta" href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a></div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div>
-      <p class="anim-cap">Six live products, three earlier builds, one agent crew — one line of work.</p>
     </div>
   </div></section>
   <dialog id="projDialog" aria-label="Project details"><div class="dlg-body">
@@ -1566,10 +1573,6 @@ EXP_BODY = """
         <div class="row"><span class="when">FELLOW</span><div><h3>NxtWave CCBP 4.0 Fellow</h3><p>Full-stack and AI fellowship programme with NxtWave.</p></div></div>
       </div>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div>
-      <p class="anim-cap">The degree and the fellowship — the paperwork behind the products.</p>
-    </div>
   </div></section>
 
   <section class="page-section"><div class="wrap split flip">
@@ -1582,10 +1585,6 @@ EXP_BODY = """
         <div class="row"><span class="when">2026</span><div><h3>Citi — ICG Technology Simulation</h3><p>Forage job simulation in Citi's Institutional Clients Group technology track — the systems behind institutional banking, worked through end to end.</p></div></div>
       </div>
       <p class="form-note">Simulations are simulations: they mirror real workflows, and they are labelled as such. No employment at either company is claimed.</p>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-flow"></div>
-      <p class="anim-cap">Real workflows, practised end to end — data in, answer out.</p>
     </div>
   </div></section>
 
@@ -1602,10 +1601,6 @@ EXP_BODY = """
         <div class="row"><span class="when">2026</span><div><h3>EY Techathon 7.0 — Round 1 submitted</h3><p>Round 1 submitted. Outcome not yet known.</p></div></div>
       </div>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-bars"><span class="bar" style="--h:46%"></span><span class="bar" style="--h:68%"></span><span class="bar" style="--h:56%"></span><span class="bar" style="--h:88%"></span></div>
-      <p class="anim-cap">Selection, wins, and entries still being judged — the record climbs.</p>
-    </div>
   </div></section>
 
   <section class="page-section"><div class="wrap split flip">
@@ -1621,10 +1616,6 @@ EXP_BODY = """
       <p class="form-note">Applications are listed only as submitted or under review. No offers, interviews or outcomes are claimed anywhere on this site.</p>
       <p>What Saque is looking for next: internships at top tech and AI companies, open to relocating anywhere in the world — and product pilots for the live products, starting with LRLink's verified-receivable scoring.</p>
       <div class="cta-row"><a class="cta primary" href="/projects">See the work</a><a class="cta" href="/contact">Get in touch</a></div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-plane"><span class="plane"></span></div>
-      <p class="anim-cap">Three applications, submitted — now travelling to their destinations.</p>
     </div>
   </div></section>
 </main>
@@ -1654,16 +1645,6 @@ RES_BODY = """
         <div class="fact"><div class="k">Status</div><div class="v">Accepted<span>Registration pending organiser confirmation</span></div></div>
         <div class="fact"><div class="k">Role</div><div class="v">Co-author<span>Content idea by Mohammed Saque N</span></div></div>
       </div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <svg class="viz-curve" viewBox="0 0 340 200" role="img" aria-label="Reliability curve rising as the dose is personalised">
-        <line class="axis" x1="24" y1="170" x2="320" y2="170"></line><line class="axis" x1="24" y1="170" x2="24" y2="16"></line>
-        <text class="axis-label" x="30" y="192">personalised dose →</text>
-        <text class="axis-label" x="30" y="30">reliability ↑</text>
-        <path class="curve" d="M28 164 C 90 156, 140 118, 190 78 S 280 30, 312 24"></path>
-        
-      </svg>
-      <p class="anim-cap">The idea in one picture: as treatment is personalised to the patient, reliability rises.</p>
     </div>
   </div></section>
 
@@ -1744,22 +1725,18 @@ VID_BODY = """
     <div style="margin-top:28px;position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;border:1px solid rgba(201,164,92,.25)">
       <iframe src="https://www.loom.com/embed/62d476a4ab7344498b010a8778a442bd" title="Dependency Night Watch + Tech-Debt Crew — demo video" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
-    <div class="anim-stage reveal" style="margin-top:28px;min-height:0;padding:20px" aria-hidden="true">
-      <div class="viz viz-film" style="height:90px"><div class="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-      <p class="anim-cap">One film, one crew, one night — six hours of autonomous work, condensed.</p>
-    </div>
   </div></div></section>
   <section class="page-section"><div class="wrap">
     <p class="eyebrow reveal">Live demos · Six products</p>
     <h2 class="reveal">Open one.<br><em>It runs.</em></h2>
     <p class="lede reveal" style="margin-bottom:28px">Each product below is a live, working demo — not a video of one. Open it, click through it, try the flows. Where a demo is a simulation or uses demo data, it says so on the page.</p>
     <div class="card-grid">
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-sweep"><span class="radar"></span></div></div><div class="proj-body"><span class="num">Demo · No. 01</span><h3>RakshaVaani</h3><p>Voice-scam defence, live — see how fraudulent calls and messages are caught, and how the warning is explained in plain language. Family alert is a practice simulation.</p><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-flow"></div></div><div class="proj-body"><span class="num">Demo · No. 02</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics, live — watch transport documents become a score a lender can read. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div></div><div class="proj-body"><span class="num">Demo · No. 03</span><h3>ExportDoc Copilot</h3><p>Export documentation checked by an AI copilot, live — see the paperwork reviewed before errors become penalties. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span></div></div><div class="proj-body"><span class="num">Demo · No. 04</span><h3>RightsRail</h3><p>Royalties and metadata rails for entertainment, live — follow who is owed what, across every release. Demo storage is ephemeral.</p><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-bars"><span class="bar" style="--h:42%"></span><span class="bar" style="--h:66%"></span><span class="bar" style="--h:52%"></span><span class="bar" style="--h:84%"></span></div></div><div class="proj-body"><span class="num">Demo · No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection, live — see the idle, oversized and forgotten resources that drain budgets, surfaced in one view. No real cloud connectors yet.</p><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
-      <article class="proj"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div></div><div class="proj-body"><span class="num">Demo · No. 06</span><h3>SprintSignal</h3><p>GTM and AI-visibility audit with citation tracking, live — check whether AI assistants can see, cite and trust a startup, and what to fix first.</p><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 01</span><h3>RakshaVaani</h3><p>Voice-scam defence, live — see how fraudulent calls and messages are caught, and how the warning is explained in plain language. Family alert is a practice simulation.</p><div class="links"><a href="https://rakshavaani.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 02</span><h3>LRLink</h3><p>Verified-receivable scoring and routing for logistics, live — watch transport documents become a score a lender can read. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://lrlink.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 03</span><h3>ExportDoc Copilot</h3><p>Export documentation checked by an AI copilot, live — see the paperwork reviewed before errors become penalties. Demo data is ephemeral, without real auth or a database.</p><div class="links"><a href="https://exportdoc-copilot.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 04</span><h3>RightsRail</h3><p>Royalties and metadata rails for entertainment, live — follow who is owed what, across every release. Demo storage is ephemeral.</p><div class="links"><a href="https://rightsrail-five.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 05</span><h3>BillShield</h3><p>Cloud bill waste detection, live — see the idle, oversized and forgotten resources that drain budgets, surfaced in one view. No real cloud connectors yet.</p><div class="links"><a href="https://billshield-cloud.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
+      <article class="proj"><div class="proj-body"><span class="num">Demo · No. 06</span><h3>SprintSignal</h3><p>GTM and AI-visibility audit with citation tracking, live — check whether AI assistants can see, cite and trust a startup, and what to fix first.</p><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live demo ↗</a></div></div></article>
     </div>
   </div></section>
   <section class="page-section"><div class="wrap">
@@ -1812,10 +1789,6 @@ SUCCESS_BODY = """
         <div class="row"><span class="when">2024–28</span><div><h3>B.Tech Information Technology</h3><p>C. Abdul Hakeem College of Engineering and Technology, Melvisharam · CGPA 8.5 / 10 · NxtWave CCBP 4.0 Fellow.</p></div></div>
       </div>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-bars"><span class="bar" style="--h:44%"></span><span class="bar" style="--h:62%"></span><span class="bar" style="--h:76%"></span><span class="bar" style="--h:96%"></span></div>
-      <p class="anim-cap">Every bar is a year of the record — and the latest bar is the tallest.</p>
-    </div>
   </div></section>
   <section class="page-section"><div class="wrap split flip">
     <div class="col right panel reveal">
@@ -1829,10 +1802,6 @@ SUCCESS_BODY = """
         <a href="https://www.linkedin.com/in/md-saque-n-/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href="/projects">All projects</a>
       </div>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
-      <p class="anim-cap">The needle only moves one way — and it has not stopped yet.</p>
     </div>
   </div></section>
 </main>
@@ -1883,10 +1852,6 @@ CONTACT_BODY = """
         <p><b>Research collaboration.</b> The ICMMCS 2027 paper on patient-specific chemotherapy selection is accepted; Saque is open to research discussion in applied AI and reliability modelling.</p>
         <p><b>Hackathon / event.</b> Organisers, teammates and judges — Saque competes solo and in teams, and has entered everything from buildathons to national hackathons.</p>
       </div>
-      <div class="anim-stage reveal" aria-hidden="true" style="min-height:240px">
-        <div class="viz viz-plane"><span class="plane"></span></div>
-        <p class="anim-cap">Press send, and the message is on its way.</p>
-      </div>
     </div>
   </div></section>
 </main>
@@ -1912,10 +1877,6 @@ PRIVACY_BODY = """
       <p><b>Cookies and analytics.</b> None. This site sets no cookies, runs no analytics scripts, and loads no tracking pixels. The only third-party requests are the ones your browser makes to load a font, and the Three.js fallback file if the local copy cannot be reached.</p>
       <p><b>Children.</b> This site is a professional portfolio. It is not aimed at children and it collects nothing from anyone, of any age.</p>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-sweep"><span class="radar"></span></div>
-      <p class="anim-cap">The site watches nothing — the only thing scanning here is the illustration.</p>
-    </div>
   </div></section>
   <section class="page-section"><div class="wrap split flip">
     <div class="col right panel reveal">
@@ -1926,10 +1887,6 @@ PRIVACY_BODY = """
       <p><b>Installed app.</b> If you install this portfolio as an app, your browser stores the site's files locally on your device so it can open offline. Nothing is sent back. You can remove the installed app and its stored files from your browser or device settings at any time.</p>
       <p><b>Questions.</b> Email saquen6666@gmail.com with any privacy question about this portfolio.</p>
       <p class="form-note">Last updated: 25 December 2026 · SAQUE</p>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div>
-      <p class="anim-cap">The whole policy, in one page — because there is nothing hidden to bury.</p>
     </div>
   </div></section>
 </main>
@@ -1954,10 +1911,6 @@ TERMS_BODY = """
       <p><b>Accuracy.</b> Applications are described only as submitted or under review; no outcomes are claimed. Research status is stated as accepted, with registration pending organiser confirmation. Product limitations — practice simulations and ephemeral demo storage — are labelled where they apply. If you spot something that looks wrong, email saquen6666@gmail.com and it will be corrected.</p>
       <p><b>Linked products.</b> The six live products are separate applications with their own terms and privacy policies. This portfolio does not govern them.</p>
     </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
-      <p class="anim-cap">Fair terms, kept in balance — claims on one side, evidence on the other.</p>
-    </div>
   </div></section>
   <section class="page-section"><div class="wrap split flip">
     <div class="col right panel reveal">
@@ -1968,10 +1921,6 @@ TERMS_BODY = """
       <p><b>Liability.</b> The site is provided as-is, without warranties of any kind. The live products are demos and early products; their honest labels — practice simulations, ephemeral demo storage, no real cloud connectors yet — are part of these terms.</p>
       <p><b>Changes.</b> These terms may be updated as the portfolio grows; the “last updated” date below shows the current version.</p>
       <p class="form-note">Last updated: 25 December 2026 · SAQUE · © 2026 Mohammed Saque N</p>
-    </div>
-    <div class="anim-stage reveal" aria-hidden="true">
-      <div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div>
-      <p class="anim-cap">Agreed by reading — no account, no checkbox, no fine print.</p>
     </div>
   </div></section>
 </main>
@@ -1997,10 +1946,6 @@ RESUME_BODY = """
       <p>Third-year B.Tech Information Technology student (2024–2028, CGPA 8.5/10) and NxtWave CCBP 4.0 Fellow, building production AI products across voice-scam defence, logistics, export trade, royalties, cloud billing and startup growth — six of them live on the web right now. Also a Springer-accepted researcher (ICMMCS 2027, Paper ID 30), a Hacktoberfest Chennai winner, and a WeMakeDevs Night Shift solo entrant with a passing SonarQube quality gate.</p>
       <p>Preferred language Python; full-stack TypeScript and Java; LLM systems with OpenAI, Claude and Gemini; malware analysis and cybersecurity. Open to relocating worldwide for internships and collaborations.</p>
       <p class="form-note">This page prints cleanly — use the Print button above, or download the PDF résumé for the two-page version.</p>
-    </div>
-    <div class="anim-stage reveal no-print" aria-hidden="true">
-      <div class="viz viz-doc"><span class="sheet"><i></i><i></i><i></i><i></i><i></i></span><span class="stamp">✓</span></div>
-      <p class="anim-cap">The same résumé, as a page — print it, or take the PDF.</p>
     </div>
   </div></section>
   <section class="page-section"><div class="wrap"><div class="col panel reveal" style="max-width:820px">
@@ -2397,7 +2342,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
