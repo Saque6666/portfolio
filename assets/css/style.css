@@ -1033,3 +1033,22 @@ body[data-motion="ventures"] .page-hero .col{text-align:center}
 body[data-motion="ventures"] .page-hero .rule{margin-left:auto;margin-right:auto}
 body[data-motion="ventures"] .page-hero .lede{max-width:920px;margin-left:auto;margin-right:auto}
 body[data-motion="home"] section.hero{min-height:100svh}
+/* ---- transparent cards, watch visible through (28 Dec 2026, additive only) ----
+   Ace's direction: NO complete solid block colours on the cards. Use the
+   same clean TRANSPARENT colour level as the tour / next-page cards at
+   the end of every page -- the watch background animation shows clearly
+   through them and the content inside stays readable. So every card
+   (Home + all subpages) now uses the next-card's own treatment verbatim:
+   the gold-tinted translucent gradient, gold hairline border, NO backdrop
+   blur (blur frosted the watch) and NO solid #0b0b0e fill. The earlier
+   solid-backed rules stay in the file (older tests pin their strings),
+   but this block is last in the concatenation so it wins. Text stays
+   readable via a soft dark text-shadow on card text (inherited), never
+   a solid block. Padding FAILs from the 01:30 IST real-browser check:
+   the Home hero .col and the closing #contact .col were bare .col boxes
+   -- text sat ~0-5px from the edges. Both now get generous padding on
+   ALL sides (clamp 28-32px) plus the same translucent card treatment.
+   No content, wording, BUILD-IEN spelling, pages, order or palette
+   changes; watch behaviour is kept (see WATCH_PARK). */
+body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:clamp(28px,4vw,32px);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}

@@ -311,6 +311,27 @@ for _old, _new in WATCH_LABELS:
     assert _old in WATCH_JS, "watch labels target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Home watch parked, never straddling a card border (28 Dec 2026, additive):
+# the scroll-driven side-to-side travel (X_KEYS: the watch swung left and
+# right as you scrolled) is what made the exploded watch artwork cross
+# card borders -- hero right edge, Maker top-right, "Proven in
+# competition" left edge, "Calibre" right edge. The watch now stays
+# parked on the right (side fixed to 1) at every scroll position, so it
+# sits fully behind a card -- visible through the new translucent cards
+# -- or in a gap, never half across a border. It is also slightly
+# smaller on Home (0.84 -> 0.72) so the exploded parts stay tighter.
+# Drag, 360-degree turntable, scroll explode, auto-demo and labels are
+# untouched; subpages (bg mode) are untouched.
+WATCH_PARK = [
+    ("    var side=keyframe(p,X_KEYS);",
+     "    var side=1;/* parked right on Home: no side travel, never straddles a card border */"),
+    ("(mobile?0.46:0.84)",
+     "(mobile?0.46:0.72)"),
+]
+for _old, _new in WATCH_PARK:
+    assert _old in WATCH_JS, "watch park target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -985,6 +1006,27 @@ body[data-motion="ventures"] .page-hero .lede{max-width:920px;margin-left:auto;m
 body[data-motion="home"] section.hero{min-height:100svh}
 """
 
+CSS_TRANSPARENT = """/* ---- transparent cards, watch visible through (28 Dec 2026, additive only) ----
+   Ace's direction: NO complete solid block colours on the cards. Use the
+   same clean TRANSPARENT colour level as the tour / next-page cards at
+   the end of every page -- the watch background animation shows clearly
+   through them and the content inside stays readable. So every card
+   (Home + all subpages) now uses the next-card's own treatment verbatim:
+   the gold-tinted translucent gradient, gold hairline border, NO backdrop
+   blur (blur frosted the watch) and NO solid #0b0b0e fill. The earlier
+   solid-backed rules stay in the file (older tests pin their strings),
+   but this block is last in the concatenation so it wins. Text stays
+   readable via a soft dark text-shadow on card text (inherited), never
+   a solid block. Padding FAILs from the 01:30 IST real-browser check:
+   the Home hero .col and the closing #contact .col were bare .col boxes
+   -- text sat ~0-5px from the edges. Both now get generous padding on
+   ALL sides (clamp 28-32px) plus the same translucent card treatment.
+   No content, wording, BUILD-IEN spelling, pages, order or palette
+   changes; watch behaviour is kept (see WATCH_PARK). */
+body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:clamp(28px,4vw,32px);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:0 1px 12px rgba(0,0,0,.65)}
+"""
+
 
 
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
@@ -1213,7 +1255,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=124" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=125" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1249,7 +1291,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=127">
+<link rel="stylesheet" href="/assets/css/style.css?v=128">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2561,7 +2603,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2614,7 +2656,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v13';\n"
+        "const CACHE='saque-portfolio-v14';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=124'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=125'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -295,9 +295,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=127'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=128'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=126'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -359,8 +359,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=124'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v13'), 'service worker cache must be v13');
+  assert.ok(home.includes('watch.js?v=125'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v14'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -679,6 +679,37 @@ test('final fixes 28 Dec: Ventures hero full width + centred, Home hero full vie
   // The fix lives in the generator, so regenerating cannot revert it.
   assert.ok(gen.includes('CSS_FINAL_FIX'), 'build.py must carry the final-fix block');
   // Nothing else changed: BUILD-IEN exact, passing cards/stats untouched.
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('transparent cards 28 Dec: no solid blocks, watch shows through, hero + Reassembled padded, watch parked', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // (1) Cards use the next-page card's own translucent treatment
+  // verbatim -- gold-tinted gradient, gold hairline, no blur, no solid
+  // fill -- so the watch animation shows through and text stays
+  // readable via a soft inherited text-shadow, never a solid block.
+  const seeThrough = 'background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);backdrop-filter:none';
+  assert.ok(css.includes('.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey{' + seeThrough), 'all cards must use the next-card translucent treatment');
+  assert.ok(css.includes('text-shadow:0 1px 12px rgba(0,0,0,.65)'), 'card text must keep contrast with a soft shadow, not a solid block');
+  // (2) Padding FAILs: Home hero .col and closing #contact .col were
+  // bare .col boxes with text ~0-5px from the edges. Both now get
+  // generous padding on ALL sides (clamp 28-32px).
+  assert.ok(css.includes('body[data-motion="home"] section.hero .col,body[data-motion="home"] #contact .col{'), 'hero + Reassembled panels must carry the padding fix');
+  assert.ok(css.includes('padding:clamp(28px,4vw,32px)'), 'hero + Reassembled padding must be 28-32px on all sides');
+  // (3) Watch parked right on Home: no side-to-side travel (that is
+  // what made the artwork straddle card borders), slightly smaller so
+  // the exploded parts stay tighter. Scroll explode, auto-demo,
+  // turntable, drag and labels are untouched.
+  assert.ok(watch.includes('var side=1;'), 'home watch must be parked, not travelling side to side');
+  assert.ok(!watch.includes('var side=keyframe(p,X_KEYS);'), 'home watch must not use the side-travel keyframes');
+  assert.ok(watch.includes('(mobile?0.46:0.72)'), 'home watch must be slightly smaller so parts stay clear of card edges');
+  assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_TRANSPARENT'), 'build.py must carry the transparent-cards block');
+  assert.ok(gen.includes('WATCH_PARK'), 'build.py must carry the watch-park fix');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

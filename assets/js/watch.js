@@ -418,13 +418,13 @@ function frame(){
     secHand.rotation.z=-sec/60*Math.PI*2;
     clockEl.innerHTML='Your time <b>'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'</b>';
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35;}}
-    var side=keyframe(p,X_KEYS);
+    var side=1;/* parked right on Home: no side travel, never straddles a card border */
     var targetX=bg?(mobile?0:3.4):(mobile?0:side*3.0),targetY=bg?0:(mobile?3.2:0);
     var sway=reduced?0:Math.sin(t*0.45)*0.22;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
-    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.84))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
+    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.72))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
