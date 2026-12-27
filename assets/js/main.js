@@ -86,7 +86,7 @@ var PROJECTS = {
     tags: ['Applied AI', 'Education', 'Gemini'],
     honest: '',
     links: [['Watch film ↗', '/videos#wisage-film']] },
-  buildien: { kicker: 'Earlier build', title: 'Build-IEN',
+  buildien: { kicker: 'Earlier build', title: 'BUILD-IEN',
     body: 'AI career intelligence guided by the Claude-powered agent “Nen”: 138 countries, 20+ industries, 1000+ roles. Choosing a career means comparing all of that — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.',
     tags: ['Career AI', 'Claude', 'Full-Stack'],
     honest: '',

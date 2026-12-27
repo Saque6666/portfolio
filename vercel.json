@@ -14,6 +14,10 @@
       "destination": "/projects.html"
     },
     {
+      "source": "/ventures",
+      "destination": "/ventures.html"
+    },
+    {
       "source": "/experience",
       "destination": "/experience.html"
     },

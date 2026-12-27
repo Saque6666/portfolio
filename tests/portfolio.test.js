@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
-const PAGES = ['index', 'about', 'skills', 'projects', 'experience', 'research',
+const PAGES = ['index', 'about', 'skills', 'projects', 'ventures', 'experience', 'research',
   'videos', 'success', 'contact', 'privacy', 'terms', 'resume'];
 const LIVE_LINKS = [
   'https://rakshavaani.vercel.app',
@@ -160,7 +160,7 @@ test('PWA + SEO files present', () => {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   assert.equal(manifest.name, 'Mohammed Saque N — Portfolio');
   const sitemap = read('sitemap.xml');
-  for (const r of ['about', 'skills', 'projects', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
+  for (const r of ['about', 'skills', 'projects', 'ventures', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
     assert.ok(sitemap.includes(`/${r}`), `sitemap missing /${r}`);
   }
 });
@@ -188,7 +188,7 @@ test('each page has its own distinct motion', () => {
   }
   assert.equal(motions.size, PAGES.length, 'every page must have a distinct data-motion value');
   const css = read('assets/css/style.css');
-  for (const m of ['about', 'skills', 'projects', 'experience', 'research', 'videos', 'success', 'contact']) {
+  for (const m of ['about', 'skills', 'projects', 'ventures', 'experience', 'research', 'videos', 'success', 'contact']) {
     assert.ok(css.includes(`data-motion="${m}"`), `no distinct motion rules for ${m}`);
   }
 });
@@ -267,7 +267,7 @@ test('GitHub Pages copies: every clean route has a folder index, .nojekyll prese
 test('vercel.json rewrites cover every route', () => {
   const cfg = JSON.parse(read('vercel.json'));
   const sources = cfg.rewrites.map((r) => r.source);
-  for (const r of ['about', 'skills', 'projects', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
+  for (const r of ['about', 'skills', 'projects', 'ventures', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
     assert.ok(sources.includes(`/${r}`), `vercel.json missing rewrite /${r}`);
   }
 });
@@ -375,4 +375,50 @@ test('Wisage film on Videos page: top hero, video player, Projects link', () => 
   assert.ok(html.indexOf('wisage-film') < html.indexOf('WeMakeDevs Night Shift'), 'Wisage film must come before Night Shift');
   const proj = read('projects.html');
   assert.ok(proj.includes('/videos#wisage-film'), 'Projects Wisage card must link to the film');
+});
+
+test('Founder Ventures page: Wisage AI, Quetra, BUILD-IEN — exact name, carousels, links', () => {
+  const html = read('ventures.html');
+  assert.ok(html.includes('Founder of Wisage AI, Quetra and BUILD-IEN'), 'founder headline missing');
+  for (const name of ['Wisage AI', 'Quetra', 'BUILD-IEN']) {
+    assert.ok(html.includes(name), `missing venture ${name}`);
+  }
+  assert.ok(html.includes('Learn for your exams.'), 'Wisage tagline missing');
+  assert.ok(html.includes('Learn beyond boundaries.'), 'Quetra tagline missing');
+  assert.ok(html.includes('From Zero Clarity to Unstoppable Direction.'), 'BUILD-IEN tagline missing');
+  assert.ok(html.includes('your college shouldn'), 'Quetra central message missing');
+  assert.ok(html.includes('Try before you commit'), 'BUILD-IEN differentiator missing');
+  assert.ok(html.includes('Who am I?'), 'BUILD-IEN vision questions missing');
+  for (const img of ['wisage-1.webp', 'wisage-2.webp', 'wisage-3.webp',
+    'quetra-1.webp', 'quetra-2.webp', 'quetra-3.webp',
+    'buildien-1.webp', 'buildien-2.webp', 'buildien-3.webp']) {
+    assert.ok(html.includes(`/assets/images/ventures/${img}`), `missing venture image ${img}`);
+    assert.ok(exists(`assets/images/ventures/${img}`), `image file missing ${img}`);
+    assert.ok(fs.statSync(path.join(ROOT, `assets/images/ventures/${img}`)).size > 50000, `image too small ${img}`);
+  }
+  assert.ok(html.includes('/videos#wisage-film'), 'Wisage film link missing');
+  // BUILD-IEN name: exactly BUILD-IEN everywhere — no other spelling anywhere on the site
+  const all = PAGES.map((pg) => read(`${pg}.html`)).join('\n');
+  assert.ok(!/Build-In|Build In|BUILD-IN|Build-IEN/i.test(all.replace(/BUILD-IEN/g, '').replace(/build-ien/g, '').replace(/github.com\/zifshaka-source\/build-in/g, '')),
+    'wrong BUILD-IEN spelling present somewhere on the site');
+  assert.ok(all.includes('BUILD-IEN'), 'BUILD-IEN must appear on the site');
+  // Founder strip on Home + nav + next-flow
+  assert.ok(read('index.html').includes('Founder of Wisage AI, Quetra'), 'home founder strip missing');
+  assert.ok(read('index.html').includes('href="/ventures"'), 'home must link to Ventures');
+  assert.ok(read('projects.html').includes('href="/ventures"'), 'projects must link to Ventures');
+  const nav = read('ventures.html');
+  assert.ok(nav.includes('href="/ventures"'), 'ventures must be in nav');
+  assert.ok(read('projects.html').includes('href="/ventures"'), 'projects next-card must lead to Ventures');
+  assert.ok(nav.includes('href="/experience"'), 'ventures next-card must lead to Experience');
+  // Glowing polish present
+  const css = read('assets/css/style.css');
+  assert.ok(css.includes('.venture-head'), 'venture styles missing');
+  assert.ok(css.includes('.carousel'), 'carousel styles missing');
+  assert.ok(css.includes('text-shadow:0 0 34px'), 'glow polish missing');
+});
+
+test('no wrong BUILD-IEN spelling in source', () => {
+  const src = read('build.py');
+  assert.ok(!/Build-In|Build In|BUILD-IN/.test(src), 'wrong BUILD-IEN spelling in build.py');
+  assert.ok(!/Build-IEN/.test(src), 'mixed-case Build-IEN must be normalised to BUILD-IEN in build.py');
 });

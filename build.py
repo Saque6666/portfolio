@@ -644,6 +644,52 @@ body.subpage #stage canvas{opacity:1}
 """
 
 
+
+CSS_GLOW = """/* ---- glowing premium polish + Ventures (27 Dec 2026, additive only) ----
+   Fully glowing, highly clear, Apple-level polish layered on top of the
+   existing gold luxury design. Nothing structural changes: same pages,
+   same order, same wording, same watch. Only light: luminous gold glow
+   on headings, cards, buttons and panels, crisper type, cleaner
+   spacing. Ventures carousel + founder strip styles live here too. */
+h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
+.eyebrow{color:var(--gold2);text-shadow:0 0 18px rgba(232,207,154,.55)}
+.panel,.product,.proj,.next-card{box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 42px rgba(201,164,92,.10)}
+.panel:hover,.product:hover{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 56px rgba(201,164,92,.20)}
+.cta.primary,.contact-links a.primary{box-shadow:0 10px 30px rgba(201,164,92,.35),0 0 26px rgba(201,164,92,.30)}
+.cta:hover{box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.40)}
+.founder-strip{margin-top:34px;border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:28px 30px;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.06));box-shadow:0 0 48px rgba(201,164,92,.18)}
+.founder-strip h3{font-family:"Cinzel",Georgia,serif;font-size:26px;font-weight:600;margin:6px 0 10px;text-shadow:0 0 30px rgba(201,164,92,.35)}
+.founder-strip p{color:#d8d0bf;line-height:1.65;font-size:15px}
+.founder-strip .cta-row{margin-top:18px}
+.venture{margin-bottom:64px}
+.venture-head{border:1px solid rgba(201,164,92,.45);border-radius:18px;padding:30px 32px;background:linear-gradient(180deg,rgba(217,184,119,.14),rgba(178,140,70,.05));box-shadow:0 0 52px rgba(201,164,92,.16)}
+.venture-head h2{margin-bottom:8px}
+.venture-head .tagline{font-family:"Cinzel",Georgia,serif;font-size:19px;color:var(--gold2);text-shadow:0 0 24px rgba(232,207,154,.45);margin-bottom:12px}
+.venture-head p{line-height:1.7;color:#d8d0bf;font-size:15.5px}
+.venture-head p+p{margin-top:10px}
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 2px 10px;-webkit-overflow-scrolling:touch}
+.carousel figure{flex:0 0 min(78%,560px);scroll-snap-align:start;margin:0}
+.carousel img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid rgba(201,164,92,.45);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 36px rgba(201,164,92,.18);display:block}
+.carousel figcaption{margin-top:10px;font-size:13px;line-height:1.55;color:var(--dim);text-align:center}
+.venture h3.venture-sub{font-family:"Cinzel",Georgia,serif;font-size:22px;margin:26px 0 10px;text-shadow:0 0 24px rgba(201,164,92,.30)}
+.venture .pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.venture .pillar{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(13,13,16,.72);box-shadow:0 0 26px rgba(201,164,92,.08)}
+.venture .pillar b{display:block;color:var(--gold2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:6px}
+.venture .pillar p{font-size:14px;line-height:1.6;color:#d8d0bf}
+.venture .journey{counter-reset:step;list-style:none;margin-top:14px}
+.venture .journey li{counter-increment:step;padding:12px 0 12px 46px;border-top:1px solid rgba(201,164,92,.16);position:relative;line-height:1.6;color:#d8d0bf;font-size:15px}
+.venture .journey li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--gold2);text-shadow:0 0 14px rgba(232,207,154,.5)}
+.venture .journey li b{color:var(--ink)}
+body[data-motion="ventures"] .venture-head{animation:floatGlow 7s ease-in-out infinite}
+@media (max-width:820px){
+  .venture .pillars{grid-template-columns:1fr}
+  .venture-head{padding:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  body[data-motion="ventures"] .venture-head{animation:none}
+}
+"""
+
 CSS_EXPAND = """/* ---- expanded subpages (25 Dec 2026, additive only) ----
    Every subpage now reads like Home: spacious alternating split
    sections — text panel on one side, a live animated visual on the
@@ -804,7 +850,7 @@ body[data-motion="projects"] .card-grid .proj:nth-child(even),body[data-motion="
 """
 
 NAV = [("Home", "/"), ("About", "/about"), ("Skills", "/skills"),
-       ("Projects", "/projects"), ("Experience", "/experience"),
+       ("Projects", "/projects"), ("Ventures", "/ventures"), ("Experience", "/experience"),
        ("Research", "/research"), ("Videos", "/videos"),
        ("Success", "/success"), ("Contact", "/contact")]
 
@@ -818,7 +864,7 @@ def header(active):
 
 FOOTER = ('<footer><div class="footer-links">'
           '<a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a>'
-          '<a href="/projects">Projects</a><a href="/experience">Experience</a>'
+          '<a href="/projects">Projects</a><a href="/ventures">Ventures</a><a href="/experience">Experience</a>'
           '<a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a>'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
@@ -832,6 +878,7 @@ BG_CAPTIONS = {
     "about": "The movement, up close — drag to spin 360°",
     "skills": "Every wheel in its place — drag to spin 360°",
     "projects": "Six movements, running live — drag to spin 360°",
+    "ventures": "Three ventures, one founder — drag to spin 360°",
     "experience": "Tested under pressure — drag to spin 360°",
     "research": "Precision, piece by piece — drag to spin 360°",
     "videos": "See it move — drag to spin 360°",
@@ -844,7 +891,7 @@ BG_CAPTIONS = {
 
 # Next-page flow (25 Dec 2026): at the end of every page, a prominent
 # card takes the visitor to the next page in the tour order — Home →
-# About → Skills → Projects → Experience → Research → Videos → Success
+# About → Skills → Projects → Ventures → Experience → Research → Videos → Success
 # → Contact → back to Home. Privacy/Terms/Resume follow their own
 # document order (Privacy → Terms → Resume → Home). No auto-advance:
 # the visitor always chooses; nothing traps them on a timer.
@@ -852,7 +899,8 @@ NEXT = {
     "index": ("about", "About — the maker", "Who Saque is, the journey, and where this is going."),
     "about": ("skills", "Skills — the stack", "Five layers, one movement — languages, frameworks, AI, data and security."),
     "skills": ("projects", "Projects — the collection", "Six live AI products, three earlier builds, and the Night Shift crew."),
-    "projects": ("experience", "Experience — the record", "Education, simulations, hackathons and applications, stated honestly."),
+    "projects": ("ventures", "Ventures — Founder", "Founder of Wisage AI, Quetra and BUILD-IEN — three platforms, one direction."),
+    "ventures": ("experience", "Experience — the record", "Education, simulations, hackathons and applications, stated honestly."),
     "experience": ("research", "Research — ICMMCS 2027", "The Springer-accepted paper, the problem, and the honest status."),
     "research": ("videos", "Videos & Demos", "Watch the Night Shift film and open every live product."),
     "videos": ("success", "Success — the record", "The numbers, the timeline, and the ambition."),
@@ -971,6 +1019,7 @@ HOME_BODY = """
       <a class="product" href="https://sprintsignal.vercel.app" target="_blank" rel="noopener"><span class="num">No. 06</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison and agent-trust scoring.</p><div class="go">Open live ↗</div></a>
     </div>
     <div class="honest"><b>Honest labels.</b> The family alert in RakshaVaani is a practice simulation. LRLink and ExportDoc Copilot use ephemeral demo storage without real auth or a database. RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors yet. What is live is live; what is simulated is labelled.</div>
+    <div class="founder-strip reveal"><p class="eyebrow">Founder</p><h3>Founder of Wisage AI, Quetra &amp; BUILD-IEN</h3><p>Three platforms, one direction — learning, community and career clarity, built for students everywhere.</p><div class="cta-row"><a class="cta primary" href="/ventures">See the ventures</a></div></div>
   </div></div></section>
 
   <section id="work"><div class="wrap"><div class="col right panel reveal">
@@ -981,7 +1030,7 @@ HOME_BODY = """
       <div class="row"><span class="when">2026</span><div><h3>OpenAI × NxtWave Buildathon — Selected</h3><p>Selected to build with OpenAI tooling at the NxtWave buildathon.</p></div></div>
       <div class="row"><span class="when">2026</span><div><h3>Hacktoberfest Chennai — Winner</h3><p>Winning entry at Hacktoberfest Chennai.</p></div></div>
       <div class="row"><span class="when">2026</span><div><h3>WeMakeDevs Night Shift</h3><p>“Dependency Night Watch + Tech-Debt Crew” — an autonomous overnight agent crew, submitted solo with a passing SonarQube quality gate.</p></div></div>
-      <div class="row"><span class="when">BUILDS</span><div><h3>Wisage AI · Build-IEN · Decision Making AI</h3><p>Earlier AI builds spanning an academic learning assistant, career intelligence across 138 countries, and multi-step decision support.</p></div></div>
+      <div class="row"><span class="when">BUILDS</span><div><h3>Wisage AI · BUILD-IEN · Decision Making AI</h3><p>Earlier AI builds spanning an academic learning assistant, career intelligence across 138 countries, and multi-step decision support.</p></div></div>
     </div>
     <div class="cta-row"><a class="cta" href="/success">The success record</a><a class="cta" href="/research">The research</a></div>
   </div></div></section>
@@ -1042,7 +1091,7 @@ ABOUT_BODY = """
     <div class="col right panel reveal">
       <p class="eyebrow">The journey</p>
       <h2>Four years,<br><em>compressed.</em></h2>
-      <p>It started with the degree — B.Tech IT from 2024 — and the NxtWave fellowship running alongside it. The first builds were learning tools with a real user in mind: <b>Wisage AI</b>, an academic learning assistant; <b>Build-IEN</b>, career intelligence across 138 countries; and <b>Decision Making AI</b>, which turns hard choices into structured steps.</p>
+      <p>It started with the degree — B.Tech IT from 2024 — and the NxtWave fellowship running alongside it. The first builds were learning tools with a real user in mind: <b>Wisage AI</b>, an academic learning assistant; <b>BUILD-IEN</b>, career intelligence across 138 countries; and <b>Decision Making AI</b>, which turns hard choices into structured steps.</p>
       <p>Then came selection, not just participation: the <b>OpenAI × NxtWave Buildathon</b> in 2025, a <b>Hacktoberfest Chennai win</b> in October 2026, and a solo entry at <b>WeMakeDevs Night Shift</b> in December 2026 — an autonomous agent crew that worked a full six-hour overnight run. Along the way, a research paper was accepted for <b>Springer Lecture Notes in Networks and Systems</b> at ICMMCS 2027.</p>
       <p>By the end of 2026 the six products in the collection were all live, and applications were in at Amazon and PayPal. Every step is documented on this site — nothing here is a claim without a link, a date, or a demo behind it.</p>
     </div>
@@ -1133,7 +1182,7 @@ SKILLS_BODY = """
           <div class="domain-anim" aria-hidden="true"><div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span><span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span><span class="node n5"></span><span class="node n6"></span></div></div>
           <p class="eyebrow">Layer 03 · AI / ML</p>
           <h2>Intelligence,<br><em>put to work.</em></h2>
-          <p>LLM systems and agent crews that do real operational work — detecting voice scams in RakshaVaani, auditing AI visibility in SprintSignal, chaining prompts in Decision Making AI, guiding career search as the agent “Nen” in Build-IEN, and running an autonomous overnight crew in Dependency Night Watch. The models come from OpenAI, Claude and Google Gemini; LangChain and Hugging Face hold the pipelines together; RAG grounds the answers in real documents.</p>
+          <p>LLM systems and agent crews that do real operational work — detecting voice scams in RakshaVaani, auditing AI visibility in SprintSignal, chaining prompts in Decision Making AI, guiding career search as the agent “Nen” in BUILD-IEN, and running an autonomous overnight crew in Dependency Night Watch. The models come from OpenAI, Claude and Google Gemini; LangChain and Hugging Face hold the pipelines together; RAG grounds the answers in real documents.</p>
           <p>AI here is not a feature bolted on — it is the product. Every node in the network does a job, and the jobs connect.</p>
           <div class="chips"><span class="chip hot">OpenAI API</span><span class="chip">Claude API</span><span class="chip">Google Gemini</span><span class="chip">LangChain</span><span class="chip">Hugging Face</span><span class="chip">Prompt Engineering</span><span class="chip">RAG</span></div>
         </div>
@@ -1203,7 +1252,7 @@ PROJECTS_BODY = """
       <article class="proj" data-cat="live" data-proj="sprintsignal"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core"></span><span class="orb o1"></span><span class="orb o2"></span></div></div><div class="proj-body"><span class="num">No. 06 · Live · v2.0.0</span><h3>SprintSignal</h3><p>Startup GTM and AI-visibility audit — citation tracking, competitor comparison, outbound templates, design-partner CRM and an eval runner. As AI assistants become the front door to the internet, startups need to know whether those assistants can see them, cite them and trust them. SprintSignal measures exactly that, and tells the team what to fix first.</p><div class="tags"><span class="tag">GTM</span><span class="tag">AI Visibility</span><span class="tag">Agent Trust</span></div><div class="links"><a href="https://sprintsignal.vercel.app" target="_blank" rel="noopener">Open live ↗</a><a href="#" data-detail-link="sprintsignal">Details →</a></div></div></article>
       <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-visual" aria-hidden="true"><div class="viz viz-code"><span class="cl" style="--w:78%"></span><span class="cl" style="--w:58%"></span><span class="cl" style="--w:70%"></span><span class="cl" style="--w:48%"></span><span class="cl" style="--w:64%"></span><span class="caret"></span></div></div><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="wisage"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">Learn</span><span class="orb o1"></span><span class="orb o2"></span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant built on Gemini 2.5 Flash. Students don't need another chatbot — they need exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering for maths and diagrams, flashcards and audio for revision. Wisage puts all of it in one place, on Firebase.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="/videos#wisage-film">Watch film ↗</a><a href="#" data-detail-link="wisage">Details →</a></div></div></article>
-      <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">138</span><span class="orb o1"></span><span class="orb o2"></span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>Build-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
+      <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-visual" aria-hidden="true"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">138</span><span class="orb o1"></span><span class="orb o2"></span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>BUILD-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-visual" aria-hidden="true"><div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div></div><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
     </div>
     <p class="empty-note" id="noResults">No projects match that search. Try a different word, or clear the search.</p>
@@ -1214,8 +1263,8 @@ PROJECTS_BODY = """
       <p class="eyebrow">One line, six movements</p>
       <h2>Why six products,<br><em>not one?</em></h2>
       <p>Because the problems are connected. A logistics company that uses LRLink to prove its receivables also files export paperwork in ExportDoc Copilot — and the score from one feeds the other. A family protected by RakshaVaani is the same family that pays the cloud bill BillShield watches. Each product is useful alone; together they are a product line, built the way a watchmaker builds a movement — one part at a time, every part accountable.</p>
-      <p>The earlier builds are the practice pieces: Wisage AI, Build-IEN and Decision Making AI are where the AI patterns were learned. The Night Shift crew is where the agent patterns were proven under a deadline. Everything on this page is a step in the same direction.</p>
-      <div class="cta-row"><a class="cta primary" href="/videos">Videos &amp; live demos</a><a class="cta" href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a></div>
+      <p>The earlier builds are the practice pieces: Wisage AI, BUILD-IEN and Decision Making AI are where the AI patterns were learned. The Night Shift crew is where the agent patterns were proven under a deadline. Everything on this page is a step in the same direction.</p>
+      <div class="cta-row"><a class="cta primary" href="/videos">Videos &amp; live demos</a><a class="cta" href="/ventures">Founder ventures</a><a class="cta" href="https://github.com/Saque6666" target="_blank" rel="noopener">GitHub ↗</a></div>
     </div>
     <div class="anim-stage reveal" aria-hidden="true">
       <div class="viz viz-nodes"><span class="link l1"></span><span class="link l2"></span><span class="link l3"></span><span class="link l4"></span><span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span><span class="node n5"></span><span class="node n6"></span></div>
@@ -1235,6 +1284,109 @@ PROJECTS_BODY = """
 PAGES["projects"] = page("projects", "Projects — Mohammed Saque N",
                          "All 10 projects: six live AI products, three earlier AI builds, and the Night Shift agent crew.",
                          "Projects", PROJECTS_BODY, watch=True, watch_mode="bg")
+
+
+# ---------------- Ventures (Founder) ----------------
+VENTURES_BODY = """
+<main>
+  <section class="page-hero"><div class="wrap"><div class="col">
+    <p class="eyebrow reveal">Founder · Ventures</p>
+    <h1 class="reveal">Founder of three<span class="thin">platforms.</span></h1>
+    <div class="rule reveal"></div>
+    <p class="lede reveal">Mohammed Saque N is the Founder of Wisage AI, Quetra and BUILD-IEN — three platforms, one direction: learning, community and career clarity, built for students everywhere.</p>
+  </div></div></section>
+
+  <section class="page-section"><div class="wrap">
+    <article class="venture" id="wisage-ai">
+      <div class="venture-head reveal">
+        <p class="eyebrow">Venture 01 · Founder — Wisage AI</p>
+        <h2>Wisage AI</h2>
+        <p class="tagline">Learn for your exams. Understand for the real world.</p>
+        <p>Wisage AI is an AI-powered academic learning platform for university students. It connects syllabus-based exam preparation with conceptual understanding and practical, real-world application — so students stop memorising answers they do not understand and start learning in a way that lasts beyond the exam hall.</p>
+        <p>Built around the formats students actually face: Anna University Semester V, Database Management Systems, Normalization — in the 2-mark, 5-mark and 16-mark formats. Pre-launch now, with an early-access waitlist.</p>
+        <div class="cta-row"><a class="cta primary" href="/videos#wisage-film">Watch the Wisage film</a><a class="cta" href="/videos">Videos &amp; demos</a></div>
+      </div>
+      <div class="carousel reveal" aria-label="Wisage AI images">
+        <figure><img src="/assets/images/ventures/wisage-1.webp" alt="Wisage AI — a student studying DBMS Normalization on the glowing Wisage dashboard at night" loading="lazy"><figcaption>Syllabus first — the Wisage dashboard turns the DBMS Normalization syllabus into a plan.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/wisage-2.webp" alt="Wisage AI — learning interface showing Normalization to 3NF, flashcards and 2, 5 and 16-mark question formats" loading="lazy"><figcaption>Understand, don't memorise — concepts, flashcards and the 2, 5 and 16-mark formats in one place.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/wisage-3.webp" alt="Wisage AI — a student confidently answering exam questions with glowing practice progress" loading="lazy"><figcaption>Practice that proves it — revision and progress that carry into the exam hall.</figcaption></figure>
+      </div>
+      <h3 class="venture-sub">What Wisage does</h3>
+      <div class="pillars">
+        <div class="pillar"><b>Academic understanding</b><p>Syllabus-based learning that explains the concept — Normalization, step by step — instead of handing over an answer to copy.</p></div>
+        <div class="pillar"><b>Exam formats</b><p>2-mark, 5-mark and 16-mark questions, practised in the exact formats the university sets.</p></div>
+        <div class="pillar"><b>Practical application</b><p>Concepts tied to real-world use, so the learning survives after the exam is over.</p></div>
+        <div class="pillar"><b>Learning space</b><p>A space that keeps going — revision, notes and progress beyond a single paper.</p></div>
+      </div>
+    </article>
+
+    <article class="venture" id="quetra">
+      <div class="venture-head reveal">
+        <p class="eyebrow">Venture 02 · Founder — Quetra</p>
+        <h2>Quetra</h2>
+        <p class="tagline">Learn beyond boundaries.</p>
+        <p>Quetra is a cross-college student community platform — not just another social network, and not another college communication app. Its central message is simple: <b>your college shouldn't limit the people you learn, build and grow with.</b></p>
+        <p>Most learning, discussion and connection stays inside one college. Quetra brings students together across colleges through shared interests, domains and ambitions — so the person asking the same question, learning the same skill or chasing the same goal is no longer a stranger on another campus.</p>
+        <p class="form-note">The Quetra introduction film is in production and is not published yet — no video is claimed here.</p>
+      </div>
+      <div class="carousel reveal" aria-label="Quetra images">
+        <figure><img src="/assets/images/ventures/quetra-1.webp" alt="Quetra — a glowing network connecting many college campuses across a dark map" loading="lazy"><figcaption>Disconnected campuses, connected — one community across colleges.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/quetra-2.webp" alt="Quetra — app interface with student profiles from different colleges and domain chips for Technology, Medicine, Business, Science and Design" loading="lazy"><figcaption>Discover your domain — Technology, Medicine, Business, Science, Design.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/quetra-3.webp" alt="Quetra — students from different colleges collaborating on a project, discussing how to deploy a first machine learning model" loading="lazy"><figcaption>Build together — ask, share, learn, and collaborate across colleges.</figcaption></figure>
+      </div>
+      <h3 class="venture-sub">How Quetra works</h3>
+      <div class="pillars">
+        <div class="pillar"><b>Discover your domain</b><p>Explore communities around the fields you care about — Technology, Medicine, Business, Science, Design and more.</p></div>
+        <div class="pillar"><b>Connect with students</b><p>Connect with students from different colleges who share your interests, learning goals and professional ambitions.</p></div>
+        <div class="pillar"><b>Share and learn</b><p>Ask questions, share knowledge, exchange resources and discuss real-world challenges — for example, “How do I deploy my first machine learning model?” — and learn from people exploring the same field.</p></div>
+        <div class="pillar"><b>Build together</b><p>Move beyond individual learning: discover opportunities to collaborate, build projects and develop meaningful connections.</p></div>
+      </div>
+      <p style="margin-top:18px;line-height:1.7;color:#d8d0bf">The bigger vision: a world where students learn beyond institutional boundaries, connect with experienced professionals, and access a wider ecosystem of knowledge and opportunities — because meaningful learning shouldn't depend on which college you attend or where you come from.</p>
+    </article>
+
+    <article class="venture" id="build-ien">
+      <div class="venture-head reveal">
+        <p class="eyebrow">Venture 03 · Founder — BUILD-IEN</p>
+        <h2>BUILD-IEN</h2>
+        <p class="tagline">From Zero Clarity to Unstoppable Direction.</p>
+        <p>BUILD-IEN is a Career Intelligence and Discovery Platform. It helps people understand themselves, discover career possibilities, experiment with different professional paths, and build a direction for their future.</p>
+        <p>The central idea: <b>people shouldn't have to spend years studying or working in a career just to discover that it was never right for them.</b> BUILD-IEN helps them discover, understand and experience possibilities before making life-changing decisions. It grew from the earlier BUILD-IEN career-intelligence build — comparing careers across 138 countries with the Claude-powered agent “Nen” — into a full intelligence platform.</p>
+      </div>
+      <div class="carousel reveal" aria-label="BUILD-IEN images">
+        <figure><img src="/assets/images/ventures/buildien-1.webp" alt="BUILD-IEN — a young person at a crossroads of glowing golden career paths branching into many professions" loading="lazy"><figcaption>Zero clarity, many paths — BUILD-IEN maps the possibilities before you choose.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/buildien-2.webp" alt="BUILD-IEN — a student trying a career experiment, building a small AI app with a glowing model-training dashboard" loading="lazy"><figcaption>Try before you commit — experiment with a career before choosing it.</figcaption></figure>
+        <figure><img src="/assets/images/ventures/buildien-3.webp" alt="BUILD-IEN — glowing personalised career roadmap and knowledge graph connecting skills, projects, experiences and opportunities" loading="lazy"><figcaption>Your direction, mapped — skills, projects, experiences and opportunities, connected.</figcaption></figure>
+      </div>
+      <h3 class="venture-sub">The five core pillars</h3>
+      <div class="pillars">
+        <div class="pillar"><b>01 · Intelligence</b><p>Understand the individual through structured assessments, interests, strengths, preferences, skills and aspirations — a meaningful personal capability profile.</p></div>
+        <div class="pillar"><b>02 · Explore</b><p>Discover careers, industries, professional roles, emerging opportunities and unconventional paths — a map of possibilities.</p></div>
+        <div class="pillar"><b>03 · Roadmaps</b><p>Convert career ambitions into actionable learning and execution plans — a personalised development journey.</p></div>
+        <div class="pillar"><b>04 · Future Skills</b><p>Understand emerging technologies, changing industry requirements and the capabilities future opportunities will need — future-oriented skill intelligence.</p></div>
+        <div class="pillar"><b>05 · Community &amp; Resources</b><p>Connect with people, discover useful resources, exchange experiences and learn from those already working in different fields — a support network for growth.</p></div>
+      </div>
+      <h3 class="venture-sub">Try before you commit</h3>
+      <p style="line-height:1.7;color:#d8d0bf">The most important differentiator. A conventional platform lists roles; BUILD-IEN lets you experience them. A student interested in Artificial Intelligence can try: <b>AI Engineer</b> — build an AI-powered application; <b>ML Engineer</b> — train and evaluate a model; <b>Data Scientist</b> — investigate a dataset; <b>AI Researcher</b> — explore a research problem. After experimenting, you know which activities genuinely interest you — more valuable than any recommendation.</p>
+      <h3 class="venture-sub">The BUILD-IEN journey</h3>
+      <ol class="journey">
+        <li><b>Enter BUILD-IEN</b> — explain your situation, interests, uncertainties and ambitions.</li>
+        <li><b>Build personal intelligence</b> — a structured profile from assessments and your own evidence.</li>
+        <li><b>Discover possibilities</b> — the intelligence engine identifies relevant and alternative career directions.</li>
+        <li><b>Investigate careers</b> — actual responsibilities, required skills, industries, opportunities and trajectories.</li>
+        <li><b>Experiment</b> — practical simulations, challenges and miniature projects.</li>
+        <li><b>Choose a direction</b> — compare experiences and make a more informed decision.</li>
+        <li><b>Execute</b> — a personalised roadmap, with progress tracked.</li>
+      </ol>
+      <h3 class="venture-sub">The intelligence behind BUILD-IEN</h3>
+      <p style="line-height:1.7;color:#d8d0bf">Not static pages with a chatbot attached — a proper intelligence architecture: User Intelligence Engine, Career Knowledge Graph, Recommendation Engine, Experience Engine, Roadmap Engine and Future Skills Intelligence. The Career Knowledge Graph is the core — mapping careers, industries, roles and skills, and connecting what someone knows, enjoys, can learn and could become: Skills → Projects → Experiences → Opportunities.</p>
+      <p style="margin-top:12px;line-height:1.7;color:#d8d0bf">BUILD-IEN answers three questions: <b>Who am I?</b> — understand your capabilities, interests and potential. <b>What can I become?</b> — discover opportunities and possibilities. <b>How do I get there?</b> — experiment, choose, and execute. It is built first as a <b>Career Intelligence Platform</b>, with the architecture designed so a wider Human Potential Intelligence Platform remains possible. For school and college students, graduates, professionals considering a transition, and founders exploring new domains.</p>
+    </article>
+  </div></section>
+</main>
+"""
+PAGES["ventures"] = page("ventures", "Ventures — Founder of Wisage AI, Quetra & BUILD-IEN",
+                         "Founder of Wisage AI, Quetra and BUILD-IEN — three platforms for learning, community and career clarity.",
+                         "Ventures", VENTURES_BODY, watch=True, watch_mode="bg")
 
 # ---------------- Experience ----------------
 EXP_BODY = """
@@ -1711,7 +1863,7 @@ RESUME_BODY = """
     <table class="resume-table">
     <tr><th>Live × 6</th><td><b>RakshaVaani</b> (voice-scam shield), <b>LRLink</b> (logistics + verified receivable), <b>ExportDoc Copilot</b>, <b>RightsRail</b> (royalties/metadata), <b>BillShield</b> (cloud bill waste), <b>SprintSignal</b> (GTM &amp; AI-visibility audit) — all live on Vercel.</td></tr>
     <tr><th>Hackathon</th><td><b>Dependency Night Watch + Tech-Debt Crew</b> — WeMakeDevs Night Shift, Dec 2026. Multi-agent system on Omega (Scout/Fixer/Auditor/Reporter), Tirion + SonarQube gate passed, 0 open issues, 6-hour autonomous run. Certificate of Participation, 24 Dec 2026.</td></tr>
-    <tr><th>Earlier</th><td><b>Wisage AI</b> — AI academic learning assistant (Gemini 2.5 Flash; 2/5/16-mark formats; KaTeX/Mermaid/flashcards/audio; Firebase). <b>Build-IEN</b> — AI career intelligence, Claude agent “Nen”, 138 countries, 20+ industries, 1000+ roles. <b>Decision Making AI</b> — LangChain multi-step prompt chaining, OpenAI.</td></tr></table>
+    <tr><th>Earlier</th><td><b>Wisage AI</b> — AI academic learning assistant (Gemini 2.5 Flash; 2/5/16-mark formats; KaTeX/Mermaid/flashcards/audio; Firebase). <b>BUILD-IEN</b> — AI career intelligence, Claude agent “Nen”, 138 countries, 20+ industries, 1000+ roles. <b>Decision Making AI</b> — LangChain multi-step prompt chaining, OpenAI.</td></tr></table>
     <h2 style="margin-top:34px">Research</h2>
     <table class="resume-table"><tr><th>ICMMCS 2027</th><td>“A Reliability-Based Mathematical Framework for Patient-Specific Chemotherapy Selection Under Cardiotoxicity Constraints” — Paper ID 30, accepted for Springer Lecture Notes in Networks and Systems. Co-authors: Abdulla I, Naresh Kanna K, Mukesh Kannan Vm, Vignesh K, Umair Ahamed A. Registration pending organiser confirmation.</td></tr></table>
     <h2 style="margin-top:34px">Awards &amp; experience</h2>
@@ -1816,7 +1968,7 @@ var PROJECTS = {
     tags: ['Applied AI', 'Education', 'Gemini'],
     honest: '',
     links: [['Watch film ↗', '/videos#wisage-film']] },
-  buildien: { kicker: 'Earlier build', title: 'Build-IEN',
+  buildien: { kicker: 'Earlier build', title: 'BUILD-IEN',
     body: 'AI career intelligence guided by the Claude-powered agent “Nen”: 138 countries, 20+ industries, 1000+ roles. Choosing a career means comparing all of that — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.',
     tags: ['Career AI', 'Claude', 'Full-Stack'],
     honest: '',
@@ -2066,7 +2218,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2127,7 +2279,7 @@ def main():
         "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;var u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(function(res){if(res.ok){var copy=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,copy);}).catch(function(){});}return res;}).catch(function(){return caches.match(e.request).then(function(r){return r||caches.match('/');});}));});\n")
     (ROOT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\nSitemap: https://mohammed-saque-n-portfolio.vercel.app/sitemap.xml\n")
-    routes = ["", "about", "skills", "projects", "experience", "research",
+    routes = ["", "about", "skills", "projects", "ventures", "experience", "research",
               "videos", "success", "contact", "privacy", "terms", "resume"]
     base = "https://mohammed-saque-n-portfolio.vercel.app"
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -2148,8 +2300,8 @@ def main():
         "two-tone bracelet). Scroll disassembles it piece by piece with part labels; "
         "exploded-view slider; drag-to-rotate. No scroll/cinematic button, no ship, "
         "no aeroplane, no other 3D objects.\n\n"
-        "Pages: Home, About, Skills, Projects, Experience, Research, Videos & Demos, "
-        "Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored "
+        "Pages: Home, About, Skills, Projects, Ventures (Founder), Experience, Research, "
+        "Videos & Demos, Success, Contact, Privacy, Terms, Résumé (print-friendly). Three.js is vendored "
         "locally in `assets/vendor/three.min.js` — no CDN at runtime.\n\n"
         "Deployment note (25 Dec 2026): the Vercel connector CLI caps a single argument "
         "at ~128 KB, so the 865 KB vendored Three.js file cannot be pushed through "
