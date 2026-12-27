@@ -9,7 +9,7 @@ var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var stage=document.getElementById('stage');
 var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';
 var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';
-var PAGE_WATCH={home:{x:1.1,y:0,scale:1,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};
+var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};
 var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;
 function stageSize(){return{w:innerWidth,h:innerHeight};}
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -442,7 +442,12 @@ function frame(){
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.position.z+=pageWatch.camZ;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
-    stage.style.opacity=bg?(bandInView?0.95:(pageMotion==='ventures'?0.3:0.45)):String(Math.max(0.62,1-0.3*e));
+    var nextEl=document.querySelector('.next-page');var nextInView=false;
+    if(nextEl){var nr=nextEl.getBoundingClientRect();nextInView=nr.top<innerHeight*0.98&&nr.bottom>0;}
+    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(nextInView?0:Math.max(0.62,1-0.3*e));
+    var curOp=(typeof stage._op==='number')?stage._op:targetOp;
+    stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*5);
+    stage.style.opacity=String(stage._op);
     renderer.render(scene,camera);
     var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;
     var _lw=innerWidth,_lh=innerHeight;

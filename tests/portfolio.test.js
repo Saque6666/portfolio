@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=128'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=129'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v22'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v22'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=135'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=136'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -366,8 +366,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=128'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v21'), 'service worker cache must be v13');
+  assert.ok(home.includes('watch.js?v=129'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v22'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -965,7 +965,7 @@ test('visible watch moment per subpage + no debris in gaps 28 Dec: every subpage
   assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
   assert.ok(watch.includes('Math.max(pageWatch.explodeCap,0.35)'), 'gentle profiles must open enough to be seen inside the band');
   assert.ok(watch.includes("if(bg&&!bandInView){targetX=3.4;targetY=0;}"), 'watch must park in the right margin, calm, outside the band');
-  assert.ok(watch.includes("stage.style.opacity=bg?(bandInView?0.95:"), 'stage must go full opacity inside the band');
+  assert.ok(watch.includes("bandInView&&!nextInView?0.95:0"), 'stage must go full opacity only inside the band and before the Next card enters');
   assert.ok(watch.includes('*(1-e*0.2)*'), 'Home watch must shrink more as it opens so exploded parts stay coherent');
   assert.ok(css.includes('.watch-band{min-height:92svh'), 'watch band must be a tall card-free section');
   assert.ok(css.includes('.watch-band-inner{position:absolute'), 'band caption must sit over the empty band');
@@ -1090,6 +1090,60 @@ test('clean background behind text + deeper 3D cards + distinct watch motion per
   assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
   assert.ok(!css.includes('translateZ('), 'translateZ must stay gone from CSS');
   assert.ok(!css.includes('will-change:transform'), 'will-change:transform must stay gone');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('truly flat secondary cards + watch containment 28 Dec: 3D only on flagship moments, watch never overlaps a card edge', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // Fault 1 (real-browser check 03:06 IST): the restraint block only
+  // flattened the SHADOW of secondary cards -- their gold-gradient
+  // frosted fill, blur and embossed treatment stayed, so Skills
+  // "Concepts" / "Courses", Ventures "How Quetra works" / "What Wisage
+  // does" pillars, Home secondary panels all still read as bevelled
+  // 3D. Ace: 3D ONLY on the Home hero, the six product cards, and the
+  // Ventures hero/cards. The new flat block, last in the generator,
+  // strips gradient, blur, bevel, shadow, lift and tilt from every
+  // secondary surface.
+  assert.ok(gen.includes('CSS_FLAT2'), 'build.py must carry the truly-flat secondary-cards block');
+  assert.ok(gen.indexOf('CSS_FLAT2') > gen.indexOf('CSS_RESTRAINT'), 'flat block must be defined after the restraint block');
+  assert.ok(gen.includes("+ CSS_RESTRAINT + CSS_FLAT2"), 'flat block must be concatenated last so it wins');
+  const flatRule = '.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}';
+  assert.ok(css.includes(flatRule), 'secondary cards must be truly flat: solid dark fill, no gradient, no shadow, no blur, thin gold hairline only');
+  assert.ok(!flatRule.includes('.product'), 'the six Home product cards must NOT be in the flat list');
+  assert.ok(!flatRule.includes('.venture-head'), 'the Ventures hero card must NOT be in the flat list');
+  assert.ok(!flatRule.includes('.hero .col'), 'the Home hero panel must NOT be in the flat list');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture .pillar{background:#0b0b0e;background-image:none;box-shadow:none;'), 'Ventures pillars ("How Quetra works", "What Wisage does", BUILD-IEN journey) must be flat, beating the earlier 3D re-assert at higher specificity');
+  assert.ok(css.includes('body[data-motion="skills"] .page-hero .col'), 'non-Ventures subpage hero panels must be flat too');
+  assert.ok(!css.includes('body[data-motion="ventures"] .page-hero .col{background:#0b0b0e'), 'the Ventures hero panel must NOT be flattened');
+  assert.ok(css.includes('.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none;box-shadow:none}'), 'secondary cards must not lift or tilt on hover');
+  // Flagship moments keep their real 3D depth.
+  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship 3D bevel string must still exist for hero / product / venture-head');
+  assert.ok(css.lastIndexOf('body[data-motion="ventures"] .venture .pillar{background:#0b0b0e') > css.indexOf('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar'), 'the flat pillar rule must come after the flagship 3D rule so flat wins for pillars');
+  // Fault 2 (same check): watch strap/fragments still overlapped card
+  // edges and gaps -- Skills strap smear over the Projects card below
+  // the band, floating strap segments, Ventures arc in the hero-to-
+  // Wisage gap, ghost face between the Quetra carousel and "How Quetra
+  // works", Home fragments behind the hero card edge and strap tip over
+  // the Next card. Fix: the stage is visible ONLY inside its own
+  // moment -- subpages only while the band is in view and the Next
+  // card has not entered; Home only until the Next card enters -- and
+  // it fades (smoothed) rather than pops.
+  assert.ok(gen.includes('WATCH_CONTAIN'), 'build.py must carry the watch-containment patch');
+  assert.ok(gen.indexOf('WATCH_CONTAIN') > gen.indexOf('WATCH_BAND'), 'containment patch must be applied after the watch-band patch');
+  assert.ok(watch.includes("document.querySelector('.next-page')"), 'watch must find the Next card to fade out before it');
+  assert.ok(watch.includes('nextInView'), 'watch must track whether the Next card is in view');
+  assert.ok(watch.includes('bandInView&&!nextInView?0.95:0'), 'subpage stage must be visible only inside the band and before the Next card');
+  assert.ok(watch.includes('(nextInView?0:Math.max(0.62,1-0.3*e))'), 'Home stage must fade out when the Next card enters');
+  assert.ok(watch.includes('stage._op'), 'stage opacity must be smoothed so the watch dissolves rather than pops');
+  assert.ok(watch.includes('home:{x:2.0,y:0,scale:0.95,'), 'Home watch must sit further right and slightly smaller so it clears the hero card whole instead of peeking as fragments');
+  // Earlier pinned fixes survive.
+  assert.ok(watch.includes('bandInView'), 'band gating must survive');
+  assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
+  assert.ok(watch.includes("if(bg&&!bandInView){targetX=3.4;targetY=0;}"), 'watch must still park in the right margin outside the band');
+  assert.ok(css.includes('backdrop-filter:blur(28px)'), 'clean 28px card blur must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

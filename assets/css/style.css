@@ -1464,3 +1464,27 @@ body[data-motion="about"] .page-hero h1,body[data-motion="skills"] .page-hero h1
 .product:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
 body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
 @media (prefers-reduced-motion:reduce){.hero .cta:hover,.hero .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .cta.primary:hover,.product:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none}}
+/* ---- truly flat secondary cards (28 Dec 2026, additive only) ----
+   Real-browser check 03:06 IST: the restraint block only flattened the
+   SHADOW of secondary cards -- their gold-gradient frosted fill, blur and
+   rounded embossed treatment stayed, so Skills "Concepts" / "Courses",
+   Ventures "How Quetra works" / "What Wisage does" pillars, Home "How it
+   works" and product-adjacent secondary cards still read as bevelled 3D,
+   same as the flagship moments. Ace's direction: 3D ONLY on the Home
+   hero, the six Home product cards, and the Ventures hero and venture
+   cards. So this block, last in the generator so it wins and a rebuild
+   cannot revert it, strips EVERYTHING 3D from every secondary surface:
+   no gradient, no blur, no bevel, no emboss, no shadow, no lift, no
+   tilt, no glow -- a truly flat near-solid dark fill with a thin gold
+   hairline border only. The contrast between the flagship 3D moments
+   and the quiet flat sections is now obvious. Flagship surfaces are
+   NOT in the flat list: Home hero panel, the six .product cards,
+   Ventures .venture-head and the Ventures hero panel keep their 3D
+   depth (re-asserted below where the flat rule would otherwise catch
+   them). No content, wording, BUILD-IEN spelling, pages, order,
+   palette or padding changes; the watch band and the watch-behind-glass
+   layering are untouched. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="ventures"] .venture .pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none;box-shadow:none}

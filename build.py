@@ -372,7 +372,7 @@ WATCH_PERPAGE = [
     ("var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';",
      "var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';\n"
      "var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';\n"
-     "var PAGE_WATCH={home:{x:1.1,y:0,scale:1,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
+     "var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
      "var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;"),
     ("gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});",
      "gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4)*pageWatch.gear;});"),
@@ -442,6 +442,43 @@ WATCH_BAND = [
 ]
 for _old, _new in WATCH_BAND:
     assert _old in WATCH_JS, "watch band target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
+# Watch containment (28 Dec 2026): the band fixed the motion being
+# invisible, but the watch still leaks out of it. Real-browser check
+# 03:06 IST: on Skills the lower strap tip is a blurred smear over the
+# top of the Projects (Next) card below the Movement band, and the top
+# strap links read as separated floating segments; on Ventures a gold/
+# dark arc peeks into the hero-to-Wisage gap and a ghostly face shows
+# in the gap between the Quetra carousel and "How Quetra works"; on
+# Home only fragments peek from behind the hero card's right edge and
+# the lower strap tip overlaps the Next card at the foot. Root cause:
+# outside the band the stage still renders at 0.3-0.45 opacity, parked
+# at x 3.4 in the right margin -- a big watch whose strap still reaches
+# into card areas and gaps -- and on Home the stage never fades, so the
+# strap tip is still on screen when the Next card scrolls up. Fix, JS
+# only: the stage is VISIBLE only inside its own moment -- on subpages
+# only while the watch-band is in view and the Next card has not
+# entered yet; on Home only until the Next card enters. Everywhere
+# else the stage fades to opacity 0 (smoothed, so it dissolves rather
+# than pops), so no strap, arc or face can ever overlap a card edge, a
+# gap or a following card. The Home watch also moves further right
+# (home profile x 1.1 -> 2.0, scale 1 -> 0.95, in WATCH_PERPAGE above)
+# so at the hero it sits whole in the right gap instead of peeking as
+# fragments from behind the hero card's right edge. The band motion
+# itself is untouched: inside the band the watch still performs that
+# page's own profile at full opacity.
+WATCH_CONTAIN = [
+    ("    stage.style.opacity=bg?(bandInView?0.95:(pageMotion==='ventures'?0.3:0.45)):String(Math.max(0.62,1-0.3*e));",
+     "    var nextEl=document.querySelector('.next-page');var nextInView=false;\n"
+     "    if(nextEl){var nr=nextEl.getBoundingClientRect();nextInView=nr.top<innerHeight*0.98&&nr.bottom>0;}\n"
+     "    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(nextInView?0:Math.max(0.62,1-0.3*e));\n"
+     "    var curOp=(typeof stage._op==='number')?stage._op:targetOp;\n"
+     "    stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*5);\n"
+     "    stage.style.opacity=String(stage._op);"),
+]
+for _old, _new in WATCH_CONTAIN:
+    assert _old in WATCH_JS, "watch containment target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
 THREE_LOADER = (
@@ -1577,6 +1614,32 @@ body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .v
 @media (prefers-reduced-motion:reduce){.hero .cta:hover,.hero .cta.primary:hover,body[data-motion="ventures"] .cta:hover,body[data-motion="ventures"] .cta.primary:hover,.product:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none}}
 """
 
+CSS_FLAT2 = """/* ---- truly flat secondary cards (28 Dec 2026, additive only) ----
+   Real-browser check 03:06 IST: the restraint block only flattened the
+   SHADOW of secondary cards -- their gold-gradient frosted fill, blur and
+   rounded embossed treatment stayed, so Skills "Concepts" / "Courses",
+   Ventures "How Quetra works" / "What Wisage does" pillars, Home "How it
+   works" and product-adjacent secondary cards still read as bevelled 3D,
+   same as the flagship moments. Ace's direction: 3D ONLY on the Home
+   hero, the six Home product cards, and the Ventures hero and venture
+   cards. So this block, last in the generator so it wins and a rebuild
+   cannot revert it, strips EVERYTHING 3D from every secondary surface:
+   no gradient, no blur, no bevel, no emboss, no shadow, no lift, no
+   tilt, no glow -- a truly flat near-solid dark fill with a thin gold
+   hairline border only. The contrast between the flagship 3D moments
+   and the quiet flat sections is now obvious. Flagship surfaces are
+   NOT in the flat list: Home hero panel, the six .product cards,
+   Ventures .venture-head and the Ventures hero panel keep their 3D
+   depth (re-asserted below where the flat rule would otherwise catch
+   them). No content, wording, BUILD-IEN spelling, pages, order,
+   palette or padding changes; the watch band and the watch-behind-glass
+   layering are untouched. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="ventures"] .venture .pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none;box-shadow:none}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1834,7 +1897,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=128" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=129" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1881,7 +1944,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=135">
+<link rel="stylesheet" href="/assets/css/style.css?v=136">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3183,7 +3246,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3236,7 +3299,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v21';\n"
+        "const CACHE='saque-portfolio-v22';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
