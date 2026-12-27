@@ -661,6 +661,7 @@ h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
 .founder-strip h3{font-family:"Cinzel",Georgia,serif;font-size:26px;font-weight:600;margin:6px 0 10px;text-shadow:0 0 30px rgba(201,164,92,.35)}
 .founder-strip p{color:#d8d0bf;line-height:1.65;font-size:15px}
 .founder-strip .cta-row{margin-top:18px}
+.founder-strip p+p{margin-top:10px}
 .venture{margin-bottom:64px}
 .venture-head{border:1px solid rgba(201,164,92,.45);border-radius:18px;padding:30px 32px;background:linear-gradient(180deg,rgba(217,184,119,.14),rgba(178,140,70,.05));box-shadow:0 0 52px rgba(201,164,92,.16)}
 .venture-head h2{margin-bottom:8px}
@@ -688,6 +689,24 @@ body[data-motion="ventures"] .venture-head{animation:floatGlow 7s ease-in-out in
 @media (prefers-reduced-motion:reduce){
   body[data-motion="ventures"] .venture-head{animation:none}
 }
+/* ---- Ventures fixes (27 Dec 2026, additive only, Ventures-scoped) ----
+   Watch: dimmed to a faint background (opacity .30) and every Ventures
+   content surface made near-opaque, so the watch can never sit over
+   text or clip a carousel. First paint: the intro veil lifts in
+   0.45s instead of 1.15s and the hero entrance starts at once — the
+   animations are kept, only faster. Nothing on any other page changes. */
+body[data-motion="ventures"] #stage{opacity:.30}
+body[data-motion="ventures"] .page-hero .col{background:rgba(8,8,10,.94)}
+body[data-motion="ventures"] .venture-head{background:linear-gradient(180deg,rgba(26,21,14,.95),rgba(10,10,13,.93))}
+body[data-motion="ventures"] .venture .pillar{background:rgba(13,13,16,.94)}
+body[data-motion="ventures"] .venture p,body[data-motion="ventures"] .venture li,body[data-motion="ventures"] .carousel figcaption{text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.7)}
+body[data-motion="ventures"]::before{animation-duration:.45s;animation-delay:0s}
+body[data-motion="ventures"] nav{animation-delay:0s}
+body[data-motion="ventures"] .eyebrow{animation-delay:.05s}
+body[data-motion="ventures"] .page-hero h1{animation-duration:.7s;animation-delay:0s}
+body[data-motion="ventures"] .page-hero .rule{animation-delay:.15s}
+body[data-motion="ventures"] .page-hero .reveal.in{animation-duration:.5s}
+body[data-motion="ventures"] .page-hero .reveal{transition-duration:.45s}
 """
 
 CSS_EXPAND = """/* ---- expanded subpages (25 Dec 2026, additive only) ----
@@ -926,7 +945,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=120" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=121" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -962,7 +981,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=120">
+<link rel="stylesheet" href="/assets/css/style.css?v=121">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -971,7 +990,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=120" defer></script>
+<script src="/assets/js/main.js?v=121" defer></script>
 {scripts}
 </body>
 </html>
@@ -1099,6 +1118,10 @@ ABOUT_BODY = """
       <div class="viz viz-flow"><span class="track"><i></i></span><span class="track"><i></i></span><span class="track"><i></i></span></div>
       <p class="anim-cap">2024 → 2028 — study, first builds, selection, research, live products.</p>
     </div>
+  </div></section>
+
+  <section class="page-section"><div class="wrap">
+    <div class="founder-strip reveal"><p class="eyebrow">Founder</p><h3>Founder of Wisage AI, Quetra &amp; BUILD-IEN</h3><p>Three platforms, one direction — learning, community and career clarity, built for students everywhere.</p><p><b>Wisage AI</b> — AI-powered academic learning platform. “Learn for your exams. Understand for the real world.”</p><p><b>Quetra</b> — cross-college student community platform. “Learn beyond boundaries.”</p><p><b>BUILD-IEN</b> — Career Intelligence and Discovery Platform. “From Zero Clarity to Unstoppable Direction.”</p><div class="cta-row"><a class="cta primary" href="/ventures">See the ventures</a></div></div>
   </div></section>
 
   <section class="page-section"><div class="wrap split">

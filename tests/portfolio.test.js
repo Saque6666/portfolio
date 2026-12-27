@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=120'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=121'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -294,8 +294,8 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v6');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=120'), 'stylesheet must be cache-busted with ?v=120');
-  assert.ok(all.includes('main.js?v=120'), 'main.js must be cache-busted with ?v=120');
+  assert.ok(all.includes('style.css?v=121'), 'stylesheet must be cache-busted with ?v=121');
+  assert.ok(all.includes('main.js?v=121'), 'main.js must be cache-busted with ?v=121');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -355,7 +355,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=120'), 'watch.js must be cache-busted with ?v=120');
+  assert.ok(home.includes('watch.js?v=121'), 'watch.js must be cache-busted with ?v=121');
   assert.ok(read('sw.js').includes('saque-portfolio-v9'), 'service worker cache must be v7');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
@@ -421,4 +421,37 @@ test('no wrong BUILD-IEN spelling in source', () => {
   const src = read('build.py');
   assert.ok(!/Build-In|Build In|BUILD-IN/.test(src), 'wrong BUILD-IEN spelling in build.py');
   assert.ok(!/Build-IEN/.test(src), 'mixed-case Build-IEN must be normalised to BUILD-IEN in build.py');
+});
+
+test('About page: Founder of Wisage AI, Quetra and BUILD-IEN', () => {
+  const html = read('about.html');
+  assert.ok(html.includes('Founder of Wisage AI, Quetra'), 'about founder headline missing');
+  assert.ok(html.includes('BUILD-IEN'), 'about must name BUILD-IEN');
+  assert.ok(!/Build-In|Build In|BUILD-IN/.test(html), 'wrong BUILD-IEN spelling on About page');
+  assert.ok(html.includes('AI-powered academic learning platform'), 'about Wisage line missing');
+  assert.ok(html.includes('Learn for your exams. Understand for the real world.'), 'about Wisage tagline missing');
+  assert.ok(html.includes('cross-college student community platform'), 'about Quetra line missing');
+  assert.ok(html.includes('Learn beyond boundaries.'), 'about Quetra tagline missing');
+  assert.ok(html.includes('Career Intelligence and Discovery Platform'), 'about BUILD-IEN line missing');
+  assert.ok(html.includes('From Zero Clarity to Unstoppable Direction'), 'about BUILD-IEN tagline missing');
+  assert.ok(html.includes('href="/ventures"'), 'about must link to Ventures');
+});
+
+test('Ventures fixes: colon spacing, dimmed watch, fast first paint', () => {
+  const html = read('ventures.html');
+  // Copy spacing: in visible copy (tags stripped) a colon is always
+  // followed by a space — no "idea:people" / "questions:Who" joins.
+  const visible = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.ok(!/:[A-Za-z]/.test(visible), 'missing space after a colon in Ventures copy');
+  assert.ok(visible.includes('The central idea: people'), 'central-idea colon spacing');
+  assert.ok(visible.includes('answers three questions: Who'), 'three-questions colon spacing');
+  // Watch must stay a faint background on Ventures only, and content
+  // surfaces near-opaque, so it never sits over text or carousels.
+  const css = read('assets/css/style.css');
+  assert.ok(css.includes('body[data-motion="ventures"] #stage{opacity:.30}'), 'ventures watch must be dimmed');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{background:rgba(8,8,10,.94)}'), 'ventures hero card must be near-opaque');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture-head{background:linear-gradient(180deg,rgba(26,21,14,.95),rgba(10,10,13,.93))}'), 'ventures venture-head must be near-opaque');
+  // First paint: intro veil lifts fast on Ventures only, animation kept.
+  assert.ok(css.includes('body[data-motion="ventures"]::before{animation-duration:.45s;animation-delay:0s}'), 'ventures veil must lift fast');
+  assert.ok(!css.includes('body[data-motion="about"] #stage{opacity:.30}'), 'watch dimming must not leak to other pages');
 });

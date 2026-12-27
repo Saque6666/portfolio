@@ -814,6 +814,7 @@ h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
 .founder-strip h3{font-family:"Cinzel",Georgia,serif;font-size:26px;font-weight:600;margin:6px 0 10px;text-shadow:0 0 30px rgba(201,164,92,.35)}
 .founder-strip p{color:#d8d0bf;line-height:1.65;font-size:15px}
 .founder-strip .cta-row{margin-top:18px}
+.founder-strip p+p{margin-top:10px}
 .venture{margin-bottom:64px}
 .venture-head{border:1px solid rgba(201,164,92,.45);border-radius:18px;padding:30px 32px;background:linear-gradient(180deg,rgba(217,184,119,.14),rgba(178,140,70,.05));box-shadow:0 0 52px rgba(201,164,92,.16)}
 .venture-head h2{margin-bottom:8px}
@@ -841,3 +842,21 @@ body[data-motion="ventures"] .venture-head{animation:floatGlow 7s ease-in-out in
 @media (prefers-reduced-motion:reduce){
   body[data-motion="ventures"] .venture-head{animation:none}
 }
+/* ---- Ventures fixes (27 Dec 2026, additive only, Ventures-scoped) ----
+   Watch: dimmed to a faint background (opacity .30) and every Ventures
+   content surface made near-opaque, so the watch can never sit over
+   text or clip a carousel. First paint: the intro veil lifts in
+   0.45s instead of 1.15s and the hero entrance starts at once — the
+   animations are kept, only faster. Nothing on any other page changes. */
+body[data-motion="ventures"] #stage{opacity:.30}
+body[data-motion="ventures"] .page-hero .col{background:rgba(8,8,10,.94)}
+body[data-motion="ventures"] .venture-head{background:linear-gradient(180deg,rgba(26,21,14,.95),rgba(10,10,13,.93))}
+body[data-motion="ventures"] .venture .pillar{background:rgba(13,13,16,.94)}
+body[data-motion="ventures"] .venture p,body[data-motion="ventures"] .venture li,body[data-motion="ventures"] .carousel figcaption{text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.7)}
+body[data-motion="ventures"]::before{animation-duration:.45s;animation-delay:0s}
+body[data-motion="ventures"] nav{animation-delay:0s}
+body[data-motion="ventures"] .eyebrow{animation-delay:.05s}
+body[data-motion="ventures"] .page-hero h1{animation-duration:.7s;animation-delay:0s}
+body[data-motion="ventures"] .page-hero .rule{animation-delay:.15s}
+body[data-motion="ventures"] .page-hero .reveal.in{animation-duration:.5s}
+body[data-motion="ventures"] .page-hero .reveal{transition-duration:.45s}
