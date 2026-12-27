@@ -28,6 +28,24 @@ window.__resumeScrollDrive = function () {};
   }, 3000);
 })();
 
+/* Watch-controls pill: hide while scrolling down so the fixed pill can
+   never cover content mid-page (it hid the "OpenAI API" chip), show it
+   again on scroll up or near the top. */
+(function () {
+  var pill = document.querySelector('.controls');
+  if (!pill) return;
+  var lastY = window.scrollY || 0, ticking = false;
+  function onScroll() {
+    var y = window.scrollY || 0;
+    pill.classList.toggle('controls-hidden', y > 140 && y > lastY + 4);
+    lastY = y;
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+})();
+
 /* Skill layers */
 document.querySelectorAll('.layer').forEach(function (btn) {
   btn.addEventListener('click', function () {
@@ -318,16 +336,22 @@ if ('serviceWorker' in navigator) {
       var w = fig ? fig.getBoundingClientRect().width : carousel.clientWidth * 0.78;
       return w + 14;
     }
+    /* Clamp the step to the scroll that is actually left: a full-figure
+       step past max scroll used to clamp back and disable Next while
+       figure 3 was still half-clipped. */
+    function maxScroll() {
+      return Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    }
     function updateButtons() {
-      var max = carousel.scrollWidth - carousel.clientWidth;
+      var max = maxScroll();
       if (prev) prev.disabled = carousel.scrollLeft <= 1;
       if (next) next.disabled = carousel.scrollLeft >= max - 1;
     }
     if (prev) prev.addEventListener('click', function () {
-      carousel.scrollBy({ left: -step(), behavior: behavior });
+      carousel.scrollBy({ left: -Math.min(step(), carousel.scrollLeft), behavior: behavior });
     });
     if (next) next.addEventListener('click', function () {
-      carousel.scrollBy({ left: step(), behavior: behavior });
+      carousel.scrollBy({ left: Math.min(step(), maxScroll() - carousel.scrollLeft), behavior: behavior });
     });
     carousel.addEventListener('scroll', updateButtons, { passive: true });
     window.addEventListener('resize', updateButtons);

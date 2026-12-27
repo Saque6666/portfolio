@@ -882,6 +882,29 @@ body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.j
 """
 
 
+CSS_LAYOUT_FIX2 = """/* ---- layout fixes round 2: truly centred Ventures, full Home columns, carousel end-reach, no empty-box flash (28 Dec 2026, additive only) ----
+   Real-browser check 28 Dec 00:08 IST, after fbd6c39: (1) Ventures still left-aligned — .wrap is min(1180px,100%), so at 1920px ~370px of empty black sits on each side and the 880px hero card ends mid-page; (2) Home .col is max-width:505px, so most of the width is empty except the fixed watch — Skills right-third void, ~500px void below/left of "The movement is complete."; the fixed .controls pill (bottom:14px) covers chips mid-scroll (the "OpenAI API" pill) because only the footer clears it; (3) carousel third image still clipped: figures are 560px each, so max scroll is only ~4px past the point where figure 3 is fully visible — any snap pull-back or sub-pixel rounding leaves it half-clipped, and the Next button steps a full figure, clamps to max scroll and disables itself while image 3 is still clipped; (4) first paint shows an empty box: .reveal is opacity:0 until the observer adds .in, the hero panel renders at once, and the veil runs 1.7s with staggered hero delays, so the panel sits empty ~1s+. No content, wording, pages, order or palette changes; dots stay gone; watch behaviour unchanged. */
+/* (1) Ventures truly centred and full-width on wide viewports */
+body[data-motion="ventures"] .wrap{width:min(1560px,92vw)}
+body[data-motion="ventures"] .page-hero .col{max-width:1120px}
+/* (2) Home columns fill the width; the last Home section clears the fixed pill */
+body[data-motion="home"] .col{max-width:640px}
+body[data-motion="home"] #contact{padding-bottom:120px}
+/* Controls pill: hides while scrolling down so it can never cover content, returns on scroll up / near the top (wired in main.js) */
+.controls{transition:transform .35s ease,opacity .35s ease}
+body[data-motion="home"] .controls.controls-hidden{transform:translate(-50%,160%);opacity:0;pointer-events:none}
+@media (max-width:820px){body[data-motion="home"] .controls.controls-hidden{transform:translateY(160%)}}
+/* (3) Carousel: trailing end padding gives figure 3 real slack past full visibility, so snap can never pull it back half-clipped */
+.carousel{padding-right:28px}
+/* (4) No empty-box flash: hero text is visible at first paint, veil is a quick 0.3s lift, veil gold line gone */
+.hero .reveal,.page-hero .reveal{opacity:1;transform:none;transition:none}
+body[data-motion] .page-hero .reveal.in,body[data-motion="home"] .hero .reveal.in{animation:none}
+body::before{animation-duration:.3s}
+body[data-motion="ventures"]::before{animation-duration:.3s;animation-delay:0s}
+body::after{display:none}
+"""
+
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1144,7 +1167,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=125">
+<link rel="stylesheet" href="/assets/css/style.css?v=126">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -1153,7 +1176,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=124" defer></script>
+<script src="/assets/js/main.js?v=125" defer></script>
 {scripts}
 </body>
 </html>
@@ -2012,6 +2035,24 @@ window.__resumeScrollDrive = function () {};
   }, 3000);
 })();
 
+/* Watch-controls pill: hide while scrolling down so the fixed pill can
+   never cover content mid-page (it hid the "OpenAI API" chip), show it
+   again on scroll up or near the top. */
+(function () {
+  var pill = document.querySelector('.controls');
+  if (!pill) return;
+  var lastY = window.scrollY || 0, ticking = false;
+  function onScroll() {
+    var y = window.scrollY || 0;
+    pill.classList.toggle('controls-hidden', y > 140 && y > lastY + 4);
+    lastY = y;
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+})();
+
 /* Skill layers */
 document.querySelectorAll('.layer').forEach(function (btn) {
   btn.addEventListener('click', function () {
@@ -2302,16 +2343,22 @@ if ('serviceWorker' in navigator) {
       var w = fig ? fig.getBoundingClientRect().width : carousel.clientWidth * 0.78;
       return w + 14;
     }
+    /* Clamp the step to the scroll that is actually left: a full-figure
+       step past max scroll used to clamp back and disable Next while
+       figure 3 was still half-clipped. */
+    function maxScroll() {
+      return Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+    }
     function updateButtons() {
-      var max = carousel.scrollWidth - carousel.clientWidth;
+      var max = maxScroll();
       if (prev) prev.disabled = carousel.scrollLeft <= 1;
       if (next) next.disabled = carousel.scrollLeft >= max - 1;
     }
     if (prev) prev.addEventListener('click', function () {
-      carousel.scrollBy({ left: -step(), behavior: behavior });
+      carousel.scrollBy({ left: -Math.min(step(), carousel.scrollLeft), behavior: behavior });
     });
     if (next) next.addEventListener('click', function () {
-      carousel.scrollBy({ left: step(), behavior: behavior });
+      carousel.scrollBy({ left: Math.min(step(), maxScroll() - carousel.scrollLeft), behavior: behavior });
     });
     carousel.addEventListener('scroll', updateButtons, { passive: true });
     window.addEventListener('resize', updateButtons);
@@ -2342,7 +2389,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2395,7 +2442,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v11';\n"
+        "const CACHE='saque-portfolio-v12';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

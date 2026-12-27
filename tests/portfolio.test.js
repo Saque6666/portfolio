@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -295,10 +295,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
+  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=125'), 'stylesheet must be cache-busted with ?v=123');
-  assert.ok(all.includes('main.js?v=124'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=126'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('main.js?v=125'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -360,7 +360,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=124'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
+  assert.ok(read('sw.js').includes('saque-portfolio-v12'), 'service worker cache must be v12');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -644,4 +644,36 @@ test('layout fixes + no empty animation boxes (28 Dec 2026): Home watch never ob
   // Nothing else changed: no dots, no Ambur, BUILD-IEN exact.
   assert.ok(!/Build-In|Build In|BUILD-IN/.test(all.replace(/BUILD-IEN/g, '').replace(/build-ien/g, '').replace(/github.com\/zifshaka-source\/build-in/g, '')),
     'wrong BUILD-IEN spelling present somewhere on the site');
+});
+
+test('layout fixes round 2: centred Ventures, full Home columns, carousel end-reach, no empty-box flash', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  // (1) Ventures wrap widened on wide viewports; hero card wider, so no
+  // ~370px empty column on either side at 1920px.
+  assert.ok(css.includes('body[data-motion="ventures"] .wrap{width:min(1560px,92vw)}'), 'ventures wrap must widen to 1560px on wide viewports');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:1120px}'), 'ventures hero card must widen to 1120px');
+  // (2) Home columns fill the width; the last Home section clears the
+  // fixed pill; the pill auto-hides while scrolling down so it can never
+  // cover content mid-page.
+  assert.ok(css.includes('body[data-motion="home"] .col{max-width:640px}'), 'home columns must widen to 640px');
+  assert.ok(css.includes('body[data-motion="home"] #contact{padding-bottom:120px}'), 'last home section must clear the controls pill');
+  assert.ok(css.includes('controls-hidden'), 'controls pill must have an auto-hide state');
+  assert.ok(main.includes('controls-hidden'), 'main.js must toggle the controls auto-hide state');
+  assert.ok(main.includes("querySelector('.controls')"), 'main.js must wire the controls pill');
+  // (3) Carousel: trailing end padding + clamped Next step, so figure 3
+  // settles fully into view instead of staying half-clipped.
+  assert.ok(css.includes('.carousel{padding-right:28px}'), 'carousel must have trailing end padding');
+  assert.ok(main.includes('Math.min(step(), maxScroll() - carousel.scrollLeft)'), 'carousel Next must clamp to the remaining scroll');
+  // (4) No empty-box flash: hero text visible at first paint, veil a
+  // quick 0.3s lift, veil gold line gone.
+  assert.ok(css.includes('.hero .reveal,.page-hero .reveal{opacity:1;transform:none;transition:none}'), 'hero text must be visible at first paint');
+  assert.ok(css.includes('body::before{animation-duration:.3s}'), 'entrance veil must lift in 0.3s');
+  assert.ok(css.includes('body::after{display:none}'), 'veil gold line must be gone');
+  // The fix lives in the generator, so regenerating cannot revert it.
+  assert.ok(gen.includes('CSS_LAYOUT_FIX2'), 'build.py must carry the round-2 layout-fix block');
+  // Nothing else changed: BUILD-IEN exact.
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

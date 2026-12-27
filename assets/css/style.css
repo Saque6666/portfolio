@@ -937,3 +937,23 @@ body[data-motion="ventures"] #stage{opacity:.10}
 body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background-color:#0b0b0e;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .page-section .wrap.split:has(>.col.panel:only-child){grid-template-columns:1fr}
 .page-section .wrap.split:has(>.col.panel:only-child)>.col.panel{max-width:860px;margin-left:auto;margin-right:auto}
+/* ---- layout fixes round 2: truly centred Ventures, full Home columns, carousel end-reach, no empty-box flash (28 Dec 2026, additive only) ----
+   Real-browser check 28 Dec 00:08 IST, after fbd6c39: (1) Ventures still left-aligned — .wrap is min(1180px,100%), so at 1920px ~370px of empty black sits on each side and the 880px hero card ends mid-page; (2) Home .col is max-width:505px, so most of the width is empty except the fixed watch — Skills right-third void, ~500px void below/left of "The movement is complete."; the fixed .controls pill (bottom:14px) covers chips mid-scroll (the "OpenAI API" pill) because only the footer clears it; (3) carousel third image still clipped: figures are 560px each, so max scroll is only ~4px past the point where figure 3 is fully visible — any snap pull-back or sub-pixel rounding leaves it half-clipped, and the Next button steps a full figure, clamps to max scroll and disables itself while image 3 is still clipped; (4) first paint shows an empty box: .reveal is opacity:0 until the observer adds .in, the hero panel renders at once, and the veil runs 1.7s with staggered hero delays, so the panel sits empty ~1s+. No content, wording, pages, order or palette changes; dots stay gone; watch behaviour unchanged. */
+/* (1) Ventures truly centred and full-width on wide viewports */
+body[data-motion="ventures"] .wrap{width:min(1560px,92vw)}
+body[data-motion="ventures"] .page-hero .col{max-width:1120px}
+/* (2) Home columns fill the width; the last Home section clears the fixed pill */
+body[data-motion="home"] .col{max-width:640px}
+body[data-motion="home"] #contact{padding-bottom:120px}
+/* Controls pill: hides while scrolling down so it can never cover content, returns on scroll up / near the top (wired in main.js) */
+.controls{transition:transform .35s ease,opacity .35s ease}
+body[data-motion="home"] .controls.controls-hidden{transform:translate(-50%,160%);opacity:0;pointer-events:none}
+@media (max-width:820px){body[data-motion="home"] .controls.controls-hidden{transform:translateY(160%)}}
+/* (3) Carousel: trailing end padding gives figure 3 real slack past full visibility, so snap can never pull it back half-clipped */
+.carousel{padding-right:28px}
+/* (4) No empty-box flash: hero text is visible at first paint, veil is a quick 0.3s lift, veil gold line gone */
+.hero .reveal,.page-hero .reveal{opacity:1;transform:none;transition:none}
+body[data-motion] .page-hero .reveal.in,body[data-motion="home"] .hero .reveal.in{animation:none}
+body::before{animation-duration:.3s}
+body[data-motion="ventures"]::before{animation-duration:.3s;animation-delay:0s}
+body::after{display:none}
