@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=122'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=123'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -118,7 +118,8 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   assert.ok(!css.includes('.mini-watch'), 'mini-watch banner CSS must be gone');
   assert.ok(css.includes('body.subpage #stage{opacity:'), 'subpage background watch must be dimmed/subtle');
   assert.ok(css.includes('.subpage .page-hero .col{background:rgba(10,10,13,.72)'), 'subpage hero text must sit on a translucent panel over the watch');
-  assert.ok(css.includes('body[data-motion="home"] footer,body.subpage footer{padding-bottom:120px}'), 'footer clearance must cover subpages with the fixed controls pill too');
+  assert.ok(css.includes('body.subpage footer{padding-bottom:48px}'), 'subpage footer must not waste 120px clearing a hidden controls pill');
+  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), 'Home footer must still clear the fixed controls pill');
 });
 
 test('projects page: 10 projects, search + all four filters', () => {
@@ -198,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -277,11 +278,13 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   const main = read('assets/js/main.js');
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
-  // Ambient gold dust on every page, forever
-  assert.ok(main.includes("cv.id = 'ambient'"), 'ambient dust canvas missing in main.js');
-  assert.ok(css.includes('#ambient'), 'ambient canvas CSS missing');
+  // No dots: the ambient particle canvas is removed by design (Dec 2026)
+  assert.ok(!main.includes("cv.id = 'ambient'"), 'ambient particle canvas must be gone');
+  assert.ok(!css.includes('#ambient'), 'ambient canvas CSS must be gone');
+  assert.ok(!watch.includes("name='dust'"), 'watch particle cloud must be gone');
+  assert.ok(!css.includes('travelDot'), 'travelling timeline dot must be gone');
   // Continuous loops (not one-shot entrances) on every page signature
-  for (const loop of ['floatGlow', 'chipPulse', 'travelDot', 'sealSlow', 'statShimmer', 'bobSoft', 'rulePulse', 'veilLine']) {
+  for (const loop of ['floatGlow', 'chipPulse', 'sealSlow', 'statShimmer', 'bobSoft', 'rulePulse', 'veilLine']) {
     assert.ok(css.includes(loop), `missing continuous loop ${loop}`);
   }
   // Heavier entrances
@@ -292,10 +295,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10');
+  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=123'), 'stylesheet must be cache-busted with ?v=123');
-  assert.ok(all.includes('main.js?v=123'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=124'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('main.js?v=124'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -310,9 +313,10 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   assert.ok(css.includes('main{flex:1 0 auto;width:100%}'), 'main must grow to fill the viewport');
   assert.ok(css.includes('footer{margin-top:auto;flex-shrink:0;width:100%'), 'footer must be pushed to the bottom with margin-top:auto');
   assert.ok(!css.includes('footer{position:fixed'), 'footer must not be position:fixed');
-  // The 120px bottom padding clears the fixed watch-controls pill, which
-  // Home and every subpage carry since v1.2.0.
-  assert.ok(css.includes('body[data-motion="home"] footer,body.subpage footer{padding-bottom:120px}'), '120px footer clearance must apply to Home and subpages with the fixed controls pill');
+  // The 120px bottom padding clears the fixed watch-controls pill on Home
+  // only; subpages hide the pill, so their footer uses 48px.
+  assert.ok(css.includes('body.subpage footer{padding-bottom:48px}'), 'subpage footer clearance must be 48px, not 120px');
+  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), 'Home footer clearance must stay 120px');
   // One matching animation only: slow gold thread on the footer hairline +
   // footer rising in via the existing reveal observer.
   assert.ok(css.includes('@keyframes footerThread'), 'footer gold-thread keyframes missing');
@@ -355,8 +359,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=122'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v10'), 'service worker cache must be v10');
+  assert.ok(home.includes('watch.js?v=123'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v11'), 'service worker cache must be v10');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -539,4 +543,43 @@ test('carousel reachability + solid header: all 3 images reachable, nav opaque',
   assert.ok(gen.includes('nav{background:#08080a'), 'build.py solid nav override missing');
   assert.ok(gen.includes('.wrap{min-width:0}'), 'build.py wrap fix missing');
   assert.ok(gen.includes('carousel-nav'), 'build.py carousel buttons missing');
+});
+
+test('clean founder portfolio: no dots anywhere, tight premium rhythm', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n') + css + main + watch;
+  // No dot decoration of any kind: particle canvases, travelling dots,
+  // orbit/flow/node/blip/curve dots, label dots.
+  for (const token of ['ambient', 'travelDot', 'vizOrbit', 'gold-dust', "name='dust'",
+    "getObjectByName('dust')", 'dust drifts', 'class="orb', 'class="node', 'class="blip',
+    'class="dot"', 'class="trail', 'class="core"', '#ambient', "cv.id = 'ambient'"]) {
+    assert.ok(!all.includes(token), `dot remnant present: ${token}`);
+  }
+  assert.ok(!css.includes('.viz .orb'), 'orbit dot CSS must be gone');
+  assert.ok(!css.includes('.viz-nodes .node'), 'network node dot CSS must be gone');
+  assert.ok(!css.includes('.viz-flow .track i'), 'data-flow dot CSS must be gone');
+  assert.ok(!css.includes('.viz-sweep .blip'), 'radar blip CSS must be gone');
+  assert.ok(!css.includes('.viz-curve .dot'), 'curve dot CSS must be gone');
+  assert.ok(!css.includes('.part-label::after'), 'part-label dot rule must be gone from the shipped CSS');
+  // build.py must carry the removal, so regenerating cannot bring dots back.
+  assert.ok(gen.includes('CSS_CLEAN'), 'build.py must carry the clean-portfolio block');
+  assert.ok(gen.includes('particle cloud removed'),
+    'build.py must document the watch particle removal');
+  // One consistent tight rhythm, no oversized gaps.
+  assert.ok(css.includes('section{padding:88px 6vw 96px}'), 'home sections must use the tight 88/96 rhythm');
+  assert.ok(css.includes('.page-section{padding:36px 6vw 52px}'), 'subpage sections must use the tight 36/52 rhythm');
+  assert.ok(css.includes('.page-hero{min-height:46svh;padding:118px 6vw 32px}'), 'page hero must be tightened');
+  assert.ok(css.includes('.split{gap:40px}'), 'split sections must use the tight 40px gap');
+  assert.ok(css.includes('.venture{margin-bottom:48px}'), 'ventures must use the tight 48px rhythm');
+  assert.ok(css.includes('body.subpage footer{padding-bottom:48px}'), 'subpage footer must not waste space');
+  // Everything else preserved: ventures, founder strip, BUILD-IEN spelling.
+  const ventures = read('ventures.html');
+  assert.ok(ventures.includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!ventures.includes('Build-In'), 'Build-In spelling must not appear on Ventures');
+  assert.ok(read('about.html').includes('Founder of Wisage AI, Quetra &amp; BUILD-IEN') ||
+    read('about.html').includes('Founder of Wisage AI, Quetra & BUILD-IEN'), 'About founder strip must stay');
+  for (const p of PAGES) assert.ok(read(`${p}.html`).includes('id="stage"'), `${p} must keep the watch stage`);
 });

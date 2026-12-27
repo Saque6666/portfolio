@@ -319,17 +319,7 @@ for(var fs=0;fs<8;fs++){
   watch.add(sc2);
   flyScrews.push({mesh:sc2,base:sc2.position.clone(),dir:V3(Math.cos(fa),Math.sin(fa),0.9).normalize(),spin:2+fs});
 }
-(function(){
-  var N=420,pos=new Float32Array(N*3);
-  for(var i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*26;pos[i*3+1]=(Math.random()-0.5)*16;pos[i*3+2]=-4-Math.random()*8;}
-  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var c=document.createElement('canvas');c.width=c.height=64;
-  var ctx=c.getContext('2d'),gr=ctx.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(232,207,154,1)');gr.addColorStop(1,'rgba(232,207,154,0)');
-  ctx.fillStyle=gr;ctx.fillRect(0,0,64,64);
-  var pts=new THREE.Points(g,new THREE.PointsMaterial({size:0.09,map:new THREE.CanvasTexture(c),transparent:true,opacity:0.8,depthWrite:false,blending:THREE.AdditiveBlending}));
-  pts.name='dust';scene.add(pts);
-})();
+/* watch particle cloud removed: clean, dot-free portfolio */
 
 var labelBox=document.getElementById('labels');
 parts.forEach(function(p){
@@ -440,8 +430,6 @@ function frame(){
     watch.rotation.z=Math.sin(t*0.3)*0.015;
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
-    var dust=scene.getObjectByName('dust');
-    if(dust){dust.rotation.z=t*0.05;dust.position.y=Math.sin(t*0.12)*0.3;}
     renderer.render(scene,camera);
     var showLabels=!bg&&e>0.45&&!mobile;
     var _lw=innerWidth,_lh=innerHeight;
