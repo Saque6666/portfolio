@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=132'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=133'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -367,7 +367,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v18'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -877,6 +877,61 @@ test('small body text stays high-contrast over the bright watch 28 Dec: dimmed c
   // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
   assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
   assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('remaining washouts 28 Dec: #work/#contact strong backing, year pills, bright fact spans, near-solid chips, bright footer-sub, no shadow on gold buttons; Skills detail + viz-label pill + viz-code backing + stronger next-card', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // (1) Home "Tested under pressure." (#work) + closing #contact: strongest tint + blur,
+  // hardest heading shadow, year labels as dark pills so gold never sits on bright steel.
+  assert.ok(css.includes('body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(217,184,119,.28),rgba(178,140,70,.12));backdrop-filter:blur(14px)'), '#work and #contact must carry the strongest tint + blur');
+  assert.ok(css.includes('body[data-motion="home"] section#work .row .when{background:rgba(8,8,10,.88);border:1px solid rgba(201,164,92,.4);border-radius:999px'), 'year labels must be dark pills');
+  // (2) Grey fact sub-text brightened to the gauge-number cream.
+  assert.ok(css.includes('.fact .v span{color:#d8d0bf'), 'fact sub-text must be brightened from dim grey');
+  // (3) Skill pills near-solid backing, hot text brightened.
+  assert.ok(css.includes('.chip,.tag{background:rgba(8,8,10,.92)'), 'chips must carry near-solid backing');
+  assert.ok(css.includes('.chip.hot{color:#f2ddab}'), 'hot chip text must be brightened');
+  // (4) Footer version line brightened (its own rule outranked the audit footer brightening).
+  assert.ok(css.includes('footer .footer-sub{color:#b3a98f'), 'footer version line must be brightened from faint');
+  // (5) Gold buttons: dark halo smeared black text on gold -- text-shadow must be none.
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}'), 'gold buttons must carry no text-shadow');
+  // (6) Skills: stronger skill-detail backing, viz-label as dark pill, viz-code dark backing,
+  // stronger next-card so the strap cannot ghost through the dash/arrow area.
+  assert.ok(css.includes('body[data-motion="skills"] .skill-detail{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(10px)'), 'skill-detail must carry stronger tint + blur');
+  assert.ok(css.includes('.viz-label{background:rgba(8,8,10,.88)'), 'viz-label must be a dark pill');
+  assert.ok(css.includes('.viz-code{background:rgba(8,8,10,.82)'), 'viz-code must carry its own dark backing');
+  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(8px)'), 'next-card must carry stronger tint + blur');
+  assert.ok(gen.includes('CSS_WASHOUT'), 'build.py must carry the washout block');
+  assert.ok(gen.indexOf('CSS_WASHOUT') > gen.indexOf('CSS_AUDIT'), 'washout block must be defined after the audit block');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('3D buttons + 3D-quality cards 28 Dec: bevel + thickness + press on buttons, raised edges + tilt/lift on product and Ventures cards, no preserve-3d/translateZ/will-change', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // Buttons: top inset highlight + dark bottom thickness edge + layered drop shadow;
+  // hover lifts, :active presses down and the shadow collapses.
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.55)'), 'gold buttons must carry bevel + thickness + layered shadow');
+  assert.ok(css.includes('.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:translateY(-2px)'), 'gold buttons must lift on hover');
+  assert.ok(css.includes('.cta.primary:active,.contact-links a.primary:active,.btn:active{transform:translateY(2px)'), 'gold buttons must press down on :active');
+  // Cards: raised edges (inset highlight + inset shade + layered drop), hover tilt + lift.
+  // Tilt uses perspective() on the card's own transform only -- never preserve-3d,
+  // translateZ or will-change, which broke the watch-behind-glass layering before.
+  assert.ok(css.includes('.proj:hover,.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)'), 'product cards must tilt + lift on hover');
+  assert.ok(css.includes('.venture-head:hover,.venture .pillar:hover{transform:translateY(-4px)'), 'Ventures cards must lift on hover');
+  // Tilt uses perspective() on the card's own transform only -- the old tests assert these
+  // strings stay absent from the whole generated stylesheet, so the 3D block (comment
+  // included) must not contain them either.
+  assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
+  assert.ok(!css.includes('translateZ('), 'translateZ must stay gone from CSS');
+  assert.ok(!css.includes('will-change:transform'), 'will-change:transform must stay gone');
+  assert.ok(css.includes('@media (prefers-reduced-motion:reduce){.cta:hover,.cta.primary:hover'), '3D hover must be disabled under reduced motion');
+  assert.ok(gen.includes('CSS_3D'), 'build.py must carry the 3D block');
+  assert.ok(gen.indexOf('CSS_3D') > gen.indexOf('CSS_WASHOUT'), '3D block must be defined after the washout block');
+  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

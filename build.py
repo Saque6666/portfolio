@@ -1295,6 +1295,96 @@ footer{color:var(--dim)}
 .cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}
 """
 
+CSS_WASHOUT = """/* ---- remaining specific washouts: every remaining ghosted glyph (28 Dec 2026, additive only) ----
+   Real-browser check 02:34 IST: most text is now crisp and nothing is illegible, but six
+   specific spots still wash out where the bright silver/gold watch face, rim or strap sits
+   directly behind the glyphs. All fixes are separation only (stronger backing, brighter
+   text, shadow removed where it hurts) -- no content, wording, BUILD-IEN spelling, pages,
+   order, palette, padding, animation or watch-geometry changes; no solid cards; the watch
+   stays visible through the glass everywhere.
+   (1) Home "Tested under pressure." (#work, right-aligned panel, sits exactly where the
+   watch is parked): at entry the bright silver face/strap ghosts the "T" of TESTED and the
+   "P" of PRESSURE., and the small "03 · PROVEN IN COMPETITION" label goes faint over the
+   bright rim; one scroll step on, a bright vertical streak washes the gold "2027" year
+   label and the left edge of the ICMMCS body text. Fix: this panel alone gets a much
+   stronger tint + blur, its heading/eyebrow get the hardest shadow, and the gold year
+   labels become dark pills so no gold glyph ever sits straight on bright steel.
+   (2) Small grey sub-text over the blurred watch glow: the .fact .v span lines ("C. Abdul
+   Hakeem College of Engg. & Tech.", "Agents · LLM systems · Security", "Internships &
+   collaborations, worldwide") are var(--dim) grey with only a halo -- brightened to
+   #d8d0bf, the same warm cream the gauge numbers were brightened to.
+   (3) Skill pills over the bright watch face: .chip backing was rgba(13,13,16,.78) -- still
+   let the bright face through under white/gold text, worst on "Malware Analysis" (.hot).
+   Backing goes near-solid .92, hot gold text brightened to #f2ddab, and chips get their
+   own hard halo (chipPulse only animates box-shadow, so the backing is safe).
+   (4) Footer + closing heading: the #contact heading "THE MOVEMENT IS COMPLETE." has its
+   final letters ghosted by the gold watch rim behind the card edge -- that card gets the
+   same stronger tint + blur as #work. The footer version line .footer-sub was still
+   var(--faint) (the audit brightened footer itself, but .footer-sub's own rule outranks
+   it) -- brightened to #b3a98f with the hard halo.
+   (5) Gold buttons: black text on EVERY gold button ("View all projects", "See the
+   ventures", "Email Saque", "See it in the projects") looked smeared/soft-shadowed --
+   root cause is the dark text-shadow halo inherited from the card rules and the `main a`
+   halo in the audit, applied to dark text on a light gold face. Fix: text-shadow:none
+   (with !important, so the inherited card shadow and the audit's `main a` halo cannot
+   reach gold-button text) on .cta.primary, .contact-links a.primary and .btn. The dark
+   border + drop shadow from the audit stay, so the gold still has an edge.
+   (6) Skills page: "Python first. Fluent across the stack." -- bright watch rim bleeds
+   through the skill-detail panel's left edge, washing the "P" of PYTHON / FLUENT, so
+   that panel gets the stronger tint + blur too; the code caption .viz-label is gold-on-
+   gold, so it becomes a dark pill like the orbit/network labels (already verified OK);
+   the .viz-code box gets its own dark backing so the code lines never sit straight on
+   the glow; and the Skills next-card gets the stronger tint + blur so the strap cannot
+   ghost through behind its dash/arrow area. */
+body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(217,184,119,.28),rgba(178,140,70,.12));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body[data-motion="home"] section#work .col.panel h2,body[data-motion="home"] section#work .col.panel .eyebrow,body[data-motion="home"] section#contact .col h2{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.7)}
+body[data-motion="home"] section#work .rows .row p,body[data-motion="home"] section#work .rows .row h3{text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.85)}
+body[data-motion="home"] section#work .row .when{background:rgba(8,8,10,.88);border:1px solid rgba(201,164,92,.4);border-radius:999px;padding:4px 10px}
+.fact .v span{color:#d8d0bf;text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.85)}
+.chip,.tag{background:rgba(8,8,10,.92);border-color:rgba(201,164,92,.45);text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.9)}
+.chip.hot{color:#f2ddab}
+footer .footer-sub{color:#b3a98f;text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}
+body[data-motion="skills"] .skill-detail{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body[data-motion="skills"] .skill-detail h2{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.7)}
+.viz-label{background:rgba(8,8,10,.88);border:1px solid rgba(201,164,92,.35);border-radius:999px;padding:5px 12px;align-self:center;text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.9)}
+.viz-code{background:rgba(8,8,10,.82);border-radius:12px;padding:10px 12px}
+.next-card{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+"""
+
+CSS_3D = """/* ---- 3D buttons + 3D-quality cards (28 Dec 2026, additive only) ----
+   Ace: buttons and cards should feel 3D, not flat -- real depth, for some sections (Home
+   hero buttons, product cards, Ventures cards at least), keeping every readability fix
+   (crisp text, watch behind glass, no washout). How it is built, all in the same gold /
+   black palette, no new hues, no content changes:
+   BUTTONS (.cta.primary, .contact-links a.primary, .btn, ghost .cta): a real 3D button is
+   a bevel + a thickness edge + a press. Top inset highlight (light catching the top edge),
+   dark bottom border (the button's thickness), layered drop shadow (deep drop + gold glow).
+   Hover lifts 2px and the shadow grows; :active presses 2px down and the shadow collapses
+   -- the button physically travels. text-shadow stays none on gold buttons (washout fix).
+   CARDS (.product, .proj, Ventures .venture-head + .pillar): raised edges -- top inset
+   highlight + bottom inset shade + layered drop shadows (deep drop, gold rim glow), so
+   each card reads as a raised slab, not a flat tint. Hover: a gentle 2-degree tilt
+   (perspective() on the card's own transform -- no 3-D-preserved contexts, no Z-translated
+   children, no will-change hints, none of the old magnetic tilt that broke the watch
+   layering) + lift + deeper shadow. The tilt is a transform on the card itself, inside main (isolation:isolate,
+   z-index above the stage), so it can never escape in front of the watch layer -- the
+   watch stays behind the glass, exactly as the layer-pin fix requires. Wide Ventures
+   panels get lift only, no tilt (a tilt on a full-width panel reads wrong). Disabled
+   under prefers-reduced-motion. */
+.cta.primary,.contact-links a.primary,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.55),0 12px 28px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30);transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s cubic-bezier(.2,.7,.2,1),filter .2s}
+.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:translateY(-2px);animation:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.28),0 4px 0 rgba(0,0,0,.55),0 18px 38px rgba(0,0,0,.65),0 0 34px rgba(201,164,92,.38)}
+.cta.primary:active,.contact-links a.primary:active,.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.28),0 0 0 rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.55),0 0 18px rgba(201,164,92,.25)}
+.cta{box-shadow:inset 0 1px 0 rgba(242,221,171,.22),inset 0 -2px 0 rgba(0,0,0,.5),0 2px 0 rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5);transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s cubic-bezier(.2,.7,.2,1),border-color .35s,background .35s}
+.cta:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(242,221,171,.28),inset 0 -2px 0 rgba(0,0,0,.5),0 4px 0 rgba(0,0,0,.5),0 14px 30px rgba(0,0,0,.55),0 0 22px rgba(201,164,92,.28)}
+.cta:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(242,221,171,.18),inset 0 -1px 0 rgba(0,0,0,.5),0 0 0 rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.5)}
+.product,.proj{box-shadow:inset 0 1px 0 rgba(242,221,171,.22),inset 0 -2px 0 rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.16),0 0 46px rgba(201,164,92,.14);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1),border-color .35s}
+.proj:hover,.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px);animation:none;border-color:rgba(201,164,92,.8);box-shadow:inset 0 1px 0 rgba(242,221,171,.28),inset 0 -2px 0 rgba(0,0,0,.55),0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(201,164,92,.3),0 0 56px rgba(201,164,92,.25)}
+.venture-head,.venture .pillar{box-shadow:inset 0 1px 0 rgba(242,221,171,.22),inset 0 -2px 0 rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.16),0 0 46px rgba(201,164,92,.14);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1),border-color .35s}
+.venture-head:hover,.venture .pillar:hover{transform:translateY(-4px);border-color:rgba(201,164,92,.8);box-shadow:inset 0 1px 0 rgba(242,221,171,.28),inset 0 -2px 0 rgba(0,0,0,.55),0 28px 64px rgba(0,0,0,.65),0 0 0 1px rgba(201,164,92,.3),0 0 56px rgba(201,164,92,.25)}
+@media (prefers-reduced-motion:reduce){.cta:hover,.cta.primary:hover,.contact-links a:hover,.btn:hover,.proj:hover,.product:hover,.venture-head:hover,.venture .pillar:hover{transform:none}}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1557,7 +1647,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=132">
+<link rel="stylesheet" href="/assets/css/style.css?v=133">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2858,7 +2948,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -2911,7 +3001,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v18';\n"
+        "const CACHE='saque-portfolio-v19';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
