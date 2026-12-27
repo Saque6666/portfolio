@@ -1372,3 +1372,40 @@ body[data-motion="skills"] .skill-detail h2{text-shadow:0 2px 18px rgba(0,0,0,.9
 .venture-head,.venture .pillar{box-shadow:inset 0 1px 0 rgba(242,221,171,.22),inset 0 -2px 0 rgba(0,0,0,.55),0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(201,164,92,.16),0 0 46px rgba(201,164,92,.14);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s cubic-bezier(.2,.7,.2,1),border-color .35s}
 .venture-head:hover,.venture .pillar:hover{transform:translateY(-4px);border-color:rgba(201,164,92,.8);box-shadow:inset 0 1px 0 rgba(242,221,171,.28),inset 0 -2px 0 rgba(0,0,0,.55),0 28px 64px rgba(0,0,0,.65),0 0 0 1px rgba(201,164,92,.3),0 0 56px rgba(201,164,92,.25)}
 @media (prefers-reduced-motion:reduce){.cta:hover,.cta.primary:hover,.contact-links a:hover,.btn:hover,.proj:hover,.product:hover,.venture-head:hover,.venture .pillar:hover{transform:none}}
+/* ---- clean background behind text + deeper 3D cards (28 Dec 2026, additive only) ----
+   Real-browser check 02:45 IST: type is crisp now, but the BACKGROUND is the fault --
+   the translucent cards let blurred watch parts bleed through behind the text, a soft
+   smudged halo, worst on Home "Tested under pressure." (bright blurred gold/white smear
+   behind UNDER / PRESSURE., mottled behind the 03 label, year pills and body text),
+   "Engineered, not assembled." (gears visible through the card behind body text),
+   "The movement is complete." (bright smear down the card right edge), the NEXT strip
+   (strap blurred through its centre), the footer (a silver/gold strap segment crosses
+   the footer itself, behind Videos & Demos / Success and touching the copyright line),
+   Ventures "THE BUILD-IEN JOURNEY" card and "TRY BEFORE YOU COMMIT" strip (pale blurred
+   ring/strap smear through the centre), Skills "Python first." card (bottom-left smear
+   behind "One language per job..." and the Python pill) and the Skills hero right edge.
+   Root cause: a 12px blur on a .20 tint still leaves the watch's big bright/dark shapes
+   (strap links, dial rim, gears) as mottled blobs -- the blur radius is far smaller than
+   the shapes, and the tint lets them through at near-full contrast. Fix, separation only:
+   (1) dim the watch canvas itself further (Home .8 -> .62, subpages .85 -> .68), so the
+   brightest steel/gold highlights stop competing with the card fill; (2) every card gets
+   a much stronger dark backing under the same gold tint (a dark warm layer at ~.84 plus
+   the gold tint on top) and a 28px blur, so what shows through is a smooth dark wash,
+   not a mottled smear -- the watch still reads through the glass and stays fully visible
+   in the gaps between cards, just smooth and clean; the worst spots get an even stronger
+   backing and a 32px blur; (3) the footer gets a solid opaque background, so the watch
+   is out of the footer entirely -- no strap can ever cross footer links or the copyright
+   line. (4) Large content cards get deeper 3D depth to match the gold buttons: a stronger
+   top bevel highlight, a thicker dark bottom edge, a hard thickness line under the card,
+   and deeper layered drop shadows. No content, wording, BUILD-IEN spelling, pages, order,
+   palette or padding changes; no solid black blocks on cards (the backing stays
+   translucent and the watch still shows through); watch geometry unchanged. */
+body[data-motion="home"] #stage canvas{filter:brightness(.62)}
+body.subpage #stage canvas{filter:brightness(.68)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey,.next-card,.step,.pillar,.domain-anim{background:linear-gradient(180deg,rgba(217,184,119,.30),rgba(178,140,70,.14)),linear-gradient(180deg,rgba(14,12,10,.84),rgba(11,11,14,.86));backdrop-filter:blur(28px) saturate(.85);-webkit-backdrop-filter:blur(28px) saturate(.85)}
+body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col,body[data-motion="home"] section#about .col.panel,body[data-motion="home"] section.hero .col,body[data-motion="home"] .next-card,body[data-motion="skills"] .skill-detail,body[data-motion="skills"] .page-hero .col,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,.next-card{background:linear-gradient(180deg,rgba(217,184,119,.34),rgba(178,140,70,.16)),linear-gradient(180deg,rgba(13,11,9,.89),rgba(10,10,13,.90));backdrop-filter:blur(32px) saturate(.85);-webkit-backdrop-filter:blur(32px) saturate(.85)}
+footer{background:#08080a;background-image:none}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.fact,.layer,.next-card,.step,.pillar,.domain-anim{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.10),inset -1px 0 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7),0 48px 90px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.22),0 0 52px rgba(201,164,92,.16)}
+.product:hover,.proj:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+@media (prefers-reduced-motion:reduce){.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),0 24px 56px rgba(0,0,0,.7)}}

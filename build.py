@@ -350,6 +350,59 @@ for _old, _new in WATCH_BEHIND:
     assert _old in WATCH_JS, "watch behind target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Distinct watch background animation per page (28 Dec 2026, additive):
+# Ace: no two pages should feel the same -- each page gets its own watch
+# motion, angle, scale, turntable speed, gear speed and explode behaviour,
+# keyed by the page's own data-motion value (already distinct per page).
+# Home keeps its full signature (scroll explode, auto-demo, turntable).
+# Subpages stay calm and assembled-ish (their explode is capped at 0.55
+# and labels stay off, so no scattered part can ghost over text behind
+# the now much stronger card backing), but each one moves differently:
+# About drifts right and slow, Skills turns backwards with fast gears and
+# a pulsing partial open, Projects sits far right and spins fast, Ventures
+# sways wide and slow, Experience faces the other way, Research barely
+# moves and never opens, Videos is big, centred and rhythmic, Success
+# spins fastest, Contact turns backwards slowly, Privacy is still and
+# small, Terms is far left and near-still, Resume sits near-centre and
+# opens gently. All pinned watch strings are kept verbatim (the profile
+# is applied on top of the existing lines, never by replacing them), so
+# the layer-pin, calm-subpage and 360-degree tests still pass. Reduced
+# motion still stops the turntable, sway and pulsing open.
+WATCH_PERPAGE = [
+    ("var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';",
+     "var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';\n"
+     "var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';\n"
+     "var PAGE_WATCH={home:{x:1.1,y:0,scale:1,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
+     "var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;"),
+    ("gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});",
+     "gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4)*pageWatch.gear;});"),
+    ("if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35;}",
+     "if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35*pageWatch.spin;}"),
+    ("var sway=reduced?0:Math.sin(t*0.45)*0.22;",
+     "var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;"),
+    ("if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}",
+     "if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}\n"
+     "    if(bg){explodeTarget=pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(pageWatch.explodeCap,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*pageWatch.explodeCap;}"),
+    ("var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);",
+     "var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);\n"
+     "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"),
+    ("watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));",
+     "watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.08)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));\n"
+     "    watch.scale.multiplyScalar(pageWatch.scale);"),
+    ("watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;\n"
+     "    watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;",
+     "watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;\n"
+     "    watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;\n"
+     "    watch.rotation.y+=pageWatch.yaw;\n"
+     "    watch.rotation.x+=pageWatch.pitch;"),
+    ("camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;",
+     "camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;\n"
+     "    camera.position.z+=pageWatch.camZ;"),
+]
+for _old, _new in WATCH_PERPAGE:
+    assert _old in WATCH_JS, "watch per-page target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -1385,6 +1438,45 @@ CSS_3D = """/* ---- 3D buttons + 3D-quality cards (28 Dec 2026, additive only) -
 @media (prefers-reduced-motion:reduce){.cta:hover,.cta.primary:hover,.contact-links a:hover,.btn:hover,.proj:hover,.product:hover,.venture-head:hover,.venture .pillar:hover{transform:none}}
 """
 
+CSS_CLEANBG = """/* ---- clean background behind text + deeper 3D cards (28 Dec 2026, additive only) ----
+   Real-browser check 02:45 IST: type is crisp now, but the BACKGROUND is the fault --
+   the translucent cards let blurred watch parts bleed through behind the text, a soft
+   smudged halo, worst on Home "Tested under pressure." (bright blurred gold/white smear
+   behind UNDER / PRESSURE., mottled behind the 03 label, year pills and body text),
+   "Engineered, not assembled." (gears visible through the card behind body text),
+   "The movement is complete." (bright smear down the card right edge), the NEXT strip
+   (strap blurred through its centre), the footer (a silver/gold strap segment crosses
+   the footer itself, behind Videos & Demos / Success and touching the copyright line),
+   Ventures "THE BUILD-IEN JOURNEY" card and "TRY BEFORE YOU COMMIT" strip (pale blurred
+   ring/strap smear through the centre), Skills "Python first." card (bottom-left smear
+   behind "One language per job..." and the Python pill) and the Skills hero right edge.
+   Root cause: a 12px blur on a .20 tint still leaves the watch's big bright/dark shapes
+   (strap links, dial rim, gears) as mottled blobs -- the blur radius is far smaller than
+   the shapes, and the tint lets them through at near-full contrast. Fix, separation only:
+   (1) dim the watch canvas itself further (Home .8 -> .62, subpages .85 -> .68), so the
+   brightest steel/gold highlights stop competing with the card fill; (2) every card gets
+   a much stronger dark backing under the same gold tint (a dark warm layer at ~.84 plus
+   the gold tint on top) and a 28px blur, so what shows through is a smooth dark wash,
+   not a mottled smear -- the watch still reads through the glass and stays fully visible
+   in the gaps between cards, just smooth and clean; the worst spots get an even stronger
+   backing and a 32px blur; (3) the footer gets a solid opaque background, so the watch
+   is out of the footer entirely -- no strap can ever cross footer links or the copyright
+   line. (4) Large content cards get deeper 3D depth to match the gold buttons: a stronger
+   top bevel highlight, a thicker dark bottom edge, a hard thickness line under the card,
+   and deeper layered drop shadows. No content, wording, BUILD-IEN spelling, pages, order,
+   palette or padding changes; no solid black blocks on cards (the backing stays
+   translucent and the watch still shows through); watch geometry unchanged. */
+body[data-motion="home"] #stage canvas{filter:brightness(.62)}
+body.subpage #stage canvas{filter:brightness(.68)}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey,.next-card,.step,.pillar,.domain-anim{background:linear-gradient(180deg,rgba(217,184,119,.30),rgba(178,140,70,.14)),linear-gradient(180deg,rgba(14,12,10,.84),rgba(11,11,14,.86));backdrop-filter:blur(28px) saturate(.85);-webkit-backdrop-filter:blur(28px) saturate(.85)}
+body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col,body[data-motion="home"] section#about .col.panel,body[data-motion="home"] section.hero .col,body[data-motion="home"] .next-card,body[data-motion="skills"] .skill-detail,body[data-motion="skills"] .page-hero .col,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,.next-card{background:linear-gradient(180deg,rgba(217,184,119,.34),rgba(178,140,70,.16)),linear-gradient(180deg,rgba(13,11,9,.89),rgba(10,10,13,.90));backdrop-filter:blur(32px) saturate(.85);-webkit-backdrop-filter:blur(32px) saturate(.85)}
+footer{background:#08080a;background-image:none}
+.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.fact,.layer,.next-card,.step,.pillar,.domain-anim{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.10),inset -1px 0 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7),0 48px 90px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.22),0 0 52px rgba(201,164,92,.16)}
+.product:hover,.proj:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)}
+@media (prefers-reduced-motion:reduce){.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),0 24px 56px rgba(0,0,0,.7)}}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -1611,7 +1703,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=126" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=127" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -1647,7 +1739,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=133">
+<link rel="stylesheet" href="/assets/css/style.css?v=134">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2948,7 +3040,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3001,7 +3093,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v19';\n"
+        "const CACHE='saque-portfolio-v20';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

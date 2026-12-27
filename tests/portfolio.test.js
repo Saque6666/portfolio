@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=126'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=127'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13');
+  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=133'), 'stylesheet must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=134'), 'stylesheet must be cache-busted with ?v=123');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -366,8 +366,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=126'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v19'), 'service worker cache must be v13');
+  assert.ok(home.includes('watch.js?v=127'), 'watch.js must be cache-busted with ?v=122');
+  assert.ok(read('sw.js').includes('saque-portfolio-v20'), 'service worker cache must be v13');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -966,6 +966,73 @@ test('content visibility audit 28 Dec: every text type crisp over the watch, not
   // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
   assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
   assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('clean background behind text + deeper 3D cards + distinct watch motion per page 28 Dec', () => {
+  const css = read('assets/css/style.css');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // Clean background (real-browser check 02:45 IST): the fault is the
+  // background, not the type -- blurred watch parts bled through as a
+  // mottled smear behind text. Cards now carry a much stronger dark
+  // backing under the same gold tint and a 28px blur, so the watch reads
+  // as a smooth dark wash; the worst spots get 32px; the canvas itself
+  // is dimmed further; the footer is solid opaque so no strap can ever
+  // cross footer links or the copyright line.
+  assert.ok(css.includes('backdrop-filter:blur(28px)'), 'cards must carry a 28px blur so the watch reads as a smooth wash');
+  assert.ok(css.includes('backdrop-filter:blur(32px)'), 'worst spots must carry a 32px blur');
+  assert.ok(css.includes('body[data-motion="home"] #stage canvas{filter:brightness(.62)}'), 'home watch canvas must be dimmed to .62');
+  assert.ok(css.includes('body.subpage #stage canvas{filter:brightness(.68)}'), 'subpage watch canvas must be dimmed to .68');
+  assert.ok(css.includes('body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col,body[data-motion="home"] section#about .col.panel'), 'worst Home spots (Tested, Movement complete, Engineered) must carry the strongest backing');
+  assert.ok(css.includes('body[data-motion="skills"] .skill-detail'), 'Skills Python-first detail must carry the strongest backing');
+  assert.ok(css.includes('body[data-motion="skills"] .page-hero .col'), 'Skills hero must carry the strongest backing');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture>.journey'), 'Ventures BUILD-IEN journey must carry the strongest backing');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture>p'), 'Ventures Try-before-you-commit strip must carry the strongest backing');
+  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(217,184,119,.34)'), 'next-page strip must carry the strongest backing');
+  assert.ok(css.includes('footer{background:#08080a'), 'footer must be solid opaque so the watch never crosses it');
+  // Deeper 3D on large content cards, matching the gold buttons: stronger
+  // top bevel, thicker dark bottom edge, hard thickness line, deeper
+  // layered drop shadows.
+  assert.ok(css.includes('inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65)'), 'large cards must carry a stronger bevel and bottom edge');
+  assert.ok(css.includes('0 48px 90px rgba(0,0,0,.45)'), 'large cards must carry deeper layered drop shadows');
+  assert.ok(css.includes('0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7)'), 'large cards must carry a hard thickness line under the card');
+  // Distinct watch motion per page: one profile per data-motion value.
+  assert.ok(watch.includes('PAGE_WATCH'), 'per-page watch profiles missing');
+  for (const m of ['home', 'about', 'skills', 'projects', 'ventures', 'experience', 'research', 'videos', 'success', 'contact', 'privacy', 'terms', 'resume']) {
+    assert.ok(watch.includes(m + ':{'), `missing watch profile for ${m}`);
+  }
+  const block = watch.slice(watch.indexOf('PAGE_WATCH={'), watch.indexOf('};', watch.indexOf('PAGE_WATCH={')));
+  const spins = [...block.matchAll(/spin:(-?[\d.]+)/g)].map((m) => m[1]);
+  const xs = [...block.matchAll(/x:(-?[\d.]+)/g)].map((m) => m[1]);
+  assert.equal(spins.length, 13, 'one turntable speed per page');
+  assert.equal(new Set(spins).size, 13, 'no two pages may share a turntable speed');
+  assert.equal(new Set(xs).size, 13, 'no two pages may share a watch position');
+  assert.ok(block.includes("explode:'pulse'"), 'some pages must pulse the explode open');
+  assert.ok(block.includes("explode:'none'"), 'some pages must stay fully assembled');
+  assert.ok(block.includes("explode:'scroll'"), 'some pages must open with scroll');
+  assert.ok(watch.includes('pageWatch.spin'), 'turntable speed must vary per page');
+  assert.ok(watch.includes('pageWatch.yaw'), 'watch angle must vary per page');
+  assert.ok(watch.includes('pageWatch.scale'), 'watch scale must vary per page');
+  assert.ok(watch.includes("pageWatch.explode==='pulse'"), 'explode behaviour must vary per page');
+  // The fix lives in the generator, after the 3D block, so it wins and a
+  // rebuild cannot revert it.
+  assert.ok(gen.includes('CSS_CLEANBG'), 'build.py must carry the clean-background block');
+  assert.ok(gen.includes('WATCH_PERPAGE'), 'build.py must carry the per-page watch block');
+  assert.ok(gen.indexOf('CSS_CLEANBG') > gen.indexOf('CSS_3D'), 'clean-background block must be defined after the 3D block');
+  assert.ok(gen.indexOf('WATCH_PERPAGE') > gen.indexOf('WATCH_BEHIND'), 'per-page watch block must be defined after the watch-behind block');
+  // Earlier pinned fixes survive: stronger tints, shadow-free gold
+  // buttons, watch parking, layer pin, typing loop, BUILD-IEN exact.
+  assert.ok(css.includes('rgba(217,184,119,.20),rgba(178,140,70,.09)'), 'stronger home tint must survive');
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}'), 'gold buttons must stay shadow-free');
+  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch parking must survive');
+  assert.ok(watch.includes('(mobile?0:1.1)'), 'home watch parking must survive');
+  assert.ok(watch.includes('autoAngle+=dt*0.35'), 'continuous turntable must survive');
+  assert.ok(css.includes('@keyframes vizType'), 'typing loop must survive');
+  assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
+  assert.ok(!css.includes('translateZ('), 'translateZ must stay gone from CSS');
+  assert.ok(!css.includes('will-change:transform'), 'will-change:transform must stay gone');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
