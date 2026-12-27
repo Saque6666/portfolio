@@ -957,3 +957,42 @@ body[data-motion] .page-hero .reveal.in,body[data-motion="home"] .hero .reveal.i
 body::before{animation-duration:.3s}
 body[data-motion="ventures"]::before{animation-duration:.3s;animation-delay:0s}
 body::after{display:none}
+/* ---- final version (28 Dec 2026, additive only) ----
+   Ace's correction: the animation boxes were not meant to be deleted — they
+   were EMPTY. So they are restored (anim-stage / domain-anim / proj-visual,
+   from the pre-deletion markup) and properly filled: every anim-stage keeps
+   its real anim-cap, every proj-visual carries a visible viz-cap with the
+   project's real num line, every domain-anim carries a visible viz-label
+   naming its skill layer, and viz-flow is filled with animated tracks
+   (it used to render as bare lines). No empty boxes anywhere.
+   Padding audit (Ace: Home cards 2 and 5, and the About stat boxes, had
+   content attached to the edges): .product gets 26px inner padding and
+   .fact becomes a real boxed stat (border, radius, 16px/18px padding);
+   .proj, .stat, .pillar, .chip, .tag audited and already padded.
+   Ventures hero now spans the full Ventures wrap like the articles below
+   it (was capped at 1120px, ending ~x1295 of 1920). Home: the hero gets
+   96px bottom clearance so the fixed controls pill can never cover
+   section 01 "Engineered, not assembled." at scroll 0; Home columns widen
+   to 680px; Home footer clearance drops 120px to 72px and the contact
+   section's 120px bottom padding drops to 64px, removing the ~230px empty
+   black band below the footer (the pill is ~56px tall + 14px offset).
+   No content, wording, BUILD-IEN spelling, pages, order or palette changes. */
+.viz-flow .track::after{content:"";position:absolute;top:0;left:0;width:34%;height:100%;background:#f2ddab;box-shadow:0 0 12px rgba(242,221,171,.8);border-radius:2px;animation:vizFlowMove 2.8s linear infinite}
+.viz-flow .track:nth-child(2)::after{animation-delay:.7s}
+.viz-flow .track:nth-child(3)::after{animation-delay:1.4s}
+@keyframes vizFlowMove{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:66%;opacity:0}}
+.viz-nodes .link{animation:vizLinkPulse 3s ease-in-out infinite}
+.viz-nodes .l2{animation-delay:.6s}.viz-nodes .l3{animation-delay:1.2s}.viz-nodes .l4{animation-delay:1.8s}
+@keyframes vizLinkPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.viz-cap{margin-top:12px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);text-align:center}
+.domain-anim{flex-direction:column;gap:8px;padding:12px}
+.domain-anim .viz{height:104px}
+.viz-label{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);text-align:center}
+.product{padding:26px 26px 24px}
+.proj{padding:24px}
+.fact{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);padding:16px 18px}
+body[data-motion="ventures"] .page-hero .col{max-width:none;width:100%}
+body[data-motion="home"] section.hero{padding-bottom:96px}
+body[data-motion="home"] .col{max-width:680px}
+body[data-motion="home"] footer{padding-bottom:72px}
+body[data-motion="home"] #contact{padding-bottom:64px}

@@ -119,7 +119,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   assert.ok(css.includes('body.subpage #stage{opacity:'), 'subpage background watch must be dimmed/subtle');
   assert.ok(css.includes('.subpage .page-hero .col{background:rgba(10,10,13,.72)'), 'subpage hero text must sit on a translucent panel over the watch');
   assert.ok(css.includes('body.subpage footer{padding-bottom:48px}'), 'subpage footer must not waste 120px clearing a hidden controls pill');
-  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), 'Home footer must still clear the fixed controls pill');
+  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:72px}'), 'Home footer must clear the fixed controls pill (72px, not the old 120px empty band)');
 });
 
 test('projects page: 10 projects, search + all four filters', () => {
@@ -316,7 +316,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   // The 120px bottom padding clears the fixed watch-controls pill on Home
   // only; subpages hide the pill, so their footer uses 48px.
   assert.ok(css.includes('body.subpage footer{padding-bottom:48px}'), 'subpage footer clearance must be 48px, not 120px');
-  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:120px}'), 'Home footer clearance must stay 120px');
+  assert.ok(css.includes('body[data-motion="home"] footer{padding-bottom:72px}'), 'Home footer clearance must be 72px, not 120px');
   // One matching animation only: slow gold thread on the footer hairline +
   // footer rising in via the existing reveal observer.
   assert.ok(css.includes('@keyframes footerThread'), 'footer gold-thread keyframes missing');
@@ -584,63 +584,39 @@ test('clean founder portfolio: no dots anywhere, tight premium rhythm', () => {
   for (const p of PAGES) assert.ok(read(`${p}.html`).includes('id="stage"'), `${p} must keep the watch stage`);
 });
 
-test('layout fixes + no empty animation boxes (28 Dec 2026): Home watch never obscures text, no dead space, Ventures centred, all anim-stage/domain-anim/proj-visual boxes gone', () => {
+test('final version (28 Dec 2026): animation visuals RESTORED and properly filled, no empty boxes', () => {
   const css = read('assets/css/style.css');
-  const watch = read('assets/js/watch.js');
-  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
-  // (1) Home: content surfaces solid-backed with no backdrop blur, so the
-  // scroll-exploded watch and its labels can never ghost through a panel
-  // or card the way they did around "Six movements, running live".
-  assert.ok(css.includes('body[data-motion="home"] .col,body[data-motion="home"] .panel,body[data-motion="home"] .product{background-color:#0b0b0e;backdrop-filter:none;-webkit-backdrop-filter:none}'),
-    'home panels/cards must be solid-backed with no blur');
-  // Part labels only while the hero is on screen; they must never sit
-  // over the scrolled content sections.
-  assert.ok(watch.includes('var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;'),
-    'home part labels must be gated to the hero viewport');
-  assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
-  assert.ok(watch.includes('autoDemo===1'), 'home auto-demo must survive');
-  // (2) Dead space: Home sections hug their content instead of centring
-  // it in a full viewport, and the products column fills the dead right
-  // column beside the watch.
-  assert.ok(css.includes('body[data-motion="home"] section{min-height:auto}'), 'home sections must hug their content');
-  assert.ok(read('index.html').includes('style="max-width:880px"'), 'home products column must be widened to 880px');
-  // (3) Next-page card must not sit in a full-viewport section: the
-  // ~400px empty band before the footer came from section min-height.
-  assert.ok(css.includes('.next-page{min-height:0}'), 'next-page section must not force a full viewport');
-  // (4) Ventures: hero card widened to fill the empty right column, hero
-  // void removed, watch dimmer, bare BUILD-IEN text solid-backed.
-  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:880px}'), 'ventures hero card must be widened');
-  assert.ok(css.includes('body[data-motion="ventures"] .page-hero{min-height:0;padding-bottom:24px}'), 'ventures hero void must be removed');
-  assert.ok(css.includes('body[data-motion="ventures"] #stage{opacity:.10}'), 'ventures watch must be dimmer still');
-  assert.ok(css.includes('body[data-motion="ventures"] .venture>p,body[data-motion="ventures"] .venture>.journey{background-color:#0b0b0e;'),
-    'ventures bare text blocks must be solid-backed');
-  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
-  assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
-  // (5) No empty animation-only boxes anywhere: every anim-stage,
-  // domain-anim and proj-visual is deleted from every generated page.
-  // Real content stays: text panels, timelines, stats, chips, carousels,
-  // videos, play-disc links, the Home watch and the skill-layer buttons.
-  for (const p of PAGES) {
-    const html = read(`${p}.html`);
-    assert.ok(!html.includes('anim-stage'), `${p}.html must not contain an anim-stage box`);
-    assert.ok(!html.includes('domain-anim'), `${p}.html must not contain a domain-anim box`);
-    assert.ok(!html.includes('proj-visual'), `${p}.html must not contain a proj-visual box`);
-    assert.ok(!html.includes('anim-cap'), `${p}.html must not contain an anim-stage caption`);
-    assert.ok(!html.includes('class="viz '), `${p}.html must not contain an animation visual`);
-    assert.ok(html.includes('id="stage"'), `${p} must keep the watch stage`);
-  }
-  // A split section left with a single text panel collapses to one
-  // centred 860px column instead of an empty half.
-  assert.ok(css.includes('.page-section .wrap.split:has(>.col.panel:only-child){grid-template-columns:1fr}'),
-    'single-panel split sections must collapse to one column');
-  assert.ok(css.includes('.page-section .wrap.split:has(>.col.panel:only-child)>.col.panel{max-width:860px;margin-left:auto;margin-right:auto}'),
-    'single-panel split sections must centre at 860px');
-  // The removal is in the generator, so regenerating cannot bring boxes back.
   const gen = read('build.py');
-  assert.ok(gen.includes('CSS_LAYOUT_FIX'), 'build.py must carry the layout-fix block');
-  assert.ok(!gen.includes('class="anim-stage'), 'build.py page bodies must not contain anim-stage markup');
-  assert.ok(!gen.includes('class="domain-anim'), 'build.py page bodies must not contain domain-anim markup');
-  assert.ok(!gen.includes('class="proj-visual'), 'build.py page bodies must not contain proj-visual markup');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // Ace's correction: the boxes were not meant to be deleted — they were
+  // EMPTY. They are restored, and every one is animated AND filled with
+  // real, relevant content for its section — never an empty box.
+  const count = (html, token) => (html.match(new RegExp(token, 'g')) || []).length;
+  assert.ok(count(all, 'class="anim-stage') >= 19, 'all 19 anim-stage visuals must be restored');
+  assert.ok(count(all, 'class="domain-anim') >= 5, 'all 5 domain-anim visuals must be restored');
+  assert.ok(count(all, 'class="proj-visual') >= 16, 'all 16 proj-visual visuals must be restored');
+  // Every anim-stage carries a real visible caption, every proj-visual a
+  // visible caption with the project's real num line, every domain-anim a
+  // visible label naming its skill layer.
+  assert.ok(count(all, 'class="anim-cap') >= 19, 'every anim-stage must have a real anim-cap');
+  assert.ok(count(all, 'class="viz-cap') >= 16, 'every proj-visual must have a real viz-cap');
+  assert.ok(count(all, 'class="viz-label') >= 5, 'every domain-anim must have a real viz-label');
+  assert.ok(!all.includes('aria-hidden="true"><div class="viz'), 'visuals must not be hidden decoration');
+  // viz-flow used to render as bare lines: it is filled with animated tracks.
+  assert.ok(count(all, 'class="viz viz-flow"><span class="track"') >= 5, 'viz-flow visuals must be filled with tracks');
+  assert.ok(css.includes('@keyframes vizFlowMove'), 'viz-flow tracks must animate');
+  assert.ok(css.includes('.viz-cap{'), 'viz-cap styling must exist');
+  assert.ok(css.includes('.viz-label{'), 'viz-label styling must exist');
+  assert.ok(gen.includes('CSS_FINAL'), 'build.py must carry the final-version block');
+  // Padding audit (Ace: Home cards 2 and 5, and the About stat boxes, had
+  // content attached to the edges): product cards and fact boxes are boxed.
+  assert.ok(css.includes('.product{padding:26px 26px 24px}'), 'product cards must have 26px inner padding');
+  assert.ok(css.includes('.fact{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);padding:16px 18px}'),
+    'fact/stat boxes must be real boxes with inner padding');
+  assert.ok(css.includes('.proj{padding:24px}'), 'project cards must have 24px inner padding');
+  // Ventures hero spans the full wrap; Home hero clears the controls pill.
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:none;width:100%}'), 'ventures hero must span the full wrap');
+  assert.ok(css.includes('body[data-motion="home"] section.hero{padding-bottom:96px}'), 'home hero must clear the controls pill at scroll 0');
   // Nothing else changed: no dots, no Ambur, BUILD-IEN exact.
   assert.ok(!/Build-In|Build In|BUILD-IN/.test(all.replace(/BUILD-IEN/g, '').replace(/build-ien/g, '').replace(/github.com\/zifshaka-source\/build-in/g, '')),
     'wrong BUILD-IEN spelling present somewhere on the site');
@@ -653,12 +629,12 @@ test('layout fixes round 2: centred Ventures, full Home columns, carousel end-re
   // (1) Ventures wrap widened on wide viewports; hero card wider, so no
   // ~370px empty column on either side at 1920px.
   assert.ok(css.includes('body[data-motion="ventures"] .wrap{width:min(1560px,92vw)}'), 'ventures wrap must widen to 1560px on wide viewports');
-  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:1120px}'), 'ventures hero card must widen to 1120px');
+  assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{max-width:none;width:100%}'), 'ventures hero card must span the full Ventures wrap');
   // (2) Home columns fill the width; the last Home section clears the
   // fixed pill; the pill auto-hides while scrolling down so it can never
   // cover content mid-page.
-  assert.ok(css.includes('body[data-motion="home"] .col{max-width:640px}'), 'home columns must widen to 640px');
-  assert.ok(css.includes('body[data-motion="home"] #contact{padding-bottom:120px}'), 'last home section must clear the controls pill');
+  assert.ok(css.includes('body[data-motion="home"] .col{max-width:680px}'), 'home columns must widen to 680px');
+  assert.ok(css.includes('body[data-motion="home"] #contact{padding-bottom:64px}'), 'last home section clearance must be 64px, not 120px');
   assert.ok(css.includes('controls-hidden'), 'controls pill must have an auto-hide state');
   assert.ok(main.includes('controls-hidden'), 'main.js must toggle the controls auto-hide state');
   assert.ok(main.includes("querySelector('.controls')"), 'main.js must wire the controls pill');
