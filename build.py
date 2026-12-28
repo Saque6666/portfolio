@@ -372,7 +372,7 @@ WATCH_PERPAGE = [
     ("var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';",
      "var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';\n"
      "var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';\n"
-     "var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
+     "var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:1.2,y:-0.4,scale:0.86,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.9},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
      "var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;"),
     ("gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});",
      "gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4)*pageWatch.gear;});"),
@@ -592,9 +592,10 @@ for _old, _new in WATCH_ALWAYS:
 # WHOLE watch fits that gap even at full explode. The bounding radius
 # is the true worst-case horizontal extent: the sapphire crystal dome
 # (radius 1.86, swung out to z 0.72+3.15e) dominates, giving
-# sqrt(1.86^2+(0.72+3.15e)^2), floored at 2.55 for the crown -- the
-# old 1.95+1.1e underestimated full explode by ~0.8 units (~40px),
-# which is exactly the gold ring running off the right edge. Scale is
+# sqrt(1.86^2+(0.72+3.15e)^2), floored at 2.7 for the crown and the
+# strap swing -- the old 2.55 underestimated the watch at some
+# turntable angles, which is exactly the gold ring running off the
+# right edge. Scale is
 # min(fit, per-page preference) with a 0.10 floor so a narrow slot
 # shrinks the watch instead of overflowing it; if the slot is still
 # too narrow, the slot widens to the full viewport before fitting.
@@ -635,7 +636,7 @@ WATCH_GEOMETRY = [
      "      var slotL=contentRight+14,slotR=innerWidth-14;\n"
      "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}\n"
      "      var slotW=Math.max(0,slotR-slotL);\n"
-     "      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
+     "      var radW=Math.max(2.7,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
      "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
      "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
      "      var halfPx=radW*frameS*pxPerUnitNow;\n"
@@ -679,10 +680,36 @@ WATCH_GEOMETRY = [
      "    watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);",
      "    if(firstFrame){watch.position.x=targetX;watch.position.y=targetY;firstFrame=false;}\n"
      "    else{watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);}\n"
-     "    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}"),
+     "    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+28,Math.min(innerWidth-28-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}"),
 ]
 for _old, _new in WATCH_GEOMETRY:
     assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
+# Back of the watch must never read as a big blank grey disc
+# (28 Dec 2026, additive): real-browser check on v1.4.0 -- at some
+# scroll positions the watch is shown from the back as a large blank
+# grey disc (notably Skills and Ventures), which looks unfinished.
+# The assembled case back is a plain steel disc (the engraved
+# back plate sits inside the case), so when the turntable turns the
+# back toward the viewer, dim the stage and shrink the watch a
+# little instead: backF is 0 with the dial facing the viewer and 1
+# with the back facing it (cosine of the turntable angle, corrected
+# for the page's own yaw). Stage opacity falls by up to 55% and
+# scale by 12% at full back, so the disc is a small dim ghost,
+# never a big blank disc. Continuous in the angle, so no popping;
+# the 360-degree spin and drag still work exactly as before.
+WATCH_BACKDIM = [
+    ("    watch.rotation.z=Math.sin(t*0.3)*0.015;",
+     "    watch.rotation.z=Math.sin(t*0.3)*0.015;\n"
+     "    var backF=(1-Math.cos(watch.rotation.y+0.38-pageWatch.yaw))/2;\n"
+     "    watch.scale.multiplyScalar(1-0.12*backF);"),
+    ("    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);",
+     "    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);\n"
+     "    targetOp*=(1-0.55*backF);"),
+]
+for _old, _new in WATCH_BACKDIM:
+    assert _old in WATCH_JS, "watch back-dim target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
 THREE_LOADER = (
@@ -2082,6 +2109,40 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px rgba(var(--accent-r
 .viz-gauge .hub{background:var(--accent)!important}
 """
 
+# (1) CLEAN TEXT OVER THE WATCH (28 Dec 2026, additive only, last):
+# Real-browser check on v1.4.0: the watch ghosts through the
+# see-through cards and the sections read cluttered, not clean --
+# worst on Skills top (dial, strap and 'SAQUE' lettering behind the
+# hero intro, 'STACK.' over the strap), About (strap/dial through
+# Founder and journey cards) and Ventures (ghost strap through the
+# hero, dial through 'How Quetra works' and BUILD-IEN journey steps).
+# Text stayed readable, but the look is cluttered. Fix: text cards
+# get a much stronger dark backing -- a per-page accent wash over a
+# ~0.90 dark base -- so the watch NEVER ghosts through text. The
+# cards read clean; the watch still shows in the gaps between cards
+# and in the watch band, so the see-through feel survives where
+# there is no text. This is not a return to fully solid cards: the
+# accent wash stays translucent and the dark base keeps 10% of the
+# watch's glow at the edges, and the page background itself stays
+# open. Same selector list as the flat-colour card rule, so every
+# text card is covered.
+# (2) FIRST PAINT (same check): Home and Skills first paint as an
+# almost-black screen before canvas/content appears -- the intro
+# veil is a near-black gradient and the stage behind it is dark
+# with a slate-blue glow. The veil is re-tinted with the page's own
+# accent glow and the stage's blue-grey glow is re-tinted to the
+# accent too (no blue anywhere, Ace hates blue), and html gets a
+# dark warm base, so first paint reads as the page's colour, never
+# black. Veil stays a quick 0.3s lift.
+CSS_CLEAN_TEXT = """/* ---- clean text over the watch + coloured first paint (28 Dec 2026, additive only, last) ---- */
+/* Text cards: strong dark backing under the per-page accent wash -- the watch never ghosts through text. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08)),linear-gradient(180deg,rgba(9,9,12,.90),rgba(9,9,12,.88))!important;background-image:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08)),linear-gradient(180deg,rgba(9,9,12,.90),rgba(9,9,12,.88))!important;border:1px solid rgba(var(--accent-rgb),.55)!important}
+/* First paint: never black -- html base, accent-tinted veil, accent-tinted stage (blue-grey glow gone). */
+html{background:#0b0b0f}
+body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.30),transparent 70%),linear-gradient(180deg,#0e0e12 0%,#0a0a0d 100%)!important;animation-duration:.3s!important}
+#stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.16),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2251,7 +2312,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.4.0 — colourful clean edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.4.1 — colourful clean edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2343,7 +2404,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=135" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=136" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2390,7 +2451,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=147">
+<link rel="stylesheet" href="/assets/css/style.css?v=148">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3693,7 +3754,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR + CSS_CLEAN_TEXT)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3746,7 +3807,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v37';\n"
+        "const CACHE='saque-portfolio-v38';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
