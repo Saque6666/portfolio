@@ -217,7 +217,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v32'), 'service worker cache must be v32 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -328,7 +328,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v32'), 'service worker cache must be v32');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
   assert.ok(all.includes('style.css?v=142'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
@@ -393,7 +393,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v32'), 'service worker cache must be v32');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1273,16 +1273,22 @@ test('flat secondary cards, final + watch never sliced 28 Dec: FLAT3 !important 
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
 
-test('Ventures 3D car showcase: sedan only on /ventures', () => {
+test('Ventures 3D car showcase: real Ferrari only on /ventures', () => {
   const ventures = read('ventures.html');
   assert.ok(ventures.includes('id="car-showcase"'), 'ventures must have the car showcase section');
   assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
   assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
   assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
-  assert.ok(ventures.includes('car.js?v=3'), 'ventures must load car.js cache-busted');
+  assert.ok(ventures.includes('car.js?v=4'), 'ventures must load car.js cache-busted');
   assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
   assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
-  assert.ok(ventures.includes('Mercedes'), 'car must be named as a Mercedes-style sedan');
+  // A real production car, named honestly: a Ferrari. Ace rejected the
+  // procedural toy sedan on 28 Dec 2026 -- it looked like a children's
+  // design, not a real car. No Mercedes claim anywhere on the page.
+  assert.ok(ventures.includes('Ferrari'), 'car must be named as the real Ferrari production model');
+  assert.ok(!ventures.includes('Mercedes'), 'ventures must not claim a Mercedes');
+  assert.ok(ventures.includes('Alloy Wheels'), 'car parts list must name the real assemblies');
+  assert.ok(ventures.includes('Body Shell'), 'car parts list must name the body shell');
   assert.ok(ventures.includes('Wisage AI'), 'ventures must keep Wisage AI');
   assert.ok(ventures.includes('BUILD-IEN'), 'ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(ventures), 'Build-In spelling must not appear on Ventures');
@@ -1293,23 +1299,38 @@ test('Ventures 3D car showcase: sedan only on /ventures', () => {
     assert.ok(!html.includes('car.js'), `${p} must not load car.js`);
   }
   assert.ok(exists('assets/js/car.js'), 'car.js must exist');
+  assert.ok(exists('assets/models/ferrari.glb'), 'the real car model file must be vendored in the repo');
   const gen = read('build.py');
   assert.ok(gen.includes('CAR_JS'), 'build.py must carry the car scene source');
   assert.ok(gen.includes('CSS_CAR'), 'build.py must carry the car showcase styles');
   assert.ok(gen.includes("write_text(CAR_JS)"), 'build.py must write car.js');
 });
 
-test('car scene: procedural sedan with watch-like interaction', () => {
+test('car scene: real GLB production car with watch-like interaction', () => {
   const car = read('assets/js/car.js');
   const watch = read('assets/js/watch.js');
+  // The toy procedural sedan is gone: no primitive-built body, no star emblem.
+  assert.ok(!car.includes('starEmblem'), 'the toy Mercedes star emblem must be gone');
+  assert.ok(!car.includes('extrudeProfile'), 'the toy extruded body must be gone');
+  assert.ok(!car.includes('Mercedes S-Class'), 'car.js must not claim a Mercedes');
+  // The real car: three.js official Ferrari GLB, loaded with the vendored
+  // r186 GLTFLoader (the bundle exposes GLTFLoader on THREE; it does NOT
+  // expose DRACOLoader, so the model is vendored Draco-free, quantized).
+  assert.ok(car.includes('GLTFLoader'), 'car must load the real model with GLTFLoader');
+  assert.ok(car.includes('/assets/models/ferrari.glb'), 'car must load the vendored Ferrari model');
+  assert.ok(car.includes('cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/models/ferrari.glb'), 'car model must have a CDN fallback');
+  assert.ok(car.includes("m.name==='Body_Color'"), 'car must repaint the factory body colour black');
+  assert.ok(car.includes("m.name==='Ferrari_Yellow'"), 'car must turn the factory yellow trim gold');
+  // Real submesh groups, labelled -- seven assemblies from the actual model.
+  for (const label of ['Alloy Wheels', 'Body Shell', 'Glass Canopy', 'LED Headlights', 'Tail Lights', 'Leather Interior', 'Steering Wheel']) {
+    assert.ok(car.includes("'" + label + "'"), label + ' part label missing');
+  }
+  // No toy-only parts may be labelled any more.
+  for (const gone of ["'Doors'", "'Hood'", "'Engine'", "'Chassis'", "'Trunk'"]) {
+    assert.ok(!car.includes(gone), 'toy part label ' + gone + ' must be gone');
+  }
+  // Watch-like interaction survives.
   assert.ok(car.includes('__threeReady'), 'car must boot from the __threeReady promise');
-  assert.ok(car.includes('starEmblem'), 'grille must carry the three-pointed star');
-  assert.ok(car.includes('Panoramic Roof'), 'roof part label missing');
-  assert.ok(car.includes('LED Headlights'), 'headlights part label missing');
-  assert.ok(car.includes('Chrome Grille'), 'grille part label missing');
-  assert.ok(car.includes('Alloy Wheels'), 'wheels part label missing');
-  assert.ok(car.includes('Interior'), 'interior part label missing');
-  assert.ok(car.includes('Chassis'), 'chassis part label missing');
   assert.ok(car.includes('autoDemo'), 'car auto-demo missing');
   assert.ok(car.includes('sectionProgress'), 'car explode must be scroll-driven');
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must rotate continuously');
@@ -1369,39 +1390,30 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v27');
+  assert.ok(read('sw.js').includes('saque-portfolio-v32'), 'service worker cache must be v32');
   // Car showcase untouched by this fix.
   assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
 });
 
-test('car defects 28 Dec: labels never collide, wheels/chassis stay above the disc, car section opaque', () => {
+test('real car 28 Dec: labels never collide, wheels stay above the disc, car section opaque', () => {
   const car = read('assets/js/car.js');
   const css = read('assets/css/style.css');
   const gen = read('build.py');
-  // Real-browser check 11:07 IST on 02d31f9: (1) part labels collided
-  // when exploded ("ALLOY WHEELCHASSIS", "CHROME GRILLE DOORS", "DOORS"
-  // twice, "ENGINE" over "HOOD"); (2) wheels hung below the turntable
-  // disc at full explode; (3) the watch showed through the car section.
-  // (1) One label per part, on its own screen row: every part carries a
-  // distinct labelDy, applied after projection so rows stay separate at
-  // every explode level and every turntable angle; DOORS appears once.
-  const dys = [...car.matchAll(/part\('(\w[\w-]*)','([^']*)',V3\([^)]*\),V3\([^)]*\)(?:\.normalize\(\))?,([\d.]+),(-?\d+)\)/g)]
-    .map(m => ({name: m[1], label: m[2], dy: Number(m[4])}));
-  assert.equal(dys.length, 10, 'ten labelled car parts expected (doors-right carries no label)');
-  assert.equal(dys.filter(d => d.label === 'Doors').length, 1, 'DOORS must appear exactly once');
-  const rows = dys.map(d => d.dy);
-  assert.equal(new Set(rows).size, rows.length, 'every label must sit on its own row: ' + rows.join(','));
-  assert.ok(rows.every(d => Math.abs(d) <= 100), 'label stagger must stay within +/-100px');
-  assert.ok(car.includes("(part.labelDy||0)"), 'labelDy must be applied to the projected label position');
-  assert.ok(car.includes("if(!p.label){p.el=null;return;}"), 'label-less parts must not create a label element');
-  assert.ok(car.includes("part('doors-right',null"), 'doors-right must carry no label (doors-left has DOORS)');
-  // (2) Nothing explodes below the disc (y=0): wheels move outward
-  // sideways + slightly up instead of dropping, chassis drops only 0.18.
-  assert.ok(!car.includes("V3(0,-1,0),0.85"), 'old wheel drop must be gone');
-  assert.ok(car.includes("part('wheels','Alloy Wheels',V3(1.55,0.36,0.95),V3(0,0,0),0,60)"), 'wheels must not drop');
-  assert.ok(car.includes('0.36+0.3*_wle'), 'wheels must rise slightly as they separate');
-  assert.ok(car.includes("part('chassis','Chassis',V3(0,0.3,-0.55),V3(0,-1,0),0.18,80)"), 'chassis must drop only 0.18 so its rails stay above the disc');
-  // (3) The car section is solid opaque, so the watch cannot show through it.
+  // The toy car's label fixes carry over to the real model: one label per
+  // real part, each on its own screen row, with the de-collision pass.
+  const dys = [...car.matchAll(/dy:(-?\d+)/g)].map(m => Number(m[1]));
+  assert.equal(dys.length, 7, 'seven labelled real car parts expected');
+  assert.equal(new Set(dys).size, dys.length, 'every label must sit on its own row: ' + dys.join(','));
+  assert.ok(dys.every(d => Math.abs(d) <= 100), 'label stagger must stay within +/-100px');
+  assert.ok(car.includes('(part.labelDy||0)'), 'labelDy must be applied to the projected label position');
+  assert.ok(car.includes('_vis.sort'), 'labels must be sorted by screen row before de-collision');
+  assert.ok(car.includes('_vis[_i].top-_vis[_i-1].top<26'), 'de-collision must enforce a 26px minimum row gap');
+  assert.ok(car.includes('Math.min(_lh-14'), 'label rows must be clamped inside the stage so overflow:hidden never cuts one');
+  assert.ok(css.includes('.car-label{background:rgba(8,8,10,.92)'), 'labels must be opaque pills so 3D parts cannot show through the text');
+  // Nothing explodes below the disc (y=0): every wheel direction has a
+  // positive y component, so wheels rise as they separate.
+  assert.ok(car.includes('dir:[[-1,0.45,-0.35],[1,0.45,-0.35],[-1,0.45,0.35],[1,0.45,0.35]]'), 'wheels must explode outward and up, never below the disc');
+  // The car section is solid opaque, so the watch cannot show through it.
   assert.ok(gen.includes('CSS_CAR_FIX'), 'build.py must carry the car-section opaque-backing block');
   assert.ok(css.includes('.car-showcase{position:relative;z-index:1;background:#08080a}'), 'car section must have a solid opaque backing');
   assert.ok(css.includes('.car-showcase .car-controls{background:#0b0b0e}'), 'car controls pill must be solid');
@@ -1409,44 +1421,31 @@ test('car defects 28 Dec: labels never collide, wheels/chassis stay above the di
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
   assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
   assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=3'), 'ventures must load the fixed car.js cache-busted');
+  assert.ok(read('ventures.html').includes('car.js?v=4'), 'ventures must load the real car.js cache-busted');
 });
 
-test('car labels 28 Dec: TRUNK/LED HEADLIGHTS never overlap at any explode level', () => {
-  const car = read('assets/js/car.js');
-  const css = read('assets/css/style.css');
-  const gen = read('build.py');
-  // Real-browser check 11:20 IST on eb78dda: at MID explode (494) TRUNK
-  // printed directly over LED HEADLIGHTS, while full explode was clean.
-  // Fix, two layers: (1) base rows widened -- TRUNK dy 0 -> +30,
-  // LED HEADLIGHTS dy -40 -> -70, a 100px row gap; (2) a screen-space
-  // de-collision pass enforces >=26px between every label row at any
-  // explode level and any turntable angle.
-  assert.ok(car.includes("part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,30)"), 'TRUNK row must move to +30');
-  assert.ok(car.includes("part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-70)"), 'LED HEADLIGHTS row must move to -70');
-  assert.ok(car.includes('_vis.sort'), 'labels must be sorted by screen row before de-collision');
-  assert.ok(car.includes('_vis[_i].top-_vis[_i-1].top<26'), 'de-collision must enforce a 26px minimum row gap');
-  assert.ok(car.includes('Math.min(_lh-14'), 'label rows must be clamped inside the stage so overflow:hidden never cuts one');
-  assert.ok(css.includes('.car-label{background:rgba(8,8,10,.92)'), 'labels must be opaque pills so 3D parts cannot show through the text');
-  assert.ok(gen.includes('CSS_CAR_LABELS'), 'build.py must carry the label-pill styles');
-  assert.ok(gen.includes('CSS_CAR_FIX + CSS_CAR_LABELS'), 'label styles must be included in the generated stylesheet');
-  // Analytic check of the TRUNK vs LED HEADLIGHTS rows at explode
-  // 0.25 / 0.5 / 0.75 / 1.0, side view (rotation.y = 0, the worst case
-  // for vertical separation): replicate the stagger + easeInOut from
-  // car.js, project anchor heights to screen px (620px stage, 38 deg
-  // fov, ~11 units away -> ~82px per world unit), and require the two
-  // rows to stay >= 26px apart (pill height ~22px) at every level.
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const le = (e, i) => ease(Math.max(0, Math.min(1, e * 1.25 - i * 0.035)));
-  const pxPerUnit = 620 / (2 * 11 * Math.tan((19 * Math.PI) / 180));
-  for (const e of [0.25, 0.5, 0.75, 1.0]) {
-    const yTrunk = 0.8 + (0.7 / Math.hypot(0.6, 0.7)) * 1.0 * le(e, 10);
-    const yHead = 0.66 + (0.15 / Math.hypot(1, 0.15)) * 1.25 * le(e, 5);
-    const gap = Math.abs((30 - -70) - (yTrunk - yHead) * pxPerUnit);
-    assert.ok(gap >= 26, `TRUNK/HEADLIGHTS rows must stay >=26px apart at explode ${e} (got ${gap.toFixed(1)}px)`);
+test('real car model 28 Dec: vendored Ferrari GLB is a valid model the loader can parse', () => {
+  const buf = fs.readFileSync(path.join(ROOT, 'assets/models/ferrari.glb'));
+  // GLB magic 'glTF', version 2.
+  assert.equal(buf.subarray(0, 4).toString('latin1'), 'glTF', 'model file must be a GLB (glTF binary)');
+  assert.equal(buf.readUInt32LE(4), 2, 'model file must be glTF version 2');
+  assert.ok(buf.length > 1000000, 'model file must be a full detailed car, not a stub: ' + buf.length + ' bytes');
+  const jsonLen = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+  // The real Ferrari node names the car.js part groups rely on.
+  const names = new Set((json.nodes || []).map(n => n.name));
+  for (const n of ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr', 'body', 'glass', 'lights', 'leds', 'lights_red', 'leather', 'carpet', 'steering_wheel']) {
+    assert.ok(names.has(n), 'model must carry node ' + n);
   }
+  assert.ok(!(json.extensionsUsed || []).includes('KHR_draco_mesh_compression'), 'model must be Draco-free: the vendored bundle does not expose DRACOLoader');
+  assert.ok((json.extensionsUsed || []).includes('KHR_mesh_quantization'), 'model must be quantized, not Draco-compressed');
+  // car.js must wire the loader to this exact file, with a CDN fallback.
+  const car = read('assets/js/car.js');
+  assert.ok(car.includes("'/assets/models/ferrari.glb'"), 'car.js must load the vendored model path');
+  assert.ok(car.includes('GLTFLoader'), 'car.js must use GLTFLoader');
+  assert.ok(car.includes('tryLoad'), 'car.js must retry the model from the CDN fallback when local load fails');
   // Nothing else regressed: turntable, slider, toggle, watch untouched.
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
   assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=3'), 'ventures must load the fixed car.js cache-busted');
+  assert.ok(read('ventures.html').includes('car.js?v=4'), 'ventures must load the real car.js cache-busted');
 });
