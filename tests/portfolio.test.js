@@ -233,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -242,7 +242,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.2'), 'footer must say v1.3.2');
+  assert.ok(all.includes('v1.3.3'), 'footer must say v1.3.3');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -302,7 +302,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.2/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.3/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -344,9 +344,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=148'), 'stylesheet must be cache-busted with ?v=145');
+  assert.ok(all.includes('style.css?v=149'), 'stylesheet must be cache-busted with ?v=145');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -376,7 +376,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.2/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.3/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -407,9 +407,9 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.2'), 'footer must say v1.3.2');
+  assert.ok(home.includes('v1.3.3'), 'footer must say v1.3.3');
   assert.ok(home.includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1333,7 +1333,7 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
 });
 
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
@@ -1433,6 +1433,44 @@ test('flat headings too (28 Dec): no 3D on h1/h2/h3/h4 or eyebrow labels', () =>
   // Nothing else changed: background, watch, buttons, paragraph text, content untouched.
   assert.ok(read('assets/js/watch.js') && read('index.html').includes('id="stage"'), 'watch stage must survive');
   assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}'), 'gold buttons must stay flat solid gold');
+  assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+  assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
+});
+
+test('Dawn + Sandstone combined look (28 Dec): colours only, glass cards, no animation touched', () => {
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  const watch = read('assets/js/watch.js');
+  // The new block is present and concatenated last, so it wins.
+  const dsIdx = css.indexOf('Dawn + Sandstone combined look');
+  assert.ok(dsIdx > 0, 'CSS_DAWN_SANDSTONE block must exist in the built stylesheet');
+  assert.ok(dsIdx > css.indexOf('flat headings too'), 'CSS_DAWN_SANDSTONE must come after CSS_FLAT_H');
+  assert.ok(gen.includes('+ CSS_FLAT_H + CSS_DAWN_SANDSTONE'), 'Dawn+Sandstone block must be concatenated last so it wins');
+  // Combined palette: Dawn sunrise gold + Sandstone terracotta, no blue, no green.
+  assert.ok(css.includes('--gold:#d9a441'), 'gold must warm to Dawn sunrise gold');
+  assert.ok(css.includes('#c96f4a'), 'Sandstone terracotta must be present');
+  assert.ok(css.includes('#e8b4a0'), 'warm blush must be present');
+  assert.ok(css.includes('#d9b48f'), 'sand must be present');
+  // Apple-level frosted glass on cards: translucent fill, soft blur, thin
+  // light border, gentle warm glow -- with different tints per card.
+  assert.ok(css.includes('backdrop-filter:blur(16px) saturate(1.25)!important'), 'glass cards must carry a soft frosted blur');
+  assert.ok(css.includes('rgba(255,228,182,.38)'), 'glass cards must carry a thin light border');
+  assert.ok(css.includes('.products .product:nth-child(6n+2){--card-rgb:201,111,74'), 'product card 2 must be terracotta glass');
+  assert.ok(css.includes('.stack .layer:nth-child(5n+3){--card-rgb:232,163,61'), 'skill layer 3 must be amber glass');
+  assert.ok(css.includes('#quetra .venture-head{--card-rgb:201,111,74'), 'Quetra venture head must be terracotta glass');
+  // Buttons stay flat and keep their shape -- primary recoloured to solid
+  // sunrise gold, no shadow or lift.
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#d9a441!important;background-image:none!important}'), 'gold buttons must stay flat solid sunrise gold');
+  assert.ok(css.includes('.cta,.cta.primary,.contact-links a,.contact-links a.primary,.btn,.carousel-nav button,.controls #spinToggle{box-shadow:none!important;transform:none!important}'), 'buttons must stay flat');
+  // Colours only: this block adds no animation, no transform, no keyframes.
+  const block = css.slice(dsIdx);
+  assert.ok(!/animation\s*:/.test(block), 'Dawn+Sandstone block must not touch animation');
+  assert.ok(!/transform\s*:/.test(block), 'Dawn+Sandstone block must not move anything');
+  assert.ok(!/@keyframes/.test(block), 'Dawn+Sandstone block must not add keyframes');
+  // Watch background + watch code untouched; content untouched.
+  assert.ok(!/--gold:#d9a441/.test(watch), 'watch.js must be untouched by the colour refresh');
+  assert.ok(read('index.html').includes('id="stage"'), 'watch stage must survive');
+  assert.ok(css.includes('#stage{position:fixed;inset:0;z-index:0'), 'watch stage positioning must be untouched');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
 });

@@ -2013,6 +2013,62 @@ h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.ventur
 .watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}
 """
 
+CSS_DAWN_SANDSTONE = """/* ---- Dawn + Sandstone combined look (28 Dec 2026) ----
+   Ace: combination of the Dawn mood (warm gold sunrise) and the Sandstone
+   mood (terracotta warmth) from the fresh-look preview, applied to the
+   actual portfolio. COLOURS ONLY: no animation touched -- the watch,
+   turntable, explode, auto-demo, reveals and motion profiles are exactly
+   as they were. No layout, content, BUILD-IEN spelling, page order,
+   carousel, button shape/size/position or watch changes.
+   Palette (no blue, no green): Dawn sunrise gold #d9a441, dawn light
+   #f2c879, dawn cream #fdf0d5; Sandstone terracotta #c96f4a, deep
+   terracotta #a85a3c, warm blush #e8b4a0, sand #d9b48f.
+   --gold warms to sunrise gold, so every gold accent follows. Cards
+   become Apple-level frosted glass: translucent warm fill, soft blur,
+   thin light border, gentle warm glow -- with a DIFFERENT tint per
+   card/section, cycling Dawn gold / terracotta / amber / blush / sand.
+   Buttons stay flat (no shadow, no lift, no gradient) and keep their
+   shape; the primary is recoloured to solid sunrise gold. The watch
+   background (#stage, body backgrounds) is NOT touched by this block. */
+:root{--gold:#d9a441;--gold2:#f6d493;--line:rgba(217,164,65,.32);--terra:#c96f4a;--terra2:#e8b4a0;--amber:#e8a33d;--sand:#d9b48f}
+/* Glass cards: same selector list as the see-through block, so it wins
+   on ties by coming last; !important beats the flat solid fills. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18);background:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;border:1px solid rgba(255,228,182,.38)!important;backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 30px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
+/* Hover keeps the glass (the old flat hover snapped cards back to solid). */
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{background:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
+/* Per-card tints: Dawn gold / terracotta / amber / blush / sand. */
+.products .product:nth-child(6n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
+.products .product:nth-child(6n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
+.products .product:nth-child(6n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
+.products .product:nth-child(6n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.20)}
+.products .product:nth-child(6n+5){--card-rgb:217,180,143;--card-glow:rgba(217,180,143,.20)}
+.products .product:nth-child(6n+6){--card-rgb:168,90,60;--card-glow:rgba(168,90,60,.22)}
+.stack .layer:nth-child(5n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
+.stack .layer:nth-child(5n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
+.stack .layer:nth-child(5n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
+.stack .layer:nth-child(5n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.20)}
+.stack .layer:nth-child(5n+5){--card-rgb:217,180,143;--card-glow:rgba(217,180,143,.20)}
+#wisage-ai .venture-head{--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
+#quetra .venture-head{--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
+#build-ien .venture-head{--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
+.pillars .pillar:nth-child(4n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18)}
+.pillars .pillar:nth-child(4n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.20)}
+.pillars .pillar:nth-child(4n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.18)}
+.pillars .pillar:nth-child(4n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.18)}
+.card-grid .proj:nth-child(4n+1),.timeline .row:nth-child(4n+1),.fact:nth-child(4n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18)}
+.card-grid .proj:nth-child(4n+2),.timeline .row:nth-child(4n+2),.fact:nth-child(4n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.20)}
+.card-grid .proj:nth-child(4n+3),.timeline .row:nth-child(4n+3),.fact:nth-child(4n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.18)}
+.card-grid .proj:nth-child(4n+4),.timeline .row:nth-child(4n+4),.fact:nth-child(4n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.18)}
+/* Heading accents + chrome follow the combined palette. */
+.eyebrow{color:#f2c879}
+.nav-links a.active{color:#f6d493;background:rgba(217,164,65,.16)}
+#scrollProgress{background:linear-gradient(90deg,#d9a441,#f2c879,#d9a441)}
+.footer-line{color:#f6d493}
+/* Buttons: flat as before, same shape -- primary recoloured to solid
+   sunrise gold, secondary keeps its dark fill with a sunrise border. */
+.cta.primary,.contact-links a.primary,.btn{background:#d9a441!important;background-image:none!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2182,7 +2238,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.2 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.3 — Dawn + Sandstone edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2321,7 +2377,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=148">
+<link rel="stylesheet" href="/assets/css/style.css?v=149">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3624,7 +3680,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_DAWN_SANDSTONE)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3677,7 +3733,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v38';\n"
+        "const CACHE='saque-portfolio-v39';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
