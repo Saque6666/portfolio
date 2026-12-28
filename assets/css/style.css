@@ -1554,3 +1554,17 @@ body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
   .car-controls .ctl-label{display:none}
 }
 @media print{.car-showcase{display:none}}
+/* ---- Ventures car section: solid opaque backing (28 Dec 2026, additive only) ----
+   Real-browser check 11:07 IST on 02d31f9: the fixed watch background
+   showed through the car section -- a faint watch face/strap visible
+   behind the translucent intro card, behind the "Drag the car to spin
+   it 360°" control pill and behind the parts list. Text stayed
+   readable, but the section was not clean. Fix: the whole car
+   showcase section gets a solid opaque #08080a backing (its own
+   stacking context, above the fixed watch stage), and the controls
+   pill goes solid too, so no watch can show through any part of the
+   car section. No content, wording, pages, order or palette changes;
+   the watch geometry fix (353616d) is untouched -- watch.js not edited. */
+.car-showcase{position:relative;z-index:1;background:#08080a}
+.car-showcase .car-controls{background:#0b0b0e}
+.car-showcase .car-note{background:#08080a}

@@ -200,7 +200,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v28'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -303,9 +303,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v28'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=140'), 'stylesheet must be cache-busted with ?v=138');
+  assert.ok(all.includes('style.css?v=141'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -368,7 +368,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=132'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v28'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1254,7 +1254,7 @@ test('Ventures 3D car showcase: sedan only on /ventures', () => {
   assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
   assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
   assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
-  assert.ok(ventures.includes('car.js?v=1'), 'ventures must load car.js cache-busted');
+  assert.ok(ventures.includes('car.js?v=2'), 'ventures must load car.js cache-busted');
   assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
   assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
   assert.ok(ventures.includes('Mercedes'), 'car must be named as a Mercedes-style sedan');
@@ -1340,7 +1340,45 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=132'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v27');
+  assert.ok(read('sw.js').includes('saque-portfolio-v28'), 'service worker cache must be v27');
   // Car showcase untouched by this fix.
   assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
+});
+
+test('car defects 28 Dec: labels never collide, wheels/chassis stay above the disc, car section opaque', () => {
+  const car = read('assets/js/car.js');
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // Real-browser check 11:07 IST on 02d31f9: (1) part labels collided
+  // when exploded ("ALLOY WHEELCHASSIS", "CHROME GRILLE DOORS", "DOORS"
+  // twice, "ENGINE" over "HOOD"); (2) wheels hung below the turntable
+  // disc at full explode; (3) the watch showed through the car section.
+  // (1) One label per part, on its own screen row: every part carries a
+  // distinct labelDy, applied after projection so rows stay separate at
+  // every explode level and every turntable angle; DOORS appears once.
+  const dys = [...car.matchAll(/part\('(\w[\w-]*)','([^']*)',V3\([^)]*\),V3\([^)]*\)(?:\.normalize\(\))?,([\d.]+),(-?\d+)\)/g)]
+    .map(m => ({name: m[1], label: m[2], dy: Number(m[4])}));
+  assert.equal(dys.length, 10, 'ten labelled car parts expected (doors-right carries no label)');
+  assert.equal(dys.filter(d => d.label === 'Doors').length, 1, 'DOORS must appear exactly once');
+  const rows = dys.map(d => d.dy);
+  assert.equal(new Set(rows).size, rows.length, 'every label must sit on its own row: ' + rows.join(','));
+  assert.ok(rows.every(d => Math.abs(d) <= 100), 'label stagger must stay within +/-100px');
+  assert.ok(car.includes("(part.labelDy||0)"), 'labelDy must be applied to the projected label position');
+  assert.ok(car.includes("if(!p.label){p.el=null;return;}"), 'label-less parts must not create a label element');
+  assert.ok(car.includes("part('doors-right',null"), 'doors-right must carry no label (doors-left has DOORS)');
+  // (2) Nothing explodes below the disc (y=0): wheels move outward
+  // sideways + slightly up instead of dropping, chassis drops only 0.18.
+  assert.ok(!car.includes("V3(0,-1,0),0.85"), 'old wheel drop must be gone');
+  assert.ok(car.includes("part('wheels','Alloy Wheels',V3(1.55,0.36,0.95),V3(0,0,0),0,60)"), 'wheels must not drop');
+  assert.ok(car.includes('0.36+0.3*_wle'), 'wheels must rise slightly as they separate');
+  assert.ok(car.includes("part('chassis','Chassis',V3(0,0.3,-0.55),V3(0,-1,0),0.18,80)"), 'chassis must drop only 0.18 so its rails stay above the disc');
+  // (3) The car section is solid opaque, so the watch cannot show through it.
+  assert.ok(gen.includes('CSS_CAR_FIX'), 'build.py must carry the car-section opaque-backing block');
+  assert.ok(css.includes('.car-showcase{position:relative;z-index:1;background:#08080a}'), 'car section must have a solid opaque backing');
+  assert.ok(css.includes('.car-showcase .car-controls{background:#0b0b0e}'), 'car controls pill must be solid');
+  // Nothing else regressed: turntable, slider, toggle, watch untouched.
+  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
+  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
+  assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle must survive');
+  assert.ok(read('ventures.html').includes('car.js?v=2'), 'ventures must load the fixed car.js cache-busted');
 });
