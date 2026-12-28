@@ -1980,6 +1980,108 @@ body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic
 body[data-motion="success"] .stat .big{animation:none;text-shadow:0 2px 10px rgba(0,0,0,.75)}
 """
 
+# Ace's direction 28 Dec 2026 (after the Hacksprint work): remove ALL 3D
+# buttons and ALL 3D text, and make the profile colourful, clean and
+# visible -- "this is tech billion founder profile so it has to be
+# colourful clean and visible not like garbage". Two changes, one block,
+# last in the generator so it wins and a rebuild cannot revert it:
+# (1) FLAT, everywhere -- this supersedes the old "flagship 3D"
+# exception entirely, even Home hero, the six product cards and the
+# Ventures hero/cards go flat now: no bevels, no inset highlights, no
+# thickness edges, no layered drop shadows, no glow, no tilt, no lift,
+# no press travel, no embossed/extruded headings, no layered text
+# shadows, no glowing text. Buttons become clean flat buttons: solid
+# accent fill, dark text, 1px border, no shadow; hover changes colour
+# only, never position. Entrance keyframes that rotated in 3D
+# (heroTitle/riseHeavy/productCascade rotateX) are redefined flat --
+# later @keyframes with the same name wins. The remaining gold-glow
+# pulses (contact submit btnGlow, Ventures venture-head floatGlow,
+# moonBreathe on headings) are switched off. Body text keeps ONE
+# single flat dark backing shadow (0 1px 12px black) instead of the
+# old layered halos, so text stays crisp over the bright watch without
+# looking embossed -- that is a readability backing, not a 3D effect.
+# (2) COLOURFUL, not one look -- the portfolio was black + gold
+# monochrome on every page. Each page now gets its own premium accent
+# colour, with gold kept as the shared anchor (Home stays gold; the
+# nav hairline and the watch itself stay gold): About emerald, Skills
+# violet, Projects coral, Experience amber, Research teal, Videos
+# rose, Success lime, Contact orange, Ventures fuchsia; the quiet
+# legal pages (Privacy/Terms/Resume) stay gold. The accent drives
+# the page: --gold/--gold2/--line are redefined per page so every
+# gold-derived element follows it, and the see-through card tint and
+# hairline are re-tinted per page with the same accent. No bright
+# blue anywhere -- Ace hates blue (the moonlight test already bans
+# the blue hexes; this palette has none). All accents are light
+# enough for high-contrast text on the dark background, and the
+# primary buttons pair a solid accent fill with near-black text.
+# Watch-only background on all pages, see-through cards, all content,
+# BUILD-IEN spelling, page order, carousels and Next cards untouched.
+CSS_FLAT_COLOR = """/* ---- flat buttons + flat text + colourful per-page accents (28 Dec 2026, additive only, last) ---- */
+/* Per-page accent: gold stays the anchor (Home + legal pages); every other page gets its own colour. */
+body{--accent:#c9a45c;--accent2:#e8cf9a;--accent-rgb:201,164,92}
+body[data-motion="about"]{--accent:#34d399;--accent2:#6ee7b7;--accent-rgb:52,211,153;--gold:#34d399;--gold2:#6ee7b7;--line:rgba(52,211,153,.28)}
+body[data-motion="skills"]{--accent:#a78bfa;--accent2:#c4b5fd;--accent-rgb:167,139,250;--gold:#a78bfa;--gold2:#c4b5fd;--line:rgba(167,139,250,.28)}
+body[data-motion="projects"]{--accent:#ff8a5c;--accent2:#ffb59e;--accent-rgb:255,138,92;--gold:#ff8a5c;--gold2:#ffb59e;--line:rgba(255,138,92,.28)}
+body[data-motion="experience"]{--accent:#f5b83d;--accent2:#fcd34d;--accent-rgb:245,184,61;--gold:#f5b83d;--gold2:#fcd34d;--line:rgba(245,184,61,.28)}
+body[data-motion="research"]{--accent:#2dd4bf;--accent2:#5eead4;--accent-rgb:45,212,191;--gold:#2dd4bf;--gold2:#5eead4;--line:rgba(45,212,191,.28)}
+body[data-motion="videos"]{--accent:#fb7185;--accent2:#fda4af;--accent-rgb:251,113,133;--gold:#fb7185;--gold2:#fda4af;--line:rgba(251,113,133,.28)}
+body[data-motion="success"]{--accent:#a3e635;--accent2:#bef264;--accent-rgb:163,230,53;--gold:#a3e635;--gold2:#bef264;--line:rgba(163,230,53,.28)}
+body[data-motion="contact"]{--accent:#fb923c;--accent2:#fdba74;--accent-rgb:251,146,60;--gold:#fb923c;--gold2:#fdba74;--line:rgba(251,146,60,.28)}
+body[data-motion="ventures"]{--accent:#e879f9;--accent2:#f0abfc;--accent-rgb:232,121,249;--gold:#e879f9;--gold2:#f0abfc;--line:rgba(232,121,249,.28)}
+/* Per-page card tint: same see-through treatment, tinted with the page accent instead of gold everywhere. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06))!important;background-image:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06))!important;border:1px solid rgba(var(--accent-rgb),.55)!important}
+/* FLAT: no shadow depth on any card, button or control -- including the old flagship bevels. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,body[data-motion="home"] .hero .col,.hero .col,.page-hero .col,.cta,.cta.primary,.contact-links a,.contact-links a.primary,.btn,.chip,.filter-btn,.carousel img,.carousel-nav button,.controls,.controls #spinToggle,#backTop,.search-box,dialog#projDialog,.form-field input,.form-field textarea,.form-field select,.viz,.anim-cap{box-shadow:none!important}
+/* FLAT TEXT: no emboss, no glow, no layered shadows on headings, labels, buttons or nav -- and no heading animation at all. */
+h1,h2,h3,h4,.eyebrow,.tagline,.venture-sub,.footer-line,.footer-sub,.founder-strip h3,.venture-head .tagline,.stat .big,.fact b,.pillar b,.journey li::before,.journey li b,.honest b,nav a,nav a:hover,nav a.active,footer a,footer a:hover,.cta,.cta.primary,.btn,.contact-links a,.chip,.filter-btn,.carousel-nav button,.controls #spinToggle,#backTop,.viz .core-label,.viz-label,.anim-cap,.form-field label,table.resume-table th{text-shadow:none!important}
+h1,h2,h3{animation:none!important}
+/* Entrance keyframes redefined flat: the old ones rotated in 3D (rotateX). Later same-name keyframes win. */
+@keyframes heroTitle{0%{opacity:0;transform:translateY(46px);letter-spacing:.12em}100%{opacity:1;transform:none}}
+@keyframes riseHeavy{0%{opacity:0;transform:translateY(52px) scale(.98)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes productCascade{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+/* Remaining gold-glow pulses off: contact submit glow, Ventures hero glow, heading moonlight. */
+body[data-motion="contact"] .btn[type="submit"]{animation:none!important}
+body[data-motion="ventures"] .venture-head{animation:none!important}
+/* Body text: ONE single flat dark backing shadow for readability over the watch, never layered. */
+main p,main li,main .lede,main .anim-cap,main figcaption,main .viz-label,main .viz-cap,main .fact span,main .stat span,.venture p,.venture li,.carousel figcaption,.next-card p,.page-hero p,.hero p{text-shadow:0 1px 12px rgba(0,0,0,.9)!important}
+/* FLAT HOVER: nothing moves, nothing lifts -- colour changes only. High-specificity Ventures selectors included so they beat the old !important flagship hover rules. */
+.cta:hover,.cta.primary:hover,.contact-links a:hover,.contact-links a.primary:hover,.btn:hover,.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover,.layer:hover,.stack .layer:hover,.fact:hover,.stat:hover,.next-card:hover,.panel:hover,.anim-stage:hover,.skill-detail:hover,.timeline .row:hover,.founder-strip:hover,.proj-visual:hover,.domain-anim:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover,.chip:hover,.filter-btn:hover,.carousel-nav button:hover:not(:disabled),#backTop:hover,.controls #spinToggle:hover{transform:none!important}
+.cta:active,.cta.primary:active,.contact-links a:active,.contact-links a.primary:active,.btn:active{transform:none!important}
+.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{background:var(--accent2)!important;background-image:none!important;border-color:var(--accent2)!important}
+.cta:hover,.contact-links a:hover{border-color:var(--accent)!important;color:var(--accent2)!important}
+.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{border-color:rgba(var(--accent-rgb),.8)!important}
+.chip:hover,.filter-btn:hover{border-color:var(--accent)!important}
+.carousel-nav button:hover:not(:disabled){border-color:var(--accent)!important;color:var(--accent2)!important}
+#backTop:hover{border-color:var(--accent)!important;color:var(--accent2)!important}
+.controls #spinToggle:hover{background:rgba(var(--accent-rgb),.24)!important}
+/* FLAT BUTTONS: solid accent fill, dark text, 1px border, no shadow. Ghost buttons: accent border + accent text. */
+.cta.primary,.contact-links a.primary,.btn{background:var(--accent)!important;background-image:none!important;color:#0a0a0a!important;border:1px solid var(--accent)!important}
+.cta{background:rgba(13,13,16,.72)!important;background-image:none!important;border:1px solid var(--accent)!important;color:var(--accent2)!important}
+.filter-btn[aria-pressed="true"]{background:var(--accent)!important;background-image:none!important;color:#0a0a0a!important;border-color:transparent!important}
+.carousel-nav button{border:1px solid rgba(var(--accent-rgb),.55)!important;color:var(--accent2)!important}
+/* Accent-coloured UI: eyebrow, rule, scroll progress, cursor glow, active states, focus rings. */
+.eyebrow{color:var(--accent2)!important}
+.rule{background:var(--accent)!important;box-shadow:none!important}
+#scrollProgress{background:var(--accent)!important;box-shadow:none!important}
+#cursorGlow{background:radial-gradient(circle,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.04) 42%,transparent 68%)!important}
+.nav-links a.active{background:rgba(var(--accent-rgb),.14)!important}
+.chip.active,.filter-btn.active{border-color:var(--accent)!important;background:var(--accent)!important;color:#0a0a0a!important}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)!important;border-color:var(--accent)!important;outline:none}
+.search-box:focus{border-color:var(--accent)!important}
+/* Accent-coloured visuals inside the split sections (orbit rings, code lines, radar, flow tracks). */
+.viz .ring{border-color:rgba(var(--accent-rgb),.35)!important}
+.viz .ring.r3{border-color:rgba(var(--accent-rgb),.16)!important}
+.viz-code .cl{background:linear-gradient(90deg,rgba(var(--accent-rgb),.6),rgba(var(--accent-rgb),.12))!important}
+.viz-code .caret{background:var(--accent2)!important}
+.viz-sweep .radar{border-color:rgba(var(--accent-rgb),.45)!important;background:conic-gradient(from 0deg,rgba(var(--accent-rgb),.5),transparent 80deg,transparent)!important}
+.viz-sweep .radar::after{border-color:rgba(var(--accent-rgb),.25)!important}
+.viz-flow .track{background:rgba(var(--accent-rgb),.18)!important}
+.viz-nodes .link{background:linear-gradient(90deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.12))!important}
+.viz-gauge .arc{border-color:rgba(var(--accent-rgb),.55)!important}
+.viz-gauge .needle{background:var(--accent2)!important;box-shadow:none!important}
+.viz-gauge .hub{background:var(--accent)!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2149,7 +2251,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.0 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.4.0 — colourful clean edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2288,7 +2390,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=146">
+<link rel="stylesheet" href="/assets/css/style.css?v=147">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3591,7 +3693,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3644,7 +3746,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v36';\n"
+        "const CACHE='saque-portfolio-v37';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
