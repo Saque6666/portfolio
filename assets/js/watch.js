@@ -403,6 +403,7 @@ function frame(){
     if(bg){explodeTarget=!bandInView?0:pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(0.5,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*Math.max(pageWatch.explodeCap,0.35);}
     if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
+    if(bg&&bandInView&&(pageMotion==='skills'||pageMotion==='about'||pageMotion==='ventures'))explodeTarget=Math.max(explodeTarget,0.55);
     explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
     if(document.activeElement!==slider)slider.value=Math.round(explode*1000);
     var e=easeInOut(Math.max(0,Math.min(1,explode)));
@@ -438,6 +439,7 @@ function frame(){
       for(var si=0;si<surfList.length;si++){
         var sR=surfList[si].getBoundingClientRect();
         if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;
+        if(sR.top>innerHeight*0.5||sR.bottom<innerHeight*0.5)continue;
         if(sR.right>contentRight)contentRight=sR.right;
       }
       var slotL=contentRight+14,slotR=innerWidth-14;

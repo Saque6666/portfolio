@@ -1615,3 +1615,11 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px rgba(var(--accent-r
 html{background:#0b0b0f}
 body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.30),transparent 70%),linear-gradient(180deg,#0e0e12 0%,#0a0a0d 100%)!important;animation-duration:.3s!important}
 #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.16),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)!important}
+/* ---- v1.4.2 fixes: opaque hero/named cards + coloured first paint (28 Dec 2026, additive only, last) ---- */
+.hero .col,.page-hero .col{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="skills"] .stack .layer[data-skill="ai"],body[data-motion="skills"] .stack .layer[data-skill="data"],body[data-motion="skills"] .stack .layer[data-skill="security"],body[data-motion="skills"] .skill-detail{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="about"] .founder-strip{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="ventures"] .venture .pillar{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{background:radial-gradient(1200px 800px at 50% 18%,rgba(var(--accent-rgb),.55),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.42),rgba(var(--accent-rgb),.30))!important}
+body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.75),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.40))!important;animation-duration:.3s!important}
+#stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.30),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.22),transparent 60%),linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.16))!important}

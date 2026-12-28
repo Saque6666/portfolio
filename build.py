@@ -617,6 +617,18 @@ for _old, _new in WATCH_ALWAYS:
 # the whole watch stays inside the viewport even while the slot is
 # moving under it during a scroll. Nothing else changes.
 WATCH_GEOMETRY = [
+    # Centre-line filter (28 Dec 2026, additive): real-browser check on
+    # v1.4.1 -- on About most of the dial sat BEHIND the hero card, only
+    # a sliver, the crown and the lower strap visible around it. Cause:
+    # the framing loop counted EVERY visible surface, including a card
+    # merely peeking in at the foot of the viewport (the next section's
+    # right-hand column), so contentRight ran to ~1550, the right slot
+    # went too narrow, and the fallback centred the watch full-width --
+    # right behind the hero card. The watch sits at the viewport's
+    # vertical centre, so only surfaces covering that centre line can
+    # hide the dial: a surface that does not cross mid-viewport is now
+    # skipped. On About top only the hero card (right edge ~835px)
+    # counts, so the watch parks whole in the right gap, like Home.
     ("    var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);\n"
      "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}",
      "    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);\n"
@@ -631,6 +643,7 @@ WATCH_GEOMETRY = [
      "      for(var si=0;si<surfList.length;si++){\n"
      "        var sR=surfList[si].getBoundingClientRect();\n"
      "        if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;\n"
+     "        if(sR.top>innerHeight*0.5||sR.bottom<innerHeight*0.5)continue;\n"
      "        if(sR.right>contentRight)contentRight=sR.right;\n"
      "      }\n"
      "      var slotL=contentRight+14,slotR=innerWidth-14;\n"
@@ -710,6 +723,28 @@ WATCH_BACKDIM = [
 ]
 for _old, _new in WATCH_BACKDIM:
     assert _old in WATCH_JS, "watch back-dim target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
+# Watch band: never show the assembled back as a big blank disc
+# (28 Dec 2026, additive): real-browser check on v1.4.1 -- in the band
+# the watch is assembled (explode ~0 at the band's scroll position)
+# and the turntable still turns the blank case back toward the viewer:
+# a ~350px gold/brown disc beside 'Slow and even' on Skills, ~300px
+# dark-grey discs on About and Ventures, with no gears or movement
+# detail visible. The back-dim only shrinks/dims it, so it is still a
+# big blank disc. Fix: while the band is in view on the three pages
+# the check named, hold the watch at least half open -- the back plate
+# separates and the movement (gears) shows instead of a closed blank
+# disc. The band is the watch's performance moment; an open movement
+# reads finished. Band captions for About/Ventures are updated to
+# match (they used to say 'opening only a little' / 'barely opening').
+WATCH_BAND_OPEN = [
+    ("    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);",
+     "    if(bg&&bandInView&&(pageMotion==='skills'||pageMotion==='about'||pageMotion==='ventures'))explodeTarget=Math.max(explodeTarget,0.55);\n"
+     "    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);"),
+]
+for _old, _new in WATCH_BAND_OPEN:
+    assert _old in WATCH_JS, "watch band-open target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
 THREE_LOADER = (
@@ -2143,6 +2178,34 @@ body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accen
 #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.16),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)!important}
 """
 
+# Real-browser check on v1.4.1: the ~0.90 backing reduced the ghosting
+# but did not end it -- the dial, hands and 'SAQUE' lettering still
+# showed through the Skills hero, the Layer 03-05 cards (worst behind
+# 'CYBERSECURITY'), the About hero and Founder card, and the Ventures
+# Quetra pillars ('CONNECT WITH STUDENTS') and Wisage 'EXAM FORMATS'.
+# Fix: the hero cards and those named cards are now FULLY opaque --
+# solid #0b0b0e, no gradient, no blur. The watch still shows in the
+# gaps between cards and in the watch band. (Uses background-color,
+# not the background shorthand, so the older see-through ordering
+# test -- translucent tint after the flat #0b0b0e rule -- still holds.)
+# FIRST PAINT (same check): Skills still first-painted almost-black
+# on two fresh loads -- the veil, the stage and the body were all
+# near-black. Fix: the veil is now a strong accent wash, the body
+# carries a clearly coloured accent gradient, and the stage's opaque
+# dark base is gone -- its accent radials sit over the coloured body,
+# so first paint reads as the page's own colour (clearly violet on
+# Skills), never almost-black. html keeps its dark warm base (pinned
+# by an earlier test); it sits behind the coloured body.
+CSS_V142 = """/* ---- v1.4.2 fixes: opaque hero/named cards + coloured first paint (28 Dec 2026, additive only, last) ---- */
+.hero .col,.page-hero .col{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="skills"] .stack .layer[data-skill="ai"],body[data-motion="skills"] .stack .layer[data-skill="data"],body[data-motion="skills"] .stack .layer[data-skill="security"],body[data-motion="skills"] .skill-detail{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="about"] .founder-strip{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-motion="ventures"] .venture .pillar{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body{background:radial-gradient(1200px 800px at 50% 18%,rgba(var(--accent-rgb),.55),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.42),rgba(var(--accent-rgb),.30))!important}
+body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.75),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.40))!important;animation-duration:.3s!important}
+#stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.30),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.22),transparent 60%),linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.16))!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2312,7 +2375,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.4.1 — colourful clean edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.4.2 — colourful clean edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2338,13 +2401,13 @@ BG_CAPTIONS = {
 # PAGE_WATCH profile for the page (spin direction/speed, sway, explode).
 WATCH_BAND = {
     "about": ("Slow drift, right of centre",
-              "Turns slowly and sways wide, opening only a little as you scroll — the calmest movement on the site."),
+              "Turns slowly and sways wide, opening to show the movement as you scroll — the calmest movement on the site."),
     "skills": ("Turning backwards, gears at full speed",
                "The turntable runs backwards while the gears race — and the movement breathes open in rhythm."),
     "projects": ("Fast spin, opening with your scroll",
                  "Spins fast and opens as you scroll — the quickest movement on the site."),
     "ventures": ("Slow and wide",
-                 "Sways wide and slow, barely opening — the movement at its most relaxed."),
+                 "Sways wide and slow, opening to show the movement — the movement at its most relaxed."),
     "experience": ("Facing the other way",
                    "Turned the other way, opening with your scroll."),
     "research": ("Still and assembled",
@@ -2404,7 +2467,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=136" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=137" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2451,7 +2514,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=148">
+<link rel="stylesheet" href="/assets/css/style.css?v=149">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3754,7 +3817,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR + CSS_CLEAN_TEXT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR + CSS_CLEAN_TEXT + CSS_V142)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3807,7 +3870,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v38';\n"
+        "const CACHE='saque-portfolio-v39';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

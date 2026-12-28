@@ -93,7 +93,7 @@ test('watch-only backgrounds 28 Dec: the watch on every page, no car anywhere', 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=136'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=137'), `${p} must load watch.js cache-busted`);
     assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
     // No car anywhere: no background stage, no car script, no car copy.
     assert.ok(!html.includes('id="car-bg"'), `${p} must not carry the car background`);
@@ -233,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -242,7 +242,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.4.1'), 'footer must say v1.4.1');
+  assert.ok(all.includes('v1.4.2'), 'footer must say v1.4.2');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -302,7 +302,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1.4.1/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1.4.2/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -344,9 +344,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=148'), 'stylesheet must be cache-busted with ?v=145');
+  assert.ok(all.includes('style.css?v=149'), 'stylesheet must be cache-busted with ?v=145');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -376,7 +376,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1.4.1/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1.4.2/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -407,9 +407,9 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.4.1'), 'footer must say v1.4.1');
-  assert.ok(home.includes('watch.js?v=136'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(home.includes('v1.4.2'), 'footer must say v1.4.2');
+  assert.ok(home.includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1332,8 +1332,8 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=136'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v38'), 'service worker cache must be v35');
+  assert.ok(read('index.html').includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
 });
 
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
@@ -1446,7 +1446,7 @@ test('flat buttons + flat text + colourful per-page accents 28 Dec: no 3D anywhe
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
   assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch framing must survive');
   assert.ok(!exists('assets/js/car.js'), 'car.js must stay gone');
-  assert.ok(read('index.html').includes('v1.4.1'), 'footer must say v1.4.1');
+  assert.ok(read('index.html').includes('v1.4.2'), 'footer must say v1.4.2');
 });
 
 test('clean text + no blank watch back + coloured first paint 28 Dec: text cards backed, back dimmed, About reframed, first paint never black', () => {
@@ -1492,5 +1492,40 @@ test('clean text + no blank watch back + coloured first paint 28 Dec: text cards
   assert.ok(css.includes('body[data-motion="ventures"]{--accent:#e879f9'), 'Ventures must keep its fuchsia accent');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
-  assert.ok(read('index.html').includes('v1.4.1'), 'footer must say v1.4.1');
+  // (5) v1.4.2: the ~0.90 backing did NOT end the ghosting -- the dial,
+  // hands and 'SAQUE' lettering still showed through the Skills hero,
+  // Layer 03-05 cards, About hero/Founder and the Ventures Quetra
+  // pillars. The hero cards and those named cards are now FULLY
+  // opaque (solid #0b0b0e); the watch still shows in the gaps and band.
+  assert.ok(gen.includes('CSS_V142'), 'build.py must carry the v1.4.2 block');
+  assert.ok(gen.indexOf('CSS_V142') > gen.indexOf('CSS_CLEAN_TEXT'), 'v1.4.2 block must be defined after the clean-text block');
+  assert.ok(gen.includes('+ CSS_CLEAN_TEXT + CSS_V142'), 'v1.4.2 block must be concatenated last so it wins');
+  assert.ok(css.includes('.hero .col,.page-hero .col{background-color:#0b0b0e!important'), 'hero cards on every page must be fully opaque');
+  assert.ok(css.includes('body[data-motion="skills"] .stack .layer[data-skill="security"]'), 'Skills Layer 05 (Cybersecurity) must be in the opaque rule');
+  assert.ok(css.includes('body[data-motion="skills"] .stack .layer[data-skill="ai"]'), 'Skills Layer 03 (AI/ML) must be in the opaque rule');
+  assert.ok(css.includes('body[data-motion="about"] .founder-strip{background-color:#0b0b0e!important'), 'About Founder card must be fully opaque');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture .pillar{background-color:#0b0b0e!important'), 'Ventures pillar cards must be fully opaque');
+  // (6) v1.4.2 ABOUT REFRAME: on About the dial sat BEHIND the hero
+  // card because the framing loop counted a card merely peeking in at
+  // the foot of the viewport, so the slot went narrow and the fallback
+  // centred the watch. Only surfaces covering the viewport's vertical
+  // centre may set the watch slot now, so the watch parks whole in
+  // the right gap beside the hero card, like Home.
+  assert.ok(watch.includes('sR.top>innerHeight*0.5||sR.bottom<innerHeight*0.5'), 'framing must ignore surfaces that do not cover the viewport centre line');
+  // (7) v1.4.2 BAND: the assembled back still read as a big blank disc
+  // in the band (~350px Skills, ~300px About/Ventures) -- the back-dim
+  // only shrank/dimmed it. In the band on those three pages the watch
+  // is now held at least half open, so the movement (gears) shows
+  // instead of a closed blank disc; captions match the open movement.
+  assert.ok(gen.includes('WATCH_BAND_OPEN'), 'build.py must carry the band-open block');
+  assert.ok(watch.includes("explodeTarget=Math.max(explodeTarget,0.55)"), 'band must hold the watch at least half open on Skills/About/Ventures');
+  assert.ok(read('about.html').includes('opening to show the movement'), 'About band caption must describe the open movement');
+  assert.ok(read('ventures.html').includes('opening to show the movement'), 'Ventures band caption must describe the open movement');
+  // (8) v1.4.2 FIRST PAINT: Skills still first-painted almost-black.
+  // The veil is now a strong accent wash, the body carries a clearly
+  // coloured accent gradient, and the stage has no opaque dark base.
+  assert.ok(css.includes('rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.40)'), 'intro veil must be a strong accent wash, not near-black');
+  assert.ok(css.includes('rgba(var(--accent-rgb),.42),rgba(var(--accent-rgb),.30)'), 'body must carry a clearly coloured accent gradient for first paint');
+  assert.ok(css.includes('linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.16))'), 'stage must have no opaque dark base layer');
+  assert.ok(read('index.html').includes('v1.4.2'), 'footer must say v1.4.2');
 });
