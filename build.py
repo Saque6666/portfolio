@@ -1942,6 +1942,24 @@ CSS_CAR_FIX = """/* ---- Ventures car section: solid opaque backing (28 Dec 2026
 .car-showcase .car-note{background:#08080a}
 """
 
+CSS_CAR_LABELS = """/* ---- Ventures car labels: opaque pills + de-collision (28 Dec 2026, additive only) ----
+   Real-browser check 11:20 IST on eb78dda: at MID explode (494) TRUNK
+   printed directly over LED HEADLIGHTS (letters intersecting), while
+   full explode was clean; at full explode a gold part bar crossed
+   through the LED HEADLIGHTS text and the CHASSIS label sat on the
+   front rim of the disc, faint and partly cut. Causes: labels were
+   bare text (text-shadow only) over the WebGL canvas, so any 3D part
+   behind a label showed through its letters; and #car-labels has
+   overflow:hidden, so a label projected past the stage edge was cut.
+   Fix: every label is now an opaque dark pill (solid background +
+   gold hairline + shadow) so no 3D part can ever show through the
+   text, and car.js clamps rows inside the stage and runs a
+   screen-space de-collision pass (see CAR_JS). No content, wording,
+   pages, order or palette changes; watch.js untouched. */
+.car-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.5);border-radius:999px;padding:5px 10px 4px;box-shadow:0 2px 14px rgba(0,0,0,.65)}
+.car-label::before{top:calc(100% + 1px)}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2205,7 +2223,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
         # on /ventures -- no other page references car.js or #car-stage.
         # THREE_LOADER is already on the page via watch=True, so the car
         # boots from the same window.__threeReady promise as the watch.
-        scripts += '\n<script src="/assets/js/car.js?v=2" defer></script>'
+        scripts += '\n<script src="/assets/js/car.js?v=3" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2252,7 +2270,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=141">
+<link rel="stylesheet" href="/assets/css/style.css?v=142">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3372,7 +3390,7 @@ var roofP=part('roof','Panoramic Roof',V3(0,1.28,0),V3(0,1,0),1.6,-100);
 })();
 
 /* ---- headlights ---- */
-var lightsP=part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-40);
+var lightsP=part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-70);
 [0.55,-0.55].forEach(function(z){
   var lamp=new THREE.Group();lamp.position.set(2.36,0.66,z);
   var housing=box(0.10,0.10,0.42,M.black);lamp.add(housing);
@@ -3444,7 +3462,7 @@ var chassisP=part('chassis','Chassis',V3(0,0.3,-0.55),V3(0,-1,0),0.18,80);
 })();
 
 /* ---- trunk ---- */
-var trunkP=part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,0);
+var trunkP=part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,30);
 (function(){
   var deck=box(0.75,0.05,1.45,M.paint);deck.position.set(-1.95,0.78,0);trunkP.group.add(deck);
   var spoiler=box(0.12,0.04,1.4,M.gold);spoiler.position.set(-2.3,0.82,0);trunkP.group.add(spoiler);
@@ -3540,17 +3558,43 @@ function frame(){
     renderer.render(scene,camera);
     var showLabels=e>0.45&&!mobile&&sectionInView();
     var _lw=stage.clientWidth,_lh=stage.clientHeight;
+    var _vis=[];
     parts.forEach(function(part){
       if(!part.el)return;
       if(!showLabels){part.el.style.opacity='0';return;}
       tmpV.copy(part.anchor).add(part.group.position);
       car.localToWorld(tmpV);tmpV.project(camera);
       if(tmpV.z>1){part.el.style.opacity='0';return;}
-      var rect=stage.getBoundingClientRect();
-      part.el.style.left=((tmpV.x*0.5+0.5)*_lw)+'px';
-      part.el.style.top=((-tmpV.y*0.5+0.5)*_lh-26+(part.labelDy||0))+'px';
-      part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
-      void rect;
+      /* Clamp the raw row inside the stage first: #car-labels has
+         overflow:hidden, so a label projected past an edge was cut
+         (CHASSIS sat on the disc rim, partly cut). */
+      var _top=Math.max(14,Math.min(_lh-14,(-tmpV.y*0.5+0.5)*_lh-26+(part.labelDy||0)));
+      _vis.push({part:part,top:_top,left:(tmpV.x*0.5+0.5)*_lw});
+    });
+    /* Label de-collision (28 Dec 2026): labels are DOM pills over a
+       rotating 3D scene, so two anchors can project onto the same screen
+       row at some explode level / turntable angle even though their
+       labelDy rows differ -- real-browser check 11:20 IST found TRUNK
+       printed over LED HEADLIGHTS at mid explode (494) while full
+       explode was clean. Sort by row and enforce a minimum 26px vertical
+       gap (pill height ~22px), then shift the whole stack up if the
+       last row would run past the stage bottom. This holds at every
+       explode level 0.25/0.5/0.75/1.0 and every angle, not just full. */
+    _vis.sort(function(a,b){return a.top-b.top;});
+    for(var _i=1;_i<_vis.length;_i++){
+      if(_vis[_i].top-_vis[_i-1].top<26){_vis[_i].top=_vis[_i-1].top+26;}
+    }
+    if(_vis.length){
+      var _over=_vis[_vis.length-1].top-(_lh-14);
+      if(_over>0){
+        var _shift=Math.min(_over,Math.max(0,_vis[0].top-14));
+        for(var _j=0;_j<_vis.length;_j++){_vis[_j].top-=_shift;}
+      }
+    }
+    _vis.forEach(function(v){
+      v.part.el.style.left=Math.max(70,Math.min(_lw-70,v.left))+'px';
+      v.part.el.style.top=Math.max(14,Math.min(_lh-14,v.top))+'px';
+      v.part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
     });
   }catch(err){showErr(err.message||String(err));}
 }
@@ -3933,7 +3977,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX + CSS_CAR_LABELS)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     (ROOT / "assets/js/car.js").write_text(CAR_JS)
@@ -3987,7 +4031,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v29';\n"
+        "const CACHE='saque-portfolio-v30';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

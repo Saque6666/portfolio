@@ -1568,3 +1568,19 @@ body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
 .car-showcase{position:relative;z-index:1;background:#08080a}
 .car-showcase .car-controls{background:#0b0b0e}
 .car-showcase .car-note{background:#08080a}
+/* ---- Ventures car labels: opaque pills + de-collision (28 Dec 2026, additive only) ----
+   Real-browser check 11:20 IST on eb78dda: at MID explode (494) TRUNK
+   printed directly over LED HEADLIGHTS (letters intersecting), while
+   full explode was clean; at full explode a gold part bar crossed
+   through the LED HEADLIGHTS text and the CHASSIS label sat on the
+   front rim of the disc, faint and partly cut. Causes: labels were
+   bare text (text-shadow only) over the WebGL canvas, so any 3D part
+   behind a label showed through its letters; and #car-labels has
+   overflow:hidden, so a label projected past the stage edge was cut.
+   Fix: every label is now an opaque dark pill (solid background +
+   gold hairline + shadow) so no 3D part can ever show through the
+   text, and car.js clamps rows inside the stage and runs a
+   screen-space de-collision pass (see CAR_JS). No content, wording,
+   pages, order or palette changes; watch.js untouched. */
+.car-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.5);border-radius:999px;padding:5px 10px 4px;box-shadow:0 2px 14px rgba(0,0,0,.65)}
+.car-label::before{top:calc(100% + 1px)}

@@ -170,7 +170,7 @@ var roofP=part('roof','Panoramic Roof',V3(0,1.28,0),V3(0,1,0),1.6,-100);
 })();
 
 /* ---- headlights ---- */
-var lightsP=part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-40);
+var lightsP=part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-70);
 [0.55,-0.55].forEach(function(z){
   var lamp=new THREE.Group();lamp.position.set(2.36,0.66,z);
   var housing=box(0.10,0.10,0.42,M.black);lamp.add(housing);
@@ -242,7 +242,7 @@ var chassisP=part('chassis','Chassis',V3(0,0.3,-0.55),V3(0,-1,0),0.18,80);
 })();
 
 /* ---- trunk ---- */
-var trunkP=part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,0);
+var trunkP=part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,30);
 (function(){
   var deck=box(0.75,0.05,1.45,M.paint);deck.position.set(-1.95,0.78,0);trunkP.group.add(deck);
   var spoiler=box(0.12,0.04,1.4,M.gold);spoiler.position.set(-2.3,0.82,0);trunkP.group.add(spoiler);
@@ -338,17 +338,43 @@ function frame(){
     renderer.render(scene,camera);
     var showLabels=e>0.45&&!mobile&&sectionInView();
     var _lw=stage.clientWidth,_lh=stage.clientHeight;
+    var _vis=[];
     parts.forEach(function(part){
       if(!part.el)return;
       if(!showLabels){part.el.style.opacity='0';return;}
       tmpV.copy(part.anchor).add(part.group.position);
       car.localToWorld(tmpV);tmpV.project(camera);
       if(tmpV.z>1){part.el.style.opacity='0';return;}
-      var rect=stage.getBoundingClientRect();
-      part.el.style.left=((tmpV.x*0.5+0.5)*_lw)+'px';
-      part.el.style.top=((-tmpV.y*0.5+0.5)*_lh-26+(part.labelDy||0))+'px';
-      part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
-      void rect;
+      /* Clamp the raw row inside the stage first: #car-labels has
+         overflow:hidden, so a label projected past an edge was cut
+         (CHASSIS sat on the disc rim, partly cut). */
+      var _top=Math.max(14,Math.min(_lh-14,(-tmpV.y*0.5+0.5)*_lh-26+(part.labelDy||0)));
+      _vis.push({part:part,top:_top,left:(tmpV.x*0.5+0.5)*_lw});
+    });
+    /* Label de-collision (28 Dec 2026): labels are DOM pills over a
+       rotating 3D scene, so two anchors can project onto the same screen
+       row at some explode level / turntable angle even though their
+       labelDy rows differ -- real-browser check 11:20 IST found TRUNK
+       printed over LED HEADLIGHTS at mid explode (494) while full
+       explode was clean. Sort by row and enforce a minimum 26px vertical
+       gap (pill height ~22px), then shift the whole stack up if the
+       last row would run past the stage bottom. This holds at every
+       explode level 0.25/0.5/0.75/1.0 and every angle, not just full. */
+    _vis.sort(function(a,b){return a.top-b.top;});
+    for(var _i=1;_i<_vis.length;_i++){
+      if(_vis[_i].top-_vis[_i-1].top<26){_vis[_i].top=_vis[_i-1].top+26;}
+    }
+    if(_vis.length){
+      var _over=_vis[_vis.length-1].top-(_lh-14);
+      if(_over>0){
+        var _shift=Math.min(_over,Math.max(0,_vis[0].top-14));
+        for(var _j=0;_j<_vis.length;_j++){_vis[_j].top-=_shift;}
+      }
+    }
+    _vis.forEach(function(v){
+      v.part.el.style.left=Math.max(70,Math.min(_lw-70,v.left))+'px';
+      v.part.el.style.top=Math.max(14,Math.min(_lh-14,v.top))+'px';
+      v.part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
     });
   }catch(err){showErr(err.message||String(err));}
 }

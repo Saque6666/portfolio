@@ -200,7 +200,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v29'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -311,9 +311,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v29'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=141'), 'stylesheet must be cache-busted with ?v=138');
+  assert.ok(all.includes('style.css?v=142'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -376,7 +376,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=133'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v29'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1262,7 +1262,7 @@ test('Ventures 3D car showcase: sedan only on /ventures', () => {
   assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
   assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
   assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
-  assert.ok(ventures.includes('car.js?v=2'), 'ventures must load car.js cache-busted');
+  assert.ok(ventures.includes('car.js?v=3'), 'ventures must load car.js cache-busted');
   assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
   assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
   assert.ok(ventures.includes('Mercedes'), 'car must be named as a Mercedes-style sedan');
@@ -1348,7 +1348,7 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=133'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v29'), 'service worker cache must be v27');
+  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v27');
   // Car showcase untouched by this fix.
   assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
 });
@@ -1388,5 +1388,44 @@ test('car defects 28 Dec: labels never collide, wheels/chassis stay above the di
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
   assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
   assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=2'), 'ventures must load the fixed car.js cache-busted');
+  assert.ok(read('ventures.html').includes('car.js?v=3'), 'ventures must load the fixed car.js cache-busted');
+});
+
+test('car labels 28 Dec: TRUNK/LED HEADLIGHTS never overlap at any explode level', () => {
+  const car = read('assets/js/car.js');
+  const css = read('assets/css/style.css');
+  const gen = read('build.py');
+  // Real-browser check 11:20 IST on eb78dda: at MID explode (494) TRUNK
+  // printed directly over LED HEADLIGHTS, while full explode was clean.
+  // Fix, two layers: (1) base rows widened -- TRUNK dy 0 -> +30,
+  // LED HEADLIGHTS dy -40 -> -70, a 100px row gap; (2) a screen-space
+  // de-collision pass enforces >=26px between every label row at any
+  // explode level and any turntable angle.
+  assert.ok(car.includes("part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0,30)"), 'TRUNK row must move to +30');
+  assert.ok(car.includes("part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25,-70)"), 'LED HEADLIGHTS row must move to -70');
+  assert.ok(car.includes('_vis.sort'), 'labels must be sorted by screen row before de-collision');
+  assert.ok(car.includes('_vis[_i].top-_vis[_i-1].top<26'), 'de-collision must enforce a 26px minimum row gap');
+  assert.ok(car.includes('Math.min(_lh-14'), 'label rows must be clamped inside the stage so overflow:hidden never cuts one');
+  assert.ok(css.includes('.car-label{background:rgba(8,8,10,.92)'), 'labels must be opaque pills so 3D parts cannot show through the text');
+  assert.ok(gen.includes('CSS_CAR_LABELS'), 'build.py must carry the label-pill styles');
+  assert.ok(gen.includes('CSS_CAR_FIX + CSS_CAR_LABELS'), 'label styles must be included in the generated stylesheet');
+  // Analytic check of the TRUNK vs LED HEADLIGHTS rows at explode
+  // 0.25 / 0.5 / 0.75 / 1.0, side view (rotation.y = 0, the worst case
+  // for vertical separation): replicate the stagger + easeInOut from
+  // car.js, project anchor heights to screen px (620px stage, 38 deg
+  // fov, ~11 units away -> ~82px per world unit), and require the two
+  // rows to stay >= 26px apart (pill height ~22px) at every level.
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const le = (e, i) => ease(Math.max(0, Math.min(1, e * 1.25 - i * 0.035)));
+  const pxPerUnit = 620 / (2 * 11 * Math.tan((19 * Math.PI) / 180));
+  for (const e of [0.25, 0.5, 0.75, 1.0]) {
+    const yTrunk = 0.8 + (0.7 / Math.hypot(0.6, 0.7)) * 1.0 * le(e, 10);
+    const yHead = 0.66 + (0.15 / Math.hypot(1, 0.15)) * 1.25 * le(e, 5);
+    const gap = Math.abs((30 - -70) - (yTrunk - yHead) * pxPerUnit);
+    assert.ok(gap >= 26, `TRUNK/HEADLIGHTS rows must stay >=26px apart at explode ${e} (got ${gap.toFixed(1)}px)`);
+  }
+  // Nothing else regressed: turntable, slider, toggle, watch untouched.
+  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
+  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
+  assert.ok(read('ventures.html').includes('car.js?v=3'), 'ventures must load the fixed car.js cache-busted');
 });
