@@ -2013,89 +2013,77 @@ h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.ventur
 .watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}
 """
 
-# Logo colours (28 Dec 2026, Ace: "Use these logo colors focus on colors
-# for the portfolio"): the whole palette is remapped to Violet / Electric
-# Blue / Magenta. Two layers: (1) _LOGO_REMAP below recolours every
-# gold/yellow/terracotta/warm token in the final stylesheet to the new
-# palette (lightness preserved, hue moved), so no gold/yellow/terracotta
-# hex survives anywhere in the live CSS; (2) the final block sets the
-# variables and the glass-card tints in the new palette. COLOURS ONLY:
-# no animation touched -- watch, turntable, explode, auto-demo, reveals
-# and motion profiles are exactly as they were. No layout, content,
-# BUILD-IEN spelling, page order, carousel, button shape/size/position
-# or watch changes. The 3D watch scene is NOT remapped -- its materials
-# live in WATCH_JS, untouched by design.
-_LOGO_REMAP = [
-    ("#f2ddab", "#ddd6fe"), ("#e8cf9a", "#c4b5fd"), ("#c9a45c", "#8b5cf6"),
-    ("#d9a441", "#8b5cf6"), ("#f6d493", "#c4b5fd"), ("#f2c879", "#a78bfa"),
-    ("#fdf0d5", "#f3eefd"), ("#f6e7c1", "#ece5fb"), ("#e8a33d", "#d946ef"),
-    ("#b28c46", "#6d28d9"), ("#d9b877", "#a78bfa"), ("#d8d0bf", "#d5d3e8"),
-    ("#e2dac8", "#e0dcf2"), ("#ece5d8", "#e9e6f7"), ("#cfc6b2", "#cfc9e8"),
-    ("#a79e8d", "#a49eb8"), ("#8a8272", "#8a84a3"), ("#b3a98f", "#b3a9d6"),
-    ("#6f695c", "#6f6885"), ("#5c4a22", "#4c3a7a"), ("#191307", "#150f24"),
-    ("#f4e3bb", "#efe9fb"), ("#8a6d33", "#6d28d9"), ("#0d0a06", "#0e0a1a"),
-    ("#c96f4a", "#3b82f6"), ("#a85a3c", "#1d4ed8"), ("#e8b4a0", "#e879f9"),
-    ("#d9b48f", "#93c5fd"),
-    ("rgba(201,164,92", "rgba(139,92,246"), ("rgba(217,184,119", "rgba(167,139,250"),
-    ("rgba(178,140,70", "rgba(109,40,217"), ("rgba(242,221,171", "rgba(221,214,254"),
-    ("rgba(246,231,193", "rgba(237,233,254"), ("rgba(217,164,65", "rgba(139,92,246"),
-    ("rgba(232,163,61", "rgba(217,70,239"), ("rgba(232,207,154", "rgba(232,121,249"),
-    ("rgba(232,180,160", "rgba(232,121,249"), ("rgba(201,111,74", "rgba(59,130,246"),
-    ("rgba(217,180,143", "rgba(147,197,253"), ("rgba(255,228,182", "rgba(196,181,253"),
-    ("rgba(255,244,220", "rgba(243,238,253"), ("rgba(168,90,60", "rgba(29,78,216"),
-    ("rgba(28,26,22", "rgba(26,24,38"), ("rgba(26,21,14", "rgba(24,21,34"),
-    ("rgba(14,12,10", "rgba(14,12,24"), ("rgba(13,11,9", "rgba(13,11,24"),
+# Black + gold (28 Dec 2026, Ace: "Back to black + gold"): the Violet /
+# Electric Blue / Magenta logo colours are out. The remap below sends every
+# violet / blue / magenta token back to gold (lightness preserved, hue
+# moved), so no violet, blue or magenta hex survives anywhere in the live
+# CSS. COLOURS ONLY: no animation touched.
+_BLACKGOLD_REMAP = [
+    ("#8b5cf6", "#c9a45c"), ("#c4b5fd", "#e8cf9a"), ("#a78bfa", "#d9b877"),
+    ("#ddd6fe", "#f2ddab"), ("#ece5fb", "#f6e7c1"), ("#f3eefd", "#fdf0d5"),
+    ("#d946ef", "#c9a45c"), ("#6d28d9", "#b28c46"), ("#3b82f6", "#c9a45c"),
+    ("#1d4ed8", "#8a6d33"), ("#e879f9", "#f2c879"), ("#93c5fd", "#e8cf9a"),
+    ("#e9e6f7", "#ece5d8"), ("#e0dcf2", "#e2dac8"), ("#cfc9e8", "#cfc6b2"),
+    ("#a49eb8", "#a79e8d"), ("#8a84a3", "#8a8272"), ("#b3a9d6", "#b3a98f"),
+    ("#6f6885", "#6f695c"), ("#4c3a7a", "#5c4a22"), ("#150f24", "#191307"),
+    ("#efe9fb", "#f4e3bb"), ("#0e0a1a", "#0d0a06"), ("#d5d3e8", "#d8d0bf"),
+    ("rgba(139,92,246", "rgba(201,164,92"), ("rgba(167,139,250", "rgba(217,184,119"),
+    ("rgba(109,40,217", "rgba(178,140,70"), ("rgba(221,214,254", "rgba(242,221,171"),
+    ("rgba(237,233,254", "rgba(246,231,193"), ("rgba(217,70,239", "rgba(201,164,92"),
+    ("rgba(232,121,249", "rgba(232,207,154"), ("rgba(59,130,246", "rgba(201,164,92"),
+    ("rgba(147,197,253", "rgba(232,221,171"), ("rgba(196,181,253", "rgba(255,228,182"),
+    ("rgba(243,238,253", "rgba(255,244,220"), ("rgba(29,78,216", "rgba(138,109,51"),
+    ("rgba(26,24,38", "rgba(28,26,22"), ("rgba(24,21,34", "rgba(26,21,14"),
+    ("rgba(14,12,24", "rgba(14,12,10"), ("rgba(13,11,24", "rgba(13,11,9"),
 ]
-CSS_LOGO_COLORS = """/* ---- Logo colours (28 Dec 2026) ----
-   Ace: use the logo colours for the portfolio, focus on colours.
-   Palette: Violet #8b5cf6, Electric Blue #3b82f6, Magenta #d946ef
-   (Ace explicitly chose these, including electric blue, overriding the
-   earlier no-blue preference for this palette). The Dawn + Sandstone
-   palette is REPLACED, not combined: no yellow, no gold, no terracotta.
-   --gold is repurposed to violet, so every accent follows. Cards keep
-   the Apple-level frosted glass: translucent fill, soft blur, thin
-   light border, gentle glow -- with a DIFFERENT tint per card/section,
-   cycling violet / electric blue / magenta. Buttons stay flat (no
-   shadow, no lift, no gradient) and keep their shape; the primary is
-   recoloured to solid violet. The watch background (#stage, body
-   backgrounds) is NOT touched by this block. */
-:root{--gold:#8b5cf6;--gold2:#c4b5fd;--line:rgba(139,92,246,.32);--blue:#3b82f6;--blue2:#93c5fd;--mag:#d946ef;--mag2:#e879f9}
+CSS_BLACK_GOLD = """/* ---- Black + gold (28 Dec 2026) ----
+   Ace: "Back to black + gold" -- the violet / electric blue / magenta
+   logo colours are out. Palette: BLACK + GOLD only -- black/white/cream
+   surfaces, gold #c9a45c accents. No violet, no electric blue, no
+   magenta, no yellow, no terracotta, no other accent colour anywhere.
+   --gold is gold again, so every accent follows. Cards keep the
+   Apple-level frosted glass: translucent fill, soft blur, thin light
+   border, gentle glow -- with a DIFFERENT gold tint per card/section.
+   Buttons stay flat (no shadow, no lift, no gradient) and keep their
+   shape; the primary is solid gold. The watch background (#stage, body
+   backgrounds) is NOT touched by this block. The 3D watch's own gold
+   metal matches this palette. */
+:root{--gold:#c9a45c;--gold2:#f2ddab;--line:rgba(201,164,92,.32)}
 /* Glass cards: same selector list as the see-through block, so it wins
    on ties by coming last; !important beats the flat solid fills. */
-.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18);background:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;border:1px solid rgba(196,181,253,.38)!important;backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 30px var(--card-glow),inset 0 1px 0 rgba(243,238,253,.30)!important}
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.18);background:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;border:1px solid rgba(255,228,182,.38)!important;backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 30px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
 /* Hover keeps the glass (the old flat hover snapped cards back to solid). */
-.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{background:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px var(--card-glow),inset 0 1px 0 rgba(243,238,253,.30)!important}
-/* Per-card tints: violet / electric blue / magenta. */
-.products .product:nth-child(6n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
-.products .product:nth-child(6n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
-.products .product:nth-child(6n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
-.products .product:nth-child(6n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.20)}
-.products .product:nth-child(6n+5){--card-rgb:147,197,253;--card-glow:rgba(147,197,253,.20)}
-.products .product:nth-child(6n+6){--card-rgb:109,40,217;--card-glow:rgba(109,40,217,.22)}
-.stack .layer:nth-child(5n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
-.stack .layer:nth-child(5n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
-.stack .layer:nth-child(5n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
-.stack .layer:nth-child(5n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.20)}
-.stack .layer:nth-child(5n+5){--card-rgb:147,197,253;--card-glow:rgba(147,197,253,.20)}
-#wisage-ai .venture-head{--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
-#quetra .venture-head{--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
-#build-ien .venture-head{--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
-.pillars .pillar:nth-child(4n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18)}
-.pillars .pillar:nth-child(4n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.20)}
-.pillars .pillar:nth-child(4n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.18)}
-.pillars .pillar:nth-child(4n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.18)}
-.card-grid .proj:nth-child(4n+1),.timeline .row:nth-child(4n+1),.fact:nth-child(4n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18)}
-.card-grid .proj:nth-child(4n+2),.timeline .row:nth-child(4n+2),.fact:nth-child(4n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.20)}
-.card-grid .proj:nth-child(4n+3),.timeline .row:nth-child(4n+3),.fact:nth-child(4n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.18)}
-.card-grid .proj:nth-child(4n+4),.timeline .row:nth-child(4n+4),.fact:nth-child(4n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.18)}
-/* Heading accents + chrome follow the logo palette. */
-.eyebrow{color:#a78bfa}
-.nav-links a.active{color:#c4b5fd;background:rgba(139,92,246,.16)}
-#scrollProgress{background:linear-gradient(90deg,#8b5cf6,#3b82f6,#d946ef)}
-.footer-line{color:#c4b5fd}
-/* Buttons: flat as before, same shape -- primary recoloured to solid
-   violet, secondary keeps its dark fill with a violet border. */
-.cta.primary,.contact-links a.primary,.btn{background:#8b5cf6!important;background-image:none!important}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{background:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
+/* Per-card tints: gold shades only -- gold / light gold / cream / deep gold / pale gold / bronze. */
+.products .product:nth-child(6n+1){--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.20)}
+.products .product:nth-child(6n+2){--card-rgb:232,207,154;--card-glow:rgba(232,207,154,.20)}
+.products .product:nth-child(6n+3){--card-rgb:242,221,171;--card-glow:rgba(242,221,171,.20)}
+.products .product:nth-child(6n+4){--card-rgb:178,140,70;--card-glow:rgba(178,140,70,.20)}
+.products .product:nth-child(6n+5){--card-rgb:217,184,119;--card-glow:rgba(217,184,119,.20)}
+.products .product:nth-child(6n+6){--card-rgb:138,109,51;--card-glow:rgba(138,109,51,.22)}
+.stack .layer:nth-child(5n+1){--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.20)}
+.stack .layer:nth-child(5n+2){--card-rgb:232,207,154;--card-glow:rgba(232,207,154,.20)}
+.stack .layer:nth-child(5n+3){--card-rgb:242,221,171;--card-glow:rgba(242,221,171,.20)}
+.stack .layer:nth-child(5n+4){--card-rgb:178,140,70;--card-glow:rgba(178,140,70,.20)}
+.stack .layer:nth-child(5n+5){--card-rgb:217,184,119;--card-glow:rgba(217,184,119,.20)}
+#wisage-ai .venture-head{--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.20)}
+#quetra .venture-head{--card-rgb:232,207,154;--card-glow:rgba(232,207,154,.20)}
+#build-ien .venture-head{--card-rgb:178,140,70;--card-glow:rgba(178,140,70,.20)}
+.pillars .pillar:nth-child(4n+1){--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.18)}
+.pillars .pillar:nth-child(4n+2){--card-rgb:232,207,154;--card-glow:rgba(232,207,154,.20)}
+.pillars .pillar:nth-child(4n+3){--card-rgb:242,221,171;--card-glow:rgba(242,221,171,.18)}
+.pillars .pillar:nth-child(4n+4){--card-rgb:178,140,70;--card-glow:rgba(178,140,70,.18)}
+.card-grid .proj:nth-child(4n+1),.timeline .row:nth-child(4n+1),.fact:nth-child(4n+1){--card-rgb:201,164,92;--card-glow:rgba(201,164,92,.18)}
+.card-grid .proj:nth-child(4n+2),.timeline .row:nth-child(4n+2),.fact:nth-child(4n+2){--card-rgb:232,207,154;--card-glow:rgba(232,207,154,.20)}
+.card-grid .proj:nth-child(4n+3),.timeline .row:nth-child(4n+3),.fact:nth-child(4n+3){--card-rgb:242,221,171;--card-glow:rgba(242,221,171,.18)}
+.card-grid .proj:nth-child(4n+4),.timeline .row:nth-child(4n+4),.fact:nth-child(4n+4){--card-rgb:178,140,70;--card-glow:rgba(178,140,70,.18)}
+/* Heading accents + chrome follow the black + gold palette. */
+.eyebrow{color:#e8cf9a}
+.nav-links a.active{color:#f2ddab;background:rgba(201,164,92,.16)}
+#scrollProgress{background:linear-gradient(90deg,#c9a45c,#e8cf9a,#b28c46)}
+.footer-line{color:#e8cf9a}
+/* Buttons: flat as before, same shape -- primary solid gold. */
+.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}
 """
 
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
@@ -2267,7 +2255,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.4 — Logo Colours edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.5 — Black + Gold edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2406,7 +2394,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=150">
+<link rel="stylesheet" href="/assets/css/style.css?v=151">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3709,8 +3697,8 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_LOGO_COLORS)
-    for _old, _new in _LOGO_REMAP:
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD)
+    for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
@@ -3734,9 +3722,9 @@ def main():
     # icons: SVG monogram + PNGs via PIL
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
            '<rect width="512" height="512" rx="96" fill="#08080a"/>'
-           '<circle cx="256" cy="256" r="196" fill="none" stroke="#8b5cf6" stroke-width="10"/>'
+           '<circle cx="256" cy="256" r="196" fill="none" stroke="#c9a45c" stroke-width="10"/>'
            '<text x="256" y="330" font-family="Georgia,serif" font-size="220" font-weight="700" '
-           'fill="#c4b5fd" text-anchor="middle">S</text></svg>')
+           'fill="#f2ddab" text-anchor="middle">S</text></svg>')
     (ROOT / "assets/icons/icon.svg").write_text(svg)
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -3744,12 +3732,12 @@ def main():
             img = Image.new("RGB", (size, size), (8, 8, 10))
             d = ImageDraw.Draw(img)
             d.ellipse([size * 0.12, size * 0.12, size * 0.88, size * 0.88],
-                      outline=(139, 92, 246), width=max(3, size // 48))
+                      outline=(201, 164, 92), width=max(3, size // 48))
             try:
                 font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(size * 0.52))
             except Exception:
                 font = ImageFont.load_default()
-            d.text((size / 2, size / 2), "S", fill=(196, 181, 253), font=font, anchor="mm")
+            d.text((size / 2, size / 2), "S", fill=(242, 221, 171), font=font, anchor="mm")
             img.save(ROOT / f"assets/icons/icon-{size}.png")
     except Exception as e:
         print("icon PNG generation failed:", e)
@@ -3765,7 +3753,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v40';\n"
+        "const CACHE='saque-portfolio-v41';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

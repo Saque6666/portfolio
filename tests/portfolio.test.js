@@ -233,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v41'), 'service worker cache must be v41 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -242,7 +242,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.4'), 'footer must say v1.3.4');
+  assert.ok(all.includes('v1.3.5'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -302,7 +302,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.4/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.5/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -344,9 +344,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
+  assert.ok(read('sw.js').includes('saque-portfolio-v41'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=150'), 'stylesheet must be cache-busted with ?v=145');
+  assert.ok(all.includes('style.css?v=151'), 'stylesheet must be cache-busted with ?v=151');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -376,7 +376,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.4/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.5/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -407,9 +407,9 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.4'), 'footer must say v1.3.4');
+  assert.ok(home.includes('v1.3.5'), 'footer must say v1.3.5');
   assert.ok(home.includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
+  assert.ok(read('sw.js').includes('saque-portfolio-v41'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -503,7 +503,7 @@ test('Ventures fixes: colon spacing, dimmed watch, fast first paint', () => {
   const css = read('assets/css/style.css');
   assert.ok(css.includes('body[data-motion="ventures"] #stage{opacity:.30}'), 'ventures watch must be dimmed');
   assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col{background:rgba(8,8,10,.94)}'), 'ventures hero card must be near-opaque');
-  assert.ok(css.includes('body[data-motion="ventures"] .venture-head{background:linear-gradient(180deg,rgba(24,21,34,.95),rgba(10,10,13,.93))}'), 'ventures venture-head must be near-opaque');
+  assert.ok(css.includes('body[data-motion="ventures"] .venture-head{background:linear-gradient(180deg,rgba(26,21,14,.95),rgba(10,10,13,.93))}'), 'ventures venture-head must be near-opaque');
   // First paint: intro veil lifts fast on Ventures only, animation kept.
   assert.ok(css.includes('body[data-motion="ventures"]::before{animation-duration:.45s;animation-delay:0s}'), 'ventures veil must lift fast');
   assert.ok(!css.includes('body[data-motion="about"] #stage{opacity:.30}'), 'watch dimming must not leak to other pages');
@@ -543,15 +543,15 @@ test('subpage watch stays calm: never exploded, no labels, no controls pill over
   }
 });
 
-test('moonlight glow: cohesive violet glow across the whole portfolio, no new hues', () => {
+test('moonlight glow: cohesive gold glow across the whole portfolio, no new hues', () => {
   const css = read('assets/css/style.css');
   assert.ok(css.includes('moonBreathe'), 'moonlight breathing glow missing');
-  assert.ok(css.includes('237,233,254'), 'moonlight highlight colour missing');
-  assert.ok(css.includes('0 0 46px rgba(139,92,246'), 'card halo glow missing');
-  assert.ok(css.includes('body[data-motion="home"] #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(139,92,246,.22)'), 'home stage moonlight glow missing');
+  assert.ok(css.includes('246,231,193'), 'moonlight highlight colour missing');
+  assert.ok(css.includes('0 0 46px rgba(201,164,92'), 'card halo glow missing');
+  assert.ok(css.includes('body[data-motion="home"] #stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.22)'), 'home stage moonlight glow missing');
   assert.ok(css.includes('@media (prefers-reduced-motion:reduce){.hero h1,.page-hero h1{animation:none}}'), 'moonlight glow must respect reduced motion');
-  // No random colours introduced: the glow uses only the logo palette
-  // (violet / electric blue / magenta). Green is never in the palette.
+  // No random colours introduced: the glow uses only black + gold.
+  // Green is never in the palette.
   for (const bad of ['#059669', '#10b981', '#22c55e', '#16a34a', '#84cc16']) {
     assert.ok(!css.includes(bad), `moonlight glow must not introduce green ${bad}`);
   }
@@ -561,7 +561,7 @@ test('carousel reachability + solid header: all 3 images reachable, nav opaque',
   const css = read('assets/css/style.css');
   // Solid header: the nav must be opaque black with a gold hairline, so
   // scrolled content can never show through behind the links.
-  assert.ok(css.includes('nav{background:#08080a;border-bottom:1px solid rgba(139,92,246,.28)'), 'nav must be solid opaque black with a gold hairline');
+  assert.ok(css.includes('nav{background:#08080a;border-bottom:1px solid rgba(201,164,92,.28)'), 'nav must be solid opaque black with a gold hairline');
   assert.ok(css.includes('@media (max-width:820px){.nav-links{background:#08080a}}'), 'mobile nav dropdown must be solid too');
   // Carousel must be constrained: the .wrap flex item shrinks to its
   // column width instead of growing as wide as the figures, so the
@@ -784,7 +784,7 @@ test('transparent cards 28 Dec: no solid blocks, watch shows through, hero + Rea
   // verbatim -- gold-tinted gradient, gold hairline, no blur, no solid
   // fill -- so the watch animation shows through and text stays
   // readable via a soft inherited text-shadow, never a solid block.
-  const seeThrough = 'background:linear-gradient(180deg,rgba(167,139,250,.16),rgba(109,40,217,.07));border:1px solid rgba(139,92,246,.55);backdrop-filter:none';
+  const seeThrough = 'background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07));border:1px solid rgba(201,164,92,.55);backdrop-filter:none';
   assert.ok(css.includes('.panel,.product,.proj,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.venture-head,.venture .pillar,.proj-visual,.hero .col,.page-hero .col,.fact,.layer,.venture>p,.venture>.journey{' + seeThrough), 'all cards must use the next-card translucent treatment');
   assert.ok(css.includes('text-shadow:0 1px 12px rgba(0,0,0,.65)'), 'card text must keep contrast with a soft shadow, not a solid block');
   // (2) Padding FAILs: Home hero .col and closing #contact .col were
@@ -827,7 +827,7 @@ test('watch behind cards + real viz content 28 Dec: watch centred behind Home ca
   assert.ok(css.includes('body[data-motion="home"] main{position:relative;z-index:3}'), 'home main must be z-index 3 above the stage');
   // (3) Home cards use a LIGHTER tint of the same next-card treatment
   // (.09/.03) with a stronger shadow, so the movement reads through.
-  assert.ok(css.includes('rgba(167,139,250,.09),rgba(109,40,217,.03)'), 'home cards must use the lighter .09/.03 tint');
+  assert.ok(css.includes('rgba(217,184,119,.09),rgba(178,140,70,.03)'), 'home cards must use the lighter .09/.03 tint');
   assert.ok(css.includes('text-shadow:0 1px 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.55)'), 'home card text must keep contrast with a stronger shadow');
   // (4) Every small animation box carries REAL content, not bare
   // lines/circles: real words on the orbits, real product names on the
@@ -877,14 +877,14 @@ test('see-through subpages + unclipped small boxes 28 Dec: CALM solid cards beat
   // and chips/tags get a solid-ish backing so pill text never washes
   // out where bright watch parts sit behind it.
   assert.ok(css.includes('body[data-motion="home"] #stage{z-index:0;opacity:1}'), 'home stage must stay z-index 0');
-  assert.ok(css.includes('border:1px solid rgba(139,92,246,.75)'), 'home card borders must be crisp gold, in front of the watch');
+  assert.ok(css.includes('border:1px solid rgba(201,164,92,.75)'), 'home card borders must be crisp gold, in front of the watch');
   assert.ok(css.includes('body[data-motion="home"] .chip,body[data-motion="home"] .tag{background:rgba(13,13,16,.78)}'), 'home chips/tags must keep a dark backing');
   // (3) Small boxes: domain-anim was 150px with a 130px viz but the
   // code visual holds ~205px of lines+caret+label, so lines clipped.
   assert.ok(css.includes('.domain-anim{height:190px}'), 'domain-anim must be tall enough for all code lines');
   assert.ok(css.includes('.domain-anim .viz{height:170px}'), 'domain-anim viz must fit radar + label too');
   assert.ok(css.includes('.domain-anim .viz-code{gap:6px}'), 'code lines in small boxes must use tight gaps');
-  assert.ok(css.includes('.viz-sweep .radar{background:radial-gradient(circle,rgba(139,92,246,.12)'), 'radar must carry a faint disc so the circle reads');
+  assert.ok(css.includes('.viz-sweep .radar{background:radial-gradient(circle,rgba(201,164,92,.12)'), 'radar must carry a faint disc so the circle reads');
   // (4) REAL BUG: .proj-visual is display:flex with NO flex-direction,
   // so .viz and .viz-cap laid out SIDE BY SIDE in a 250px box and the
   // caption clipped at the right edge ("EARLI... / BUIL...").
@@ -915,7 +915,7 @@ test('watch pinned behind content at every scroll depth + Layer 01 code types in
   assert.ok(css.includes('#stage{z-index:0;pointer-events:none}'), 'stage must be z-index 0 AND pointer-events none so the canvas can never take a front paint slot');
   assert.ok(css.includes('main,.next-page,footer{isolation:isolate}'), 'main/next-page/footer must isolate their stacking contexts above the stage');
   assert.ok(css.includes('backdrop-filter:blur(8px)'), 'Home cards must carry a soft blur so bright steel cannot read as a hard foreground edge');
-  assert.ok(css.includes('rgba(167,139,250,.14),rgba(109,40,217,.06)'), 'Home cards must use the stronger .14/.06 tint, not the near-invisible .09/.03');
+  assert.ok(css.includes('rgba(217,184,119,.14),rgba(178,140,70,.06)'), 'Home cards must use the stronger .14/.06 tint, not the near-invisible .09/.03');
   assert.ok(css.includes('main h1,main h2,main h3{text-shadow:0 2px 16px rgba(0,0,0,.9)'), 'headings must carry a strong dark shadow so glyphs stay crisp over the watch');
   assert.ok(css.includes('.chip,.tag{background:rgba(13,13,16,.78)}'), 'chips/tags must keep a dark backing on EVERY page, not just Home (Skills Bash pill)');
   // Compositing suspects stay removed (see the heavy-animation test).
@@ -948,9 +948,9 @@ test('small body text stays high-contrast over the bright watch 28 Dec: dimmed c
   assert.ok(css.includes('body.subpage #stage canvas{filter:brightness(.85)}'), 'subpage watch canvas must be dimmed to .85 brightness');
   // (2) Stronger card separation, still translucent: Home .14/.06 -> .20/.09 with blur 12px,
   // subpages .10/.04 -> .15/.06 with blur 6px. Watch must still read through the glass.
-  assert.ok(css.includes('rgba(167,139,250,.20),rgba(109,40,217,.09)'), 'home cards must use the stronger .20/.09 tint');
+  assert.ok(css.includes('rgba(217,184,119,.20),rgba(178,140,70,.09)'), 'home cards must use the stronger .20/.09 tint');
   assert.ok(css.includes('backdrop-filter:blur(12px)'), 'home cards must carry the stronger 12px blur');
-  assert.ok(css.includes('rgba(167,139,250,.15),rgba(109,40,217,.06)'), 'subpage cards must use the stronger .15/.06 tint');
+  assert.ok(css.includes('rgba(217,184,119,.15),rgba(178,140,70,.06)'), 'subpage cards must use the stronger .15/.06 tint');
   // (3) SMALL body text gets its own hard dark halo on every page -- crisp core + halo --
   // so glyphs carry their own dark backing instead of relying on the card shadow.
   assert.ok(css.includes('main p,main li,main .lede,main figcaption,main .meta-row span,main .fact span,main .stat span,main .viz-cap,main .viz-label{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}'), 'small body text must carry a hard dark halo on every page');
@@ -959,7 +959,7 @@ test('small body text stays high-contrast over the bright watch 28 Dec: dimmed c
   assert.ok(css.lastIndexOf('CSS_READABILITY') === -1, 'generated CSS must not leak the block name');
   assert.ok(gen.includes('CSS_READABILITY'), 'build.py must carry the readability block');
   assert.ok(gen.indexOf('CSS_READABILITY') > gen.indexOf('CSS_LAYERPIN'), 'readability block must be defined after the layer-pin block');
-  assert.ok(css.lastIndexOf('rgba(167,139,250,.20)') > css.lastIndexOf('rgba(167,139,250,.14),rgba(109,40,217,.06)'), 'stronger home tint must come after the layer-pin tint so it wins');
+  assert.ok(css.lastIndexOf('rgba(217,184,119,.20)') > css.lastIndexOf('rgba(217,184,119,.14),rgba(178,140,70,.06)'), 'stronger home tint must come after the layer-pin tint so it wins');
   // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
   assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
   assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
@@ -972,23 +972,23 @@ test('remaining washouts 28 Dec: #work/#contact strong backing, year pills, brig
   const gen = read('build.py');
   // (1) Home "Tested under pressure." (#work) + closing #contact: strongest tint + blur,
   // hardest heading shadow, year labels as dark pills so gold never sits on bright steel.
-  assert.ok(css.includes('body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(167,139,250,.28),rgba(109,40,217,.12));backdrop-filter:blur(14px)'), '#work and #contact must carry the strongest tint + blur');
-  assert.ok(css.includes('body[data-motion="home"] section#work .row .when{background:rgba(8,8,10,.88);border:1px solid rgba(139,92,246,.4);border-radius:999px'), 'year labels must be dark pills');
+  assert.ok(css.includes('body[data-motion="home"] section#work .col.panel,body[data-motion="home"] section#contact .col{background:linear-gradient(180deg,rgba(217,184,119,.28),rgba(178,140,70,.12));backdrop-filter:blur(14px)'), '#work and #contact must carry the strongest tint + blur');
+  assert.ok(css.includes('body[data-motion="home"] section#work .row .when{background:rgba(8,8,10,.88);border:1px solid rgba(201,164,92,.4);border-radius:999px'), 'year labels must be dark pills');
   // (2) Grey fact sub-text brightened to the gauge-number cream.
-  assert.ok(css.includes('.fact .v span{color:#d5d3e8'), 'fact sub-text must be brightened from dim grey');
+  assert.ok(css.includes('.fact .v span{color:#d8d0bf'), 'fact sub-text must be brightened from dim grey');
   // (3) Skill pills near-solid backing, hot text brightened.
   assert.ok(css.includes('.chip,.tag{background:rgba(8,8,10,.92)'), 'chips must carry near-solid backing');
-  assert.ok(css.includes('.chip.hot{color:#ddd6fe}'), 'hot chip text must be brightened');
+  assert.ok(css.includes('.chip.hot{color:#f2ddab}'), 'hot chip text must be brightened');
   // (4) Footer version line brightened (its own rule outranked the audit footer brightening).
-  assert.ok(css.includes('footer .footer-sub{color:#b3a9d6'), 'footer version line must be brightened from faint');
+  assert.ok(css.includes('footer .footer-sub{color:#b3a98f'), 'footer version line must be brightened from faint');
   // (5) Gold buttons: dark halo smeared black text on gold -- text-shadow must be none.
   assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}'), 'gold buttons must carry no text-shadow');
   // (6) Skills: stronger skill-detail backing, viz-label as dark pill, viz-code dark backing,
   // stronger next-card so the strap cannot ghost through the dash/arrow area.
-  assert.ok(css.includes('body[data-motion="skills"] .skill-detail{background:linear-gradient(180deg,rgba(167,139,250,.24),rgba(109,40,217,.10));backdrop-filter:blur(10px)'), 'skill-detail must carry stronger tint + blur');
+  assert.ok(css.includes('body[data-motion="skills"] .skill-detail{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(10px)'), 'skill-detail must carry stronger tint + blur');
   assert.ok(css.includes('.viz-label{background:rgba(8,8,10,.88)'), 'viz-label must be a dark pill');
   assert.ok(css.includes('.viz-code{background:rgba(8,8,10,.82)'), 'viz-code must carry its own dark backing');
-  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(167,139,250,.24),rgba(109,40,217,.10));backdrop-filter:blur(8px)'), 'next-card must carry stronger tint + blur');
+  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(217,184,119,.24),rgba(178,140,70,.10));backdrop-filter:blur(8px)'), 'next-card must carry stronger tint + blur');
   assert.ok(gen.includes('CSS_WASHOUT'), 'build.py must carry the washout block');
   assert.ok(gen.indexOf('CSS_WASHOUT') > gen.indexOf('CSS_AUDIT'), 'washout block must be defined after the audit block');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
@@ -1009,17 +1009,17 @@ test('restraint 28 Dec: 3D ONLY on the flagship moments (hero, six product cards
   assert.ok(gen.indexOf('CSS_RESTRAINT') > gen.indexOf('CSS_CLEANBG'), 'restraint block must be defined after the clean-background block');
   // (2) Flat reset: non-flagship cards get a thin gold hairline and a
   // subtle shadow only -- no bevel, no heavy drop shadows, no tilt.
-  assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(139,92,246,.16)}'), 'non-flagship cards must be flat: hairline + subtle shadow only');
+  assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)}'), 'non-flagship cards must be flat: hairline + subtle shadow only');
   assert.ok(css.includes('.proj:hover{transform:none'), 'Projects rows must not tilt on hover');
   // (3) Flat buttons everywhere by default: no bevel, no lift.
-  assert.ok(css.includes('.cta,.cta.primary,.contact-links a.primary,.btn{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(139,92,246,.25);transform:none}'), 'buttons must be flat by default');
+  assert.ok(css.includes('.cta,.cta.primary,.contact-links a.primary,.btn{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.25);transform:none}'), 'buttons must be flat by default');
   assert.ok(css.includes('.cta:hover,.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{transform:none'), 'flat buttons must not lift on hover');
   // (4) Flagship moments keep their real 3D depth, re-asserted after
   // the flat reset: Home hero buttons, six Home product cards, Home
   // hero panel, Ventures hero and venture cards.
   assert.ok(css.includes('.hero .cta.primary,.hero .cta,body[data-motion="ventures"] .cta.primary,body[data-motion="ventures"] .cta,body[data-motion="ventures"] .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)'), 'hero + Ventures buttons must keep the 3D bevel + thickness + layered shadow');
   assert.ok(css.includes('.hero .cta.primary:hover,.hero .cta:hover,body[data-motion="ventures"] .cta.primary:hover'), 'flagship buttons must still lift on hover');
-  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(221,214,254,.32)'), 'flagship cards must keep the deep 3D bevel + layered shadows');
+  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship cards must keep the deep 3D bevel + layered shadows');
   assert.ok(css.includes('.proj:hover,.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)'), 'six product cards must still tilt + lift on hover');
   // (5) 3D text is selective too: non-flagship page-hero headings lose
   // the glowing moonlight animation; Home hero and Ventures hero keep it.
@@ -1086,22 +1086,22 @@ test('content visibility audit 28 Dec: every text type crisp over the watch, not
   // links, footer) -- every piece must stay clearly visible with the watch showing through.
   // (1) HEADINGS: moonBreathe animated away the dark shadow with a light gold glow only.
   // The redefined keyframes keep a dark core in BOTH states, glow kept.
-  assert.ok(css.includes('@keyframes moonBreathe{0%,100%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 16px rgba(237,233,254,.5)'), 'moonBreathe must keep a dark core in its keyframes, not a light glow only');
-  assert.ok(css.lastIndexOf('@keyframes moonBreathe') > css.indexOf('@keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(237,233,254,.5)'), 'redefined moonBreathe must come after the original so it wins');
+  assert.ok(css.includes('@keyframes moonBreathe{0%,100%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 16px rgba(246,231,193,.5)'), 'moonBreathe must keep a dark core in its keyframes, not a light glow only');
+  assert.ok(css.lastIndexOf('@keyframes moonBreathe') > css.indexOf('@keyframes moonBreathe{0%,100%{text-shadow:0 0 16px rgba(246,231,193,.5)'), 'redefined moonBreathe must come after the original so it wins');
   // (2) EYEBROW + captions/labels missed by the body-text halo: anim-cap, fact label/value,
   // honest strip, form notes/labels, resume table, empty-note, scroll cue, inline links.
   assert.ok(css.includes('main .eyebrow,main .anim-cap,main .honest,main .form-note,main .form-field label,main table.resume-table th,main table.resume-table td,main .empty-note,main .scroll-cue,main .fact .k,main .fact .v,main a'), 'eyebrow, captions, fact labels/values, form labels, resume table and inline links must carry the hard halo');
   // (3) VIZ LABELS with no backing: flow tracks, SCANNING readout, gauge 0/100 + RELIABILITY,
   // doc-sheet words, bar values, plane route, code lines -- all haloed; gauge numbers brightened.
   assert.ok(css.includes('main .viz-code .cl,main .viz-flow .track::before,main .viz-sweep::after,main .viz-gauge .arc::before,main .viz-gauge .arc::after,main .viz-gauge::after,main .viz-doc .sheet i,main .viz-bars .bar::after,main .viz-plane::after'), 'unbacked viz labels must carry the hard halo');
-  assert.ok(css.includes('main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d5d3e8}'), 'gauge 0/100 must be brightened from #8a84a3');
+  assert.ok(css.includes('main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d8d0bf}'), 'gauge 0/100 must be brightened from #8a8272');
   // (4) NEXT-PAGE CARD sits outside main, so the body halo never reached it; FOOTER was the
-  // weakest text on the site (#6f6885 faint, no card behind it) -- brightened to --dim + halo.
+  // weakest text on the site (#6f695c faint, no card behind it) -- brightened to --dim + halo.
   assert.ok(css.includes('.next-page .next-card,.next-page .next-card span,footer,footer a,footer .footer-line{text-shadow:0 1px 2px rgba(0,0,0,.95)'), 'next-page card and footer must carry the hard halo');
   assert.ok(css.includes('footer{color:var(--dim)}'), 'footer text must be brightened from faint to dim');
   // (5) BUTTONS: gold primary buttons lose their EDGE against the bright gold strap -- dark
   // hairline border + dark drop shadow added, gold glow kept.
-  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(139,92,246,.30)}'), 'gold primary buttons must carry a dark border and drop shadow');
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}'), 'gold primary buttons must carry a dark border and drop shadow');
   // The audit block lives in the generator, after the readability block, so it wins and a
   // rebuild cannot revert it.
   assert.ok(gen.includes('CSS_AUDIT'), 'build.py must carry the content-visibility audit block');
@@ -1133,12 +1133,12 @@ test('clean background behind text + deeper 3D cards + distinct watch motion per
   assert.ok(css.includes('body[data-motion="skills"] .page-hero .col'), 'Skills hero must carry the strongest backing');
   assert.ok(css.includes('body[data-motion="ventures"] .venture>.journey'), 'Ventures BUILD-IEN journey must carry the strongest backing');
   assert.ok(css.includes('body[data-motion="ventures"] .venture>p'), 'Ventures Try-before-you-commit strip must carry the strongest backing');
-  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(167,139,250,.34)'), 'next-page strip must carry the strongest backing');
+  assert.ok(css.includes('.next-card{background:linear-gradient(180deg,rgba(217,184,119,.34)'), 'next-page strip must carry the strongest backing');
   assert.ok(css.includes('footer{background:#08080a'), 'footer must be solid opaque so the watch never crosses it');
   // Deeper 3D on large content cards, matching the gold buttons: stronger
   // top bevel, thicker dark bottom edge, hard thickness line, deeper
   // layered drop shadows.
-  assert.ok(css.includes('inset 0 2px 0 rgba(221,214,254,.32),inset 0 -3px 0 rgba(0,0,0,.65)'), 'large cards must carry a stronger bevel and bottom edge');
+  assert.ok(css.includes('inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65)'), 'large cards must carry a stronger bevel and bottom edge');
   assert.ok(css.includes('0 48px 90px rgba(0,0,0,.45)'), 'large cards must carry deeper layered drop shadows');
   assert.ok(css.includes('0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7)'), 'large cards must carry a hard thickness line under the card');
   // Distinct watch motion per page: one profile per data-motion value.
@@ -1167,7 +1167,7 @@ test('clean background behind text + deeper 3D cards + distinct watch motion per
   assert.ok(gen.indexOf('WATCH_PERPAGE') > gen.indexOf('WATCH_BEHIND'), 'per-page watch block must be defined after the watch-behind block');
   // Earlier pinned fixes survive: stronger tints, shadow-free gold
   // buttons, watch parking, layer pin, typing loop, BUILD-IEN exact.
-  assert.ok(css.includes('rgba(167,139,250,.20),rgba(109,40,217,.09)'), 'stronger home tint must survive');
+  assert.ok(css.includes('rgba(217,184,119,.20),rgba(178,140,70,.09)'), 'stronger home tint must survive');
   assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}'), 'gold buttons must stay shadow-free');
   assert.ok(watch.includes('contentRight'), 'DOM-aware watch framing must survive');
   assert.ok(watch.includes('slotL'), 'watch gap slot must survive');
@@ -1196,7 +1196,7 @@ test('truly flat secondary cards + watch containment 28 Dec: 3D only on flagship
   assert.ok(gen.includes('CSS_FLAT2'), 'build.py must carry the truly-flat secondary-cards block');
   assert.ok(gen.indexOf('CSS_FLAT2') > gen.indexOf('CSS_RESTRAINT'), 'flat block must be defined after the restraint block');
   assert.ok(gen.includes("+ CSS_RESTRAINT + CSS_FLAT2"), 'flat block must be concatenated last so it wins');
-  const flatRule = '.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(139,92,246,.28);backdrop-filter:none;-webkit-backdrop-filter:none}';
+  const flatRule = '.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar{background:#0b0b0e;background-image:none;box-shadow:none;border:1px solid rgba(201,164,92,.28);backdrop-filter:none;-webkit-backdrop-filter:none}';
   assert.ok(css.includes(flatRule), 'secondary cards must be truly flat: solid dark fill, no gradient, no shadow, no blur, thin gold hairline only');
   assert.ok(!flatRule.includes('.product'), 'the six Home product cards must NOT be in the flat list');
   assert.ok(!flatRule.includes('.venture-head'), 'the Ventures hero card must NOT be in the flat list');
@@ -1206,7 +1206,7 @@ test('truly flat secondary cards + watch containment 28 Dec: 3D only on flagship
   assert.ok(!css.includes('body[data-motion="ventures"] .page-hero .col{background:#0b0b0e'), 'the Ventures hero panel must NOT be flattened');
   assert.ok(css.includes('.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:none;box-shadow:none}'), 'secondary cards must not lift or tilt on hover');
   // Flagship moments keep their real 3D depth.
-  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(221,214,254,.32)'), 'flagship 3D bevel string must still exist for hero / product / venture-head');
+  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship 3D bevel string must still exist for hero / product / venture-head');
   assert.ok(css.lastIndexOf('body[data-motion="ventures"] .venture .pillar{background:#0b0b0e') > css.indexOf('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar'), 'the flat pillar rule must come after the flagship 3D rule so flat wins for pillars');
   // Fault 2 (same check): watch strap/fragments still overlapped card
   // edges and gaps -- Skills strap smear over the Projects card below
@@ -1333,7 +1333,7 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
+  assert.ok(read('sw.js').includes('saque-portfolio-v41'), 'service worker cache must be v41');
 });
 
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
@@ -1348,16 +1348,16 @@ test('see-through cards + flat text 28 Dec: translucent tour-card treatment on A
   assert.ok(gen.includes('CSS_SEETHROUGH2'), 'build.py must carry the see-through block');
   assert.ok(gen.indexOf('CSS_SEETHROUGH2') > gen.indexOf('CSS_CAROUSEL_OVERFLOW'), 'see-through block must be defined after the carousel-overflow block');
   assert.ok(gen.includes('+ CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2'), 'see-through block must be concatenated last so it wins');
-  const tint = 'background:linear-gradient(180deg,rgba(167,139,250,.16),rgba(109,40,217,.07))!important';
+  const tint = 'background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important';
   assert.ok(css.includes(tint), 'cards must use the gold-tinted translucent gradient with !important');
   assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head'), 'see-through rule must list every secondary surface plus the flagship cards');
   assert.ok(css.includes('body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col'), 'hero panels on every page must be see-through too');
   assert.ok(css.lastIndexOf(tint) > css.lastIndexOf('background:#0b0b0e!important'), 'the translucent rule must come after the flat !important rule so it wins');
   assert.ok(css.includes('backdrop-filter:none!important'), 'cards must carry no backdrop blur');
   // Flat stays flat: secondary cards get the subtle shadow only.
-  assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(139,92,246,.16)!important}'), 'secondary cards must stay flat with a subtle shadow only');
+  assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)!important}'), 'secondary cards must stay flat with a subtle shadow only');
   // Flagship 3D survives: bevel re-asserted with !important (FLAT3 would kill it on pillars).
-  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(221,214,254,.32)'), 'flagship bevel must be re-asserted');
+  assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship bevel must be re-asserted');
   assert.ok(css.includes('.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)!important'), 'flagship product tilt must survive');
   // Flat text: no glowing/embossed headings -- moonBreathe off, dark shadow only.
   assert.ok(css.includes('.hero h1,.page-hero h1{animation:none}'), 'moonlight breathing glow must be off on hero headings');
@@ -1407,7 +1407,7 @@ test('flat paragraph text + flat buttons only (28 Dec): no 3D on p/li or buttons
   assert.ok(css.includes('.cta:hover,.cta.primary:hover,.contact-links a:hover,.contact-links a.primary:hover,.btn:hover,.carousel-nav button:hover:not(:disabled),.controls #spinToggle:hover{transform:none!important;box-shadow:none!important}'), 'button hover must not lift or shadow');
   assert.ok(css.includes('.cta:active,.cta.primary:active,.contact-links a:active,.contact-links a.primary:active,.btn:active{transform:none!important;box-shadow:none!important}'), 'button press must not travel');
   // Gold buttons keep their gold fill, flattened to a solid (no depth gradient).
-  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#8b5cf6!important;background-image:none!important}'), 'gold buttons must stay gold, flat solid');
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}'), 'gold buttons must stay gold, flat solid');
   assert.ok(css.includes('body[data-motion="contact"] .btn[type="submit"]{animation:none!important}'), 'submit button glow animation must be off');
   // Nothing else changed: background, watch, cards, content untouched.
   assert.ok(read('index.html').includes('id="stage"'), 'watch stage must survive');
@@ -1432,53 +1432,53 @@ test('flat headings too (28 Dec): no 3D on h1/h2/h3/h4 or eyebrow labels', () =>
   assert.ok(css.includes('.watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}'), 'watch-band headings must have a flat solid dark backing');
   // Nothing else changed: background, watch, buttons, paragraph text, content untouched.
   assert.ok(read('assets/js/watch.js') && read('index.html').includes('id="stage"'), 'watch stage must survive');
-  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#8b5cf6!important;background-image:none!important}'), 'gold buttons must stay flat solid gold');
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}'), 'gold buttons must stay flat solid gold');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
 });
 
-test('Logo colours (28 Dec): Violet / Electric Blue / Magenta, colours only, glass cards, no animation touched', () => {
+test('Black + gold (28 Dec): back to black + gold, colours only, glass cards, no animation touched', () => {
   const css = read('assets/css/style.css');
   const gen = read('build.py');
   const watch = read('assets/js/watch.js');
   // The new block is present and concatenated last, so it wins.
-  const lcIdx = css.indexOf('Logo colours (28 Dec 2026)');
-  assert.ok(lcIdx > 0, 'CSS_LOGO_COLORS block must exist in the built stylesheet');
-  assert.ok(lcIdx > css.indexOf('flat headings too'), 'CSS_LOGO_COLORS must come after CSS_FLAT_H');
-  assert.ok(gen.includes('+ CSS_FLAT_H + CSS_LOGO_COLORS'), 'Logo Colours block must be concatenated last so it wins');
-  // Logo palette: Violet / Electric Blue / Magenta, no yellow, no gold, no terracotta.
-  assert.ok(css.includes('--gold:#8b5cf6'), 'gold must be repurposed to violet');
-  assert.ok(css.includes('#3b82f6'), 'electric blue must be present');
-  assert.ok(css.includes('#d946ef'), 'magenta must be present');
-  assert.ok(css.includes('#e879f9'), 'light magenta must be present');
-  assert.ok(css.includes('#93c5fd'), 'light electric blue must be present');
-  // No old-palette token may survive anywhere in the built stylesheet.
-  for (const bad of ['#c9a45c', '#d9a441', '#f2c879', '#f2ddab', '#e8cf9a', '#f6d493',
-    '#c96f4a', '#a85a3c', '#e8b4a0', '#d9b48f', '#e8a33d', '#b28c46', '#d9b877',
-    '#d8d0bf', '#ece5d8', '#e2dac8', '#cfc6b2', '#a79e8d', '#8a8272', '#b3a98f',
-    '#6f695c', '#5c4a22', '#191307', '#f4e3bb', '#8a6d33', '#0d0a06', '#fdf0d5',
-    '#f6e7c1', '201,164,92', '217,164,65', '232,163,61', '201,111,74', '242,221,171',
-    '246,231,193', '217,184,119', '178,140,70', '232,207,154', '232,180,160',
-    '255,228,182', '255,244,220', '217,180,143', '168,90,60']) {
-    assert.ok(!css.includes(bad), `old palette token must be gone from the stylesheet: ${bad}`);
+  const bgIdx = css.indexOf('Black + gold (28 Dec 2026)');
+  assert.ok(bgIdx > 0, 'CSS_BLACK_GOLD block must exist in the built stylesheet');
+  assert.ok(bgIdx > css.indexOf('flat headings too'), 'CSS_BLACK_GOLD must come after CSS_FLAT_H');
+  assert.ok(gen.includes('+ CSS_FLAT_H + CSS_BLACK_GOLD'), 'Black + Gold block must be concatenated last so it wins');
+  // Black + gold palette only: gold #c9a45c, light gold, cream; no violet,
+  // no electric blue, no magenta, no yellow, no terracotta.
+  assert.ok(css.includes('--gold:#c9a45c'), 'gold must be gold again');
+  assert.ok(css.includes('#e8cf9a'), 'light gold must be present');
+  assert.ok(css.includes('#f2ddab'), 'cream gold must be present');
+  // No violet/blue/magenta (or terracotta) token may survive anywhere in the built stylesheet.
+  for (const bad of ['#8b5cf6', '#c4b5fd', '#a78bfa', '#ddd6fe', '#ece5fb', '#f3eefd',
+    '#d946ef', '#6d28d9', '#3b82f6', '#1d4ed8', '#e879f9', '#93c5fd', '#e9e6f7',
+    '#e0dcf2', '#cfc9e8', '#a49eb8', '#8a84a3', '#b3a9d6', '#6f6885', '#4c3a7a',
+    '#150f24', '#efe9fb', '#0e0a1a', '#d5d3e8', '#c96f4a', '#a85a3c', '#e8b4a0',
+    '#d9b48f', '139,92,246', '167,139,250', '109,40,217', '221,214,254',
+    '237,233,254', '217,70,239', '232,121,249', '59,130,246', '147,197,253',
+    '196,181,253', '243,238,253', '29,78,216', '26,24,38', '24,21,34',
+    '14,12,24', '13,11,24', '201,111,74', '217,180,143', '168,90,60']) {
+    assert.ok(!css.includes(bad), `forbidden palette token must be gone from the stylesheet: ${bad}`);
   }
   // Apple-level frosted glass on cards: translucent fill, soft blur, thin
-  // light border, gentle glow -- with different tints per card.
+  // light border, gentle glow -- with different gold tints per card.
   assert.ok(css.includes('backdrop-filter:blur(16px) saturate(1.25)!important'), 'glass cards must carry a soft frosted blur');
-  assert.ok(css.includes('rgba(196,181,253,.38)'), 'glass cards must carry a thin light border');
-  assert.ok(css.includes('.products .product:nth-child(6n+2){--card-rgb:59,130,246'), 'product card 2 must be electric-blue glass');
-  assert.ok(css.includes('.stack .layer:nth-child(5n+3){--card-rgb:217,70,239'), 'skill layer 3 must be magenta glass');
-  assert.ok(css.includes('#quetra .venture-head{--card-rgb:59,130,246'), 'Quetra venture head must be electric-blue glass');
-  // Buttons stay flat and keep their shape -- primary recoloured to solid violet.
-  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#8b5cf6!important;background-image:none!important}'), 'violet buttons must stay flat solid violet');
+  assert.ok(css.includes('rgba(255,228,182,.38)'), 'glass cards must carry a thin light border');
+  assert.ok(css.includes('.products .product:nth-child(6n+2){--card-rgb:232,207,154'), 'product card 2 must be light-gold glass');
+  assert.ok(css.includes('.stack .layer:nth-child(5n+3){--card-rgb:242,221,171'), 'skill layer 3 must be cream-gold glass');
+  assert.ok(css.includes('#quetra .venture-head{--card-rgb:232,207,154'), 'Quetra venture head must be light-gold glass');
+  // Buttons stay flat and keep their shape -- primary solid gold.
+  assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}'), 'gold buttons must stay flat solid gold');
   assert.ok(css.includes('.cta,.cta.primary,.contact-links a,.contact-links a.primary,.btn,.carousel-nav button,.controls #spinToggle{box-shadow:none!important;transform:none!important}'), 'buttons must stay flat');
   // Colours only: this block adds no animation, no transform, no keyframes.
-  const block = css.slice(lcIdx);
-  assert.ok(!/animation\s*:/.test(block), 'Logo Colours block must not touch animation');
-  assert.ok(!/transform\s*:/.test(block), 'Logo Colours block must not move anything');
-  assert.ok(!/@keyframes/.test(block), 'Logo Colours block must not add keyframes');
+  const block = css.slice(bgIdx);
+  assert.ok(!/animation\s*:/.test(block), 'Black + Gold block must not touch animation');
+  assert.ok(!/transform\s*:/.test(block), 'Black + Gold block must not move anything');
+  assert.ok(!/@keyframes/.test(block), 'Black + Gold block must not add keyframes');
   // Watch background + watch code untouched; content untouched.
-  assert.ok(!/--gold:#8b5cf6/.test(watch), 'watch.js must be untouched by the colour refresh');
+  assert.ok(!/--gold:#c9a45c/.test(watch), 'watch.js must be untouched by the colour refresh');
   assert.ok(read('index.html').includes('id="stage"'), 'watch stage must survive');
   assert.ok(css.includes('#stage{position:fixed;inset:0;z-index:0'), 'watch stage positioning must be untouched');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
