@@ -726,9 +726,9 @@ dialog#projDialog{background:#101014;color:var(--ink);border:1px solid var(--gol
 dialog#projDialog::backdrop{background:rgba(0,0,0,.7)}
 dialog#projDialog .dlg-body{padding:30px}
 dialog#projDialog h3{font-family:"Cinzel","Didot",Georgia,serif;font-size:26px;margin:8px 0 12px}
-dialog#projDialog p{line-height:1.7;color:#d8d0bf;font-size:15px}
+dialog#projDialog p{line-height:1.7;color:#d5d3e8;font-size:15px}
 dialog#projDialog .dlg-close{float:right;background:none;border:1px solid var(--line);color:var(--gold2);border-radius:999px;width:44px;height:44px;font-size:18px;cursor:pointer}
-.honest{border-left:3px solid var(--gold);background:rgba(201,164,92,.08);border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px;font-size:14px;line-height:1.65;color:#d8d0bf}
+.honest{border-left:3px solid var(--gold);background:rgba(201,164,92,.08);border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px;font-size:14px;line-height:1.65;color:#d5d3e8}
 .honest b{color:var(--gold2)}
 .form-field{margin-bottom:18px}
 .form-field label{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
@@ -1102,14 +1102,14 @@ h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
 .cta:hover{box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.40)}
 .founder-strip{margin-top:34px;border:1px solid rgba(201,164,92,.55);border-radius:18px;padding:28px 30px;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.06));box-shadow:0 0 48px rgba(201,164,92,.18)}
 .founder-strip h3{font-family:"Cinzel",Georgia,serif;font-size:26px;font-weight:600;margin:6px 0 10px;text-shadow:0 0 30px rgba(201,164,92,.35)}
-.founder-strip p{color:#d8d0bf;line-height:1.65;font-size:15px}
+.founder-strip p{color:#d5d3e8;line-height:1.65;font-size:15px}
 .founder-strip .cta-row{margin-top:18px}
 .founder-strip p+p{margin-top:10px}
 .venture{margin-bottom:64px}
 .venture-head{border:1px solid rgba(201,164,92,.45);border-radius:18px;padding:30px 32px;background:linear-gradient(180deg,rgba(217,184,119,.14),rgba(178,140,70,.05));box-shadow:0 0 52px rgba(201,164,92,.16)}
 .venture-head h2{margin-bottom:8px}
 .venture-head .tagline{font-family:"Cinzel",Georgia,serif;font-size:19px;color:var(--gold2);text-shadow:0 0 24px rgba(232,207,154,.45);margin-bottom:12px}
-.venture-head p{line-height:1.7;color:#d8d0bf;font-size:15.5px}
+.venture-head p{line-height:1.7;color:#d5d3e8;font-size:15.5px}
 .venture-head p+p{margin-top:10px}
 .carousel{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;padding:22px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(201,164,92,.55) transparent}
 .carousel figure{flex:0 0 min(78%,560px);scroll-snap-align:start;margin:0}
@@ -1127,9 +1127,9 @@ h1,h2{text-shadow:0 0 34px rgba(201,164,92,.28),0 0 90px rgba(201,164,92,.12)}
 .venture .pillars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
 .venture .pillar{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:rgba(13,13,16,.72);box-shadow:0 0 26px rgba(201,164,92,.08)}
 .venture .pillar b{display:block;color:var(--gold2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:6px}
-.venture .pillar p{font-size:14px;line-height:1.6;color:#d8d0bf}
+.venture .pillar p{font-size:14px;line-height:1.6;color:#d5d3e8}
 .venture .journey{counter-reset:step;list-style:none;margin-top:14px}
-.venture .journey li{counter-increment:step;padding:12px 0 12px 46px;border-top:1px solid rgba(201,164,92,.16);position:relative;line-height:1.6;color:#d8d0bf;font-size:15px}
+.venture .journey li{counter-increment:step;padding:12px 0 12px 46px;border-top:1px solid rgba(201,164,92,.16);position:relative;line-height:1.6;color:#d5d3e8;font-size:15px}
 .venture .journey li::before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--gold2);text-shadow:0 0 14px rgba(232,207,154,.5)}
 .venture .journey li b{color:var(--ink)}
 body[data-motion="ventures"] .venture-head{animation:floatGlow 7s ease-in-out infinite}
@@ -1443,7 +1443,7 @@ CSS_REALVIZ = """/* ---- real content inside every small animation box (28 Dec 2
 .viz-gauge .arc::before{content:"0";position:absolute;left:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
 .viz-gauge .arc::after{content:"100";position:absolute;right:-2px;bottom:-6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;color:#8a8272}
 .viz-gauge::after{content:"RELIABILITY";position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.2em;color:#e8cf9a;white-space:nowrap}
-.viz-doc .sheet i{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;line-height:1.4;letter-spacing:.04em;color:#d8d0bf;text-align:left;white-space:nowrap}
+.viz-doc .sheet i{height:auto;min-height:0;background:none;border-radius:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;line-height:1.4;letter-spacing:.04em;color:#d5d3e8;text-align:left;white-space:nowrap}
 .viz-doc .sheet i:nth-child(1)::after{content:"INVOICE #1042"}
 .viz-doc .sheet i:nth-child(2)::after{content:"PACKING LIST"}
 .viz-doc .sheet i:nth-child(3)::after{content:"BILL OF LADING"}
@@ -1625,7 +1625,7 @@ CSS_AUDIT = """/* ---- full content-visibility audit: every text type crisp over
    watch-geometry changes; no solid cards; watch stays visible through the glass. */
 @keyframes moonBreathe{0%,100%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 16px rgba(246,231,193,.5),0 0 42px rgba(201,164,92,.35)}50%{text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 28px rgba(246,231,193,.8),0 0 72px rgba(201,164,92,.55)}}
 main .eyebrow,main .anim-cap,main .honest,main .form-note,main .form-field label,main table.resume-table th,main table.resume-table td,main .empty-note,main .scroll-cue,main .fact .k,main .fact .v,main a,main .viz-code .cl,main .viz-flow .track::before,main .viz-sweep::after,main .viz-gauge .arc::before,main .viz-gauge .arc::after,main .viz-gauge::after,main .viz-doc .sheet i,main .viz-bars .bar::after,main .viz-plane::after,.next-page .next-card,.next-page .next-card span,footer,footer a,footer .footer-line{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
-main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d8d0bf}
+main .viz-gauge .arc::before,main .viz-gauge .arc::after{color:#d5d3e8}
 footer{color:var(--dim)}
 .cta.primary,.contact-links a.primary,.btn{border:1px solid rgba(0,0,0,.55);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 26px rgba(201,164,92,.30)}
 """
@@ -1675,7 +1675,7 @@ body[data-motion="home"] section#work .col.panel,body[data-motion="home"] sectio
 body[data-motion="home"] section#work .col.panel h2,body[data-motion="home"] section#work .col.panel .eyebrow,body[data-motion="home"] section#contact .col h2{text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 36px rgba(0,0,0,.7)}
 body[data-motion="home"] section#work .rows .row p,body[data-motion="home"] section#work .rows .row h3{text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 12px rgba(0,0,0,.95),0 0 28px rgba(0,0,0,.85)}
 body[data-motion="home"] section#work .row .when{background:rgba(8,8,10,.88);border:1px solid rgba(201,164,92,.4);border-radius:999px;padding:4px 10px}
-.fact .v span{color:#d8d0bf;text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.85)}
+.fact .v span{color:#d5d3e8;text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.85)}
 .chip,.tag{background:rgba(8,8,10,.92);border-color:rgba(201,164,92,.45);text-shadow:0 1px 3px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.9)}
 .chip.hot{color:#f2ddab}
 footer .footer-sub{color:#b3a98f;text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
@@ -2013,60 +2013,89 @@ h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.ventur
 .watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}
 """
 
-CSS_DAWN_SANDSTONE = """/* ---- Dawn + Sandstone combined look (28 Dec 2026) ----
-   Ace: combination of the Dawn mood (warm gold sunrise) and the Sandstone
-   mood (terracotta warmth) from the fresh-look preview, applied to the
-   actual portfolio. COLOURS ONLY: no animation touched -- the watch,
-   turntable, explode, auto-demo, reveals and motion profiles are exactly
-   as they were. No layout, content, BUILD-IEN spelling, page order,
-   carousel, button shape/size/position or watch changes.
-   Palette (no blue, no green): Dawn sunrise gold #d9a441, dawn light
-   #f2c879, dawn cream #fdf0d5; Sandstone terracotta #c96f4a, deep
-   terracotta #a85a3c, warm blush #e8b4a0, sand #d9b48f.
-   --gold warms to sunrise gold, so every gold accent follows. Cards
-   become Apple-level frosted glass: translucent warm fill, soft blur,
-   thin light border, gentle warm glow -- with a DIFFERENT tint per
-   card/section, cycling Dawn gold / terracotta / amber / blush / sand.
-   Buttons stay flat (no shadow, no lift, no gradient) and keep their
-   shape; the primary is recoloured to solid sunrise gold. The watch
-   background (#stage, body backgrounds) is NOT touched by this block. */
-:root{--gold:#d9a441;--gold2:#f6d493;--line:rgba(217,164,65,.32);--terra:#c96f4a;--terra2:#e8b4a0;--amber:#e8a33d;--sand:#d9b48f}
+# Logo colours (28 Dec 2026, Ace: "Use these logo colors focus on colors
+# for the portfolio"): the whole palette is remapped to Violet / Electric
+# Blue / Magenta. Two layers: (1) _LOGO_REMAP below recolours every
+# gold/yellow/terracotta/warm token in the final stylesheet to the new
+# palette (lightness preserved, hue moved), so no gold/yellow/terracotta
+# hex survives anywhere in the live CSS; (2) the final block sets the
+# variables and the glass-card tints in the new palette. COLOURS ONLY:
+# no animation touched -- watch, turntable, explode, auto-demo, reveals
+# and motion profiles are exactly as they were. No layout, content,
+# BUILD-IEN spelling, page order, carousel, button shape/size/position
+# or watch changes. The 3D watch scene is NOT remapped -- its materials
+# live in WATCH_JS, untouched by design.
+_LOGO_REMAP = [
+    ("#f2ddab", "#ddd6fe"), ("#e8cf9a", "#c4b5fd"), ("#c9a45c", "#8b5cf6"),
+    ("#d9a441", "#8b5cf6"), ("#f6d493", "#c4b5fd"), ("#f2c879", "#a78bfa"),
+    ("#fdf0d5", "#f3eefd"), ("#f6e7c1", "#ece5fb"), ("#e8a33d", "#d946ef"),
+    ("#b28c46", "#6d28d9"), ("#d9b877", "#a78bfa"), ("#d8d0bf", "#d5d3e8"),
+    ("#e2dac8", "#e0dcf2"), ("#ece5d8", "#e9e6f7"), ("#cfc6b2", "#cfc9e8"),
+    ("#a79e8d", "#a49eb8"), ("#8a8272", "#8a84a3"), ("#b3a98f", "#b3a9d6"),
+    ("#6f695c", "#6f6885"), ("#5c4a22", "#4c3a7a"), ("#191307", "#150f24"),
+    ("#f4e3bb", "#efe9fb"), ("#8a6d33", "#6d28d9"), ("#0d0a06", "#0e0a1a"),
+    ("#c96f4a", "#3b82f6"), ("#a85a3c", "#1d4ed8"), ("#e8b4a0", "#e879f9"),
+    ("#d9b48f", "#93c5fd"),
+    ("rgba(201,164,92", "rgba(139,92,246"), ("rgba(217,184,119", "rgba(167,139,250"),
+    ("rgba(178,140,70", "rgba(109,40,217"), ("rgba(242,221,171", "rgba(221,214,254"),
+    ("rgba(246,231,193", "rgba(237,233,254"), ("rgba(217,164,65", "rgba(139,92,246"),
+    ("rgba(232,163,61", "rgba(217,70,239"), ("rgba(232,207,154", "rgba(232,121,249"),
+    ("rgba(232,180,160", "rgba(232,121,249"), ("rgba(201,111,74", "rgba(59,130,246"),
+    ("rgba(217,180,143", "rgba(147,197,253"), ("rgba(255,228,182", "rgba(196,181,253"),
+    ("rgba(255,244,220", "rgba(243,238,253"), ("rgba(168,90,60", "rgba(29,78,216"),
+    ("rgba(28,26,22", "rgba(26,24,38"), ("rgba(26,21,14", "rgba(24,21,34"),
+    ("rgba(14,12,10", "rgba(14,12,24"), ("rgba(13,11,9", "rgba(13,11,24"),
+]
+CSS_LOGO_COLORS = """/* ---- Logo colours (28 Dec 2026) ----
+   Ace: use the logo colours for the portfolio, focus on colours.
+   Palette: Violet #8b5cf6, Electric Blue #3b82f6, Magenta #d946ef
+   (Ace explicitly chose these, including electric blue, overriding the
+   earlier no-blue preference for this palette). The Dawn + Sandstone
+   palette is REPLACED, not combined: no yellow, no gold, no terracotta.
+   --gold is repurposed to violet, so every accent follows. Cards keep
+   the Apple-level frosted glass: translucent fill, soft blur, thin
+   light border, gentle glow -- with a DIFFERENT tint per card/section,
+   cycling violet / electric blue / magenta. Buttons stay flat (no
+   shadow, no lift, no gradient) and keep their shape; the primary is
+   recoloured to solid violet. The watch background (#stage, body
+   backgrounds) is NOT touched by this block. */
+:root{--gold:#8b5cf6;--gold2:#c4b5fd;--line:rgba(139,92,246,.32);--blue:#3b82f6;--blue2:#93c5fd;--mag:#d946ef;--mag2:#e879f9}
 /* Glass cards: same selector list as the see-through block, so it wins
    on ties by coming last; !important beats the flat solid fills. */
-.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18);background:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;border:1px solid rgba(255,228,182,.38)!important;backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 30px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18);background:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.20),rgba(var(--card-rgb),.06))!important;border:1px solid rgba(196,181,253,.38)!important;backdrop-filter:blur(16px) saturate(1.25)!important;-webkit-backdrop-filter:blur(16px) saturate(1.25)!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 30px var(--card-glow),inset 0 1px 0 rgba(243,238,253,.30)!important}
 /* Hover keeps the glass (the old flat hover snapped cards back to solid). */
-.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{background:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px var(--card-glow),inset 0 1px 0 rgba(255,244,220,.30)!important}
-/* Per-card tints: Dawn gold / terracotta / amber / blush / sand. */
-.products .product:nth-child(6n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
-.products .product:nth-child(6n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
-.products .product:nth-child(6n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
-.products .product:nth-child(6n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.20)}
-.products .product:nth-child(6n+5){--card-rgb:217,180,143;--card-glow:rgba(217,180,143,.20)}
-.products .product:nth-child(6n+6){--card-rgb:168,90,60;--card-glow:rgba(168,90,60,.22)}
-.stack .layer:nth-child(5n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
-.stack .layer:nth-child(5n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
-.stack .layer:nth-child(5n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
-.stack .layer:nth-child(5n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.20)}
-.stack .layer:nth-child(5n+5){--card-rgb:217,180,143;--card-glow:rgba(217,180,143,.20)}
-#wisage-ai .venture-head{--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.20)}
-#quetra .venture-head{--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.22)}
-#build-ien .venture-head{--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.20)}
-.pillars .pillar:nth-child(4n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18)}
-.pillars .pillar:nth-child(4n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.20)}
-.pillars .pillar:nth-child(4n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.18)}
-.pillars .pillar:nth-child(4n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.18)}
-.card-grid .proj:nth-child(4n+1),.timeline .row:nth-child(4n+1),.fact:nth-child(4n+1){--card-rgb:217,164,65;--card-glow:rgba(217,164,65,.18)}
-.card-grid .proj:nth-child(4n+2),.timeline .row:nth-child(4n+2),.fact:nth-child(4n+2){--card-rgb:201,111,74;--card-glow:rgba(201,111,74,.20)}
-.card-grid .proj:nth-child(4n+3),.timeline .row:nth-child(4n+3),.fact:nth-child(4n+3){--card-rgb:232,163,61;--card-glow:rgba(232,163,61,.18)}
-.card-grid .proj:nth-child(4n+4),.timeline .row:nth-child(4n+4),.fact:nth-child(4n+4){--card-rgb:232,180,160;--card-glow:rgba(232,180,160,.18)}
-/* Heading accents + chrome follow the combined palette. */
-.eyebrow{color:#f2c879}
-.nav-links a.active{color:#f6d493;background:rgba(217,164,65,.16)}
-#scrollProgress{background:linear-gradient(90deg,#d9a441,#f2c879,#d9a441)}
-.footer-line{color:#f6d493}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover{background:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;background-image:linear-gradient(135deg,rgba(var(--card-rgb),.26),rgba(var(--card-rgb),.09))!important;box-shadow:0 10px 32px rgba(0,0,0,.42),0 0 38px var(--card-glow),inset 0 1px 0 rgba(243,238,253,.30)!important}
+/* Per-card tints: violet / electric blue / magenta. */
+.products .product:nth-child(6n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
+.products .product:nth-child(6n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
+.products .product:nth-child(6n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
+.products .product:nth-child(6n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.20)}
+.products .product:nth-child(6n+5){--card-rgb:147,197,253;--card-glow:rgba(147,197,253,.20)}
+.products .product:nth-child(6n+6){--card-rgb:109,40,217;--card-glow:rgba(109,40,217,.22)}
+.stack .layer:nth-child(5n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
+.stack .layer:nth-child(5n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
+.stack .layer:nth-child(5n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
+.stack .layer:nth-child(5n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.20)}
+.stack .layer:nth-child(5n+5){--card-rgb:147,197,253;--card-glow:rgba(147,197,253,.20)}
+#wisage-ai .venture-head{--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.20)}
+#quetra .venture-head{--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.22)}
+#build-ien .venture-head{--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.20)}
+.pillars .pillar:nth-child(4n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18)}
+.pillars .pillar:nth-child(4n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.20)}
+.pillars .pillar:nth-child(4n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.18)}
+.pillars .pillar:nth-child(4n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.18)}
+.card-grid .proj:nth-child(4n+1),.timeline .row:nth-child(4n+1),.fact:nth-child(4n+1){--card-rgb:139,92,246;--card-glow:rgba(139,92,246,.18)}
+.card-grid .proj:nth-child(4n+2),.timeline .row:nth-child(4n+2),.fact:nth-child(4n+2){--card-rgb:59,130,246;--card-glow:rgba(59,130,246,.20)}
+.card-grid .proj:nth-child(4n+3),.timeline .row:nth-child(4n+3),.fact:nth-child(4n+3){--card-rgb:217,70,239;--card-glow:rgba(217,70,239,.18)}
+.card-grid .proj:nth-child(4n+4),.timeline .row:nth-child(4n+4),.fact:nth-child(4n+4){--card-rgb:232,121,249;--card-glow:rgba(232,121,249,.18)}
+/* Heading accents + chrome follow the logo palette. */
+.eyebrow{color:#a78bfa}
+.nav-links a.active{color:#c4b5fd;background:rgba(139,92,246,.16)}
+#scrollProgress{background:linear-gradient(90deg,#8b5cf6,#3b82f6,#d946ef)}
+.footer-line{color:#c4b5fd}
 /* Buttons: flat as before, same shape -- primary recoloured to solid
-   sunrise gold, secondary keeps its dark fill with a sunrise border. */
-.cta.primary,.contact-links a.primary,.btn{background:#d9a441!important;background-image:none!important}
+   violet, secondary keeps its dark fill with a violet border. */
+.cta.primary,.contact-links a.primary,.btn{background:#8b5cf6!important;background-image:none!important}
 """
 
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
@@ -2238,7 +2267,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.3 — Dawn + Sandstone edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.4 — Logo Colours edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2377,7 +2406,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=149">
+<link rel="stylesheet" href="/assets/css/style.css?v=150">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2763,7 +2792,7 @@ VENTURES_BODY = """
         <div class="pillar"><b>Share and learn</b><p>Ask questions, share knowledge, exchange resources and discuss real-world challenges — for example, “How do I deploy my first machine learning model?” — and learn from people exploring the same field.</p></div>
         <div class="pillar"><b>Build together</b><p>Move beyond individual learning: discover opportunities to collaborate, build projects and develop meaningful connections.</p></div>
       </div>
-      <p style="margin-top:18px;line-height:1.7;color:#d8d0bf">The bigger vision: a world where students learn beyond institutional boundaries, connect with experienced professionals, and access a wider ecosystem of knowledge and opportunities — because meaningful learning shouldn't depend on which college you attend or where you come from.</p>
+      <p style="margin-top:18px;line-height:1.7;color:#d5d3e8">The bigger vision: a world where students learn beyond institutional boundaries, connect with experienced professionals, and access a wider ecosystem of knowledge and opportunities — because meaningful learning shouldn't depend on which college you attend or where you come from.</p>
     </article>
 
     <article class="venture" id="build-ien">
@@ -2789,7 +2818,7 @@ VENTURES_BODY = """
         <div class="pillar"><b>05 · Community &amp; Resources</b><p>Connect with people, discover useful resources, exchange experiences and learn from those already working in different fields — a support network for growth.</p></div>
       </div>
       <h3 class="venture-sub">Try before you commit</h3>
-      <p style="line-height:1.7;color:#d8d0bf">The most important differentiator. A conventional platform lists roles; BUILD-IEN lets you experience them. A student interested in Artificial Intelligence can try: <b>AI Engineer</b> — build an AI-powered application; <b>ML Engineer</b> — train and evaluate a model; <b>Data Scientist</b> — investigate a dataset; <b>AI Researcher</b> — explore a research problem. After experimenting, you know which activities genuinely interest you — more valuable than any recommendation.</p>
+      <p style="line-height:1.7;color:#d5d3e8">The most important differentiator. A conventional platform lists roles; BUILD-IEN lets you experience them. A student interested in Artificial Intelligence can try: <b>AI Engineer</b> — build an AI-powered application; <b>ML Engineer</b> — train and evaluate a model; <b>Data Scientist</b> — investigate a dataset; <b>AI Researcher</b> — explore a research problem. After experimenting, you know which activities genuinely interest you — more valuable than any recommendation.</p>
       <h3 class="venture-sub">The BUILD-IEN journey</h3>
       <ol class="journey">
         <li><b>Enter BUILD-IEN</b> — explain your situation, interests, uncertainties and ambitions.</li>
@@ -2801,8 +2830,8 @@ VENTURES_BODY = """
         <li><b>Execute</b> — a personalised roadmap, with progress tracked.</li>
       </ol>
       <h3 class="venture-sub">The intelligence behind BUILD-IEN</h3>
-      <p style="line-height:1.7;color:#d8d0bf">Not static pages with a chatbot attached — a proper intelligence architecture: User Intelligence Engine, Career Knowledge Graph, Recommendation Engine, Experience Engine, Roadmap Engine and Future Skills Intelligence. The Career Knowledge Graph is the core — mapping careers, industries, roles and skills, and connecting what someone knows, enjoys, can learn and could become: Skills → Projects → Experiences → Opportunities.</p>
-      <p style="margin-top:12px;line-height:1.7;color:#d8d0bf">BUILD-IEN answers three questions: <b>Who am I?</b> — understand your capabilities, interests and potential. <b>What can I become?</b> — discover opportunities and possibilities. <b>How do I get there?</b> — experiment, choose, and execute. It is built first as a <b>Career Intelligence Platform</b>, with the architecture designed so a wider Human Potential Intelligence Platform remains possible. For school and college students, graduates, professionals considering a transition, and founders exploring new domains.</p>
+      <p style="line-height:1.7;color:#d5d3e8">Not static pages with a chatbot attached — a proper intelligence architecture: User Intelligence Engine, Career Knowledge Graph, Recommendation Engine, Experience Engine, Roadmap Engine and Future Skills Intelligence. The Career Knowledge Graph is the core — mapping careers, industries, roles and skills, and connecting what someone knows, enjoys, can learn and could become: Skills → Projects → Experiences → Opportunities.</p>
+      <p style="margin-top:12px;line-height:1.7;color:#d5d3e8">BUILD-IEN answers three questions: <b>Who am I?</b> — understand your capabilities, interests and potential. <b>What can I become?</b> — discover opportunities and possibilities. <b>How do I get there?</b> — experiment, choose, and execute. It is built first as a <b>Career Intelligence Platform</b>, with the architecture designed so a wider Human Potential Intelligence Platform remains possible. For school and college students, graduates, professionals considering a transition, and founders exploring new domains.</p>
     </article>
   </div></section>
 
@@ -3680,7 +3709,10 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_DAWN_SANDSTONE)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_LOGO_COLORS)
+    for _old, _new in _LOGO_REMAP:
+        _css = _css.replace(_old, _new)
+    (ROOT / "assets/css/style.css").write_text(_css)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3702,9 +3734,9 @@ def main():
     # icons: SVG monogram + PNGs via PIL
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">'
            '<rect width="512" height="512" rx="96" fill="#08080a"/>'
-           '<circle cx="256" cy="256" r="196" fill="none" stroke="#c9a45c" stroke-width="10"/>'
+           '<circle cx="256" cy="256" r="196" fill="none" stroke="#8b5cf6" stroke-width="10"/>'
            '<text x="256" y="330" font-family="Georgia,serif" font-size="220" font-weight="700" '
-           'fill="#e8cf9a" text-anchor="middle">S</text></svg>')
+           'fill="#c4b5fd" text-anchor="middle">S</text></svg>')
     (ROOT / "assets/icons/icon.svg").write_text(svg)
     try:
         from PIL import Image, ImageDraw, ImageFont
@@ -3712,12 +3744,12 @@ def main():
             img = Image.new("RGB", (size, size), (8, 8, 10))
             d = ImageDraw.Draw(img)
             d.ellipse([size * 0.12, size * 0.12, size * 0.88, size * 0.88],
-                      outline=(201, 164, 92), width=max(3, size // 48))
+                      outline=(139, 92, 246), width=max(3, size // 48))
             try:
                 font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(size * 0.52))
             except Exception:
                 font = ImageFont.load_default()
-            d.text((size / 2, size / 2), "S", fill=(232, 207, 154), font=font, anchor="mm")
+            d.text((size / 2, size / 2), "S", fill=(196, 181, 253), font=font, anchor="mm")
             img.save(ROOT / f"assets/icons/icon-{size}.png")
     except Exception as e:
         print("icon PNG generation failed:", e)
@@ -3733,7 +3765,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v39';\n"
+        "const CACHE='saque-portfolio-v40';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
