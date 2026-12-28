@@ -747,6 +747,39 @@ for _old, _new in WATCH_BAND_OPEN:
     assert _old in WATCH_JS, "watch band-open target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch band: never a big blank disc, on any page (28 Dec 2026,
+# additive): real-browser check on v1.4.2 -- the band-open floor
+# (0.55) did NOT fix it. The case-back plate itself stays in the
+# exploded stack as the big disc: Skills shows an exploded side view
+# ending in a large plain light-grey disc, About and Ventures show
+# the watch from the back as one large dark, almost blank disc with
+# only the small "S" logo, bezel screws and floating screws -- no
+# gears. Root cause: opening the watch separates the back plate, but
+# the plate is still rendered, and the turntable still turns the
+# back toward the viewer. Fix, two halves, band-only and smooth:
+# (1) while the band is in view the watch is blended to a
+# three-quarter dial-facing pose (nearest dial-facing angle, so no
+# jump; the user's drag still steers it), so the band shows the
+# dial and the open movement, never the back; (2) the case-back
+# plate itself scales away to nothing as the band comes into view
+# (smoothed bandBlend, same factor), so no blank disc can appear
+# even mid-transition or while dragging. Outside the band nothing
+# changes: the turntable, drag, explode and back-dim all work as
+# before, and the plate scales back to full size.
+WATCH_BAND_NODISC = [
+    ("    watch.rotation.z=Math.sin(t*0.3)*0.015;",
+     "    watch.rotation.z=Math.sin(t*0.3)*0.015;\n"
+     "    var bandBlend=(typeof stage._band==='number')?stage._band:0;\n"
+     "    stage._band=bandBlend+((bg&&bandInView?1:0)-bandBlend)*Math.min(1,dt*3);\n"
+     "    if(stage._band>0.001){var twoPi=Math.PI*2,dialBase=pageWatch.yaw-0.38+0.42+dragY;\n"
+     "    var dialK=Math.round((watch.rotation.y-dialBase)/twoPi);\n"
+     "    watch.rotation.y+=(dialBase+dialK*twoPi-watch.rotation.y)*stage._band;}\n"
+     "    backP.group.scale.setScalar(stage._band>0.001?Math.max(0.001,1-stage._band):1);"),
+]
+for _old, _new in WATCH_BAND_NODISC:
+    assert _old in WATCH_JS, "watch band-nodisc target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -2375,7 +2408,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.4.2 — colourful clean edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.4.3 — colourful clean edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2467,7 +2500,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=137" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=138" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -3870,7 +3903,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v39';\n"
+        "const CACHE='saque-portfolio-v40';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

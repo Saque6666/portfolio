@@ -466,6 +466,12 @@ function frame(){
     watch.rotation.y+=pageWatch.yaw;
     watch.rotation.x+=pageWatch.pitch;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
+    var bandBlend=(typeof stage._band==='number')?stage._band:0;
+    stage._band=bandBlend+((bg&&bandInView?1:0)-bandBlend)*Math.min(1,dt*3);
+    if(stage._band>0.001){var twoPi=Math.PI*2,dialBase=pageWatch.yaw-0.38+0.42+dragY;
+    var dialK=Math.round((watch.rotation.y-dialBase)/twoPi);
+    watch.rotation.y+=(dialBase+dialK*twoPi-watch.rotation.y)*stage._band;}
+    backP.group.scale.setScalar(stage._band>0.001?Math.max(0.001,1-stage._band):1);
     var backF=(1-Math.cos(watch.rotation.y+0.38-pageWatch.yaw))/2;
     watch.scale.multiplyScalar(1-0.12*backF);
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;

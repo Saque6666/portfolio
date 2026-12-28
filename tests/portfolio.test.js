@@ -93,7 +93,7 @@ test('watch-only backgrounds 28 Dec: the watch on every page, no car anywhere', 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=137'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=138'), `${p} must load watch.js cache-busted`);
     assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
     // No car anywhere: no background stage, no car script, no car copy.
     assert.ok(!html.includes('id="car-bg"'), `${p} must not carry the car background`);
@@ -233,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -242,7 +242,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.4.2'), 'footer must say v1.4.2');
+  assert.ok(all.includes('v1.4.3'), 'footer must say v1.4.3');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -302,7 +302,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1.4.2/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1.4.3/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -344,7 +344,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
   assert.ok(all.includes('style.css?v=149'), 'stylesheet must be cache-busted with ?v=145');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
@@ -376,7 +376,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1.4.2/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1.4.3/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -407,9 +407,9 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.4.2'), 'footer must say v1.4.2');
-  assert.ok(home.includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
+  assert.ok(home.includes('v1.4.3'), 'footer must say v1.4.3');
+  assert.ok(home.includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1332,8 +1332,8 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v39'), 'service worker cache must be v35');
+  assert.ok(read('index.html').includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v40'), 'service worker cache must be v40');
 });
 
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
@@ -1446,7 +1446,7 @@ test('flat buttons + flat text + colourful per-page accents 28 Dec: no 3D anywhe
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
   assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch framing must survive');
   assert.ok(!exists('assets/js/car.js'), 'car.js must stay gone');
-  assert.ok(read('index.html').includes('v1.4.2'), 'footer must say v1.4.2');
+  assert.ok(read('index.html').includes('v1.4.3'), 'footer must say v1.4.3');
 });
 
 test('clean text + no blank watch back + coloured first paint 28 Dec: text cards backed, back dimmed, About reframed, first paint never black', () => {
@@ -1527,5 +1527,22 @@ test('clean text + no blank watch back + coloured first paint 28 Dec: text cards
   assert.ok(css.includes('rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.40)'), 'intro veil must be a strong accent wash, not near-black');
   assert.ok(css.includes('rgba(var(--accent-rgb),.42),rgba(var(--accent-rgb),.30)'), 'body must carry a clearly coloured accent gradient for first paint');
   assert.ok(css.includes('linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.16))'), 'stage must have no opaque dark base layer');
-  assert.ok(read('index.html').includes('v1.4.2'), 'footer must say v1.4.2');
+  // (9) v1.4.3 BAND: the band-open floor (0.55) did NOT end the blank
+  // disc -- the case-back plate itself stays in the exploded stack,
+  // and the turntable still turns the back toward the viewer (Skills:
+  // exploded side view ending in a large plain light-grey disc;
+  // About/Ventures: one large dark blank disc with only the "S" logo).
+  // In the band the watch is now blended to a three-quarter
+  // dial-facing pose (nearest dial-facing angle, drag still steers
+  // it) and the case-back plate scales away to nothing, so the band
+  // shows the dial and the open movement on every page, never a
+  // large blank disc, at any scroll position in the band.
+  assert.ok(gen.includes('WATCH_BAND_NODISC'), 'build.py must carry the band-no-disc block');
+  assert.ok(gen.indexOf('WATCH_BAND_NODISC') > gen.indexOf('WATCH_BAND_OPEN'), 'band-no-disc block must be defined after the band-open block');
+  assert.ok(watch.includes("stage._band=bandBlend+((bg&&bandInView?1:0)-bandBlend)*Math.min(1,dt*3);"), 'band blend must smooth toward 1 in the band and back to 0 outside it');
+  assert.ok(watch.includes('dialBase=pageWatch.yaw-0.38+0.42+dragY'), 'band must blend the watch to a three-quarter dial-facing pose, drag included');
+  assert.ok(watch.includes('dialK=Math.round((watch.rotation.y-dialBase)/twoPi)'), 'dial-facing blend must pick the nearest dial-facing angle so it never jumps');
+  assert.ok(watch.includes('watch.rotation.y+=(dialBase+dialK*twoPi-watch.rotation.y)*stage._band;'), 'dial-facing blend must be applied by the smoothed band factor');
+  assert.ok(watch.includes('backP.group.scale.setScalar(stage._band>0.001?Math.max(0.001,1-stage._band):1);'), 'case-back plate must scale away to nothing while the band is in view');
+  assert.ok(read('index.html').includes('v1.4.3'), 'footer must say v1.4.3');
 });
