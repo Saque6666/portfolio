@@ -1991,6 +1991,79 @@ CSS_CAR_LABELS = """/* ---- Ventures car labels: opaque pills + de-collision (28
 .car-label::before{top:calc(100% + 1px)}
 """
 
+# See-through cards + flat text (28 Dec 2026, additive only, LAST so it
+# wins and a rebuild cannot revert it): Ace's decision 28 Dec 11:54 IST.
+# The flat-secondary fixes (CSS_FLAT2/CSS_FLAT3) made every content card
+# solid opaque #0b0b0e, so the fixed watch background is covered wherever
+# a card sits -- Skills first paint hidden behind the hero card,
+# mid-scroll covered by layer/project cards. This block restores the
+# translucent tour-card treatment on ALL content cards on EVERY page
+# (hero panels, .col/.panel/.product/.proj/.layer/.fact, Concepts /
+# Coursework, Ventures pillars/journey/vision, Maker inner panels,
+# Reassembled, Next banners, stats, timeline rows, details cards):
+# the same gold-tinted translucent gradient as the tour / next-page
+# cards (rgba(217,184,119,.16) -> rgba(178,140,70,.07)), gold hairline
+# border, NO solid #0b0b0e fill, NO backdrop blur (blur was part of the
+# problem -- it frosted the watch). Every declaration is !important and
+# the selector lists mirror CSS_FLAT3's exactly, so this beats the flat
+# !important rules at equal specificity by coming later. Text stays
+# readable exactly as before: the dark text halos, the dark chip/tag
+# backings and the solid viz-label pills are untouched -- the watch
+# shows through the cards AND the text stays crisp.
+# Flat stays flat: secondary cards keep the restraint subtle shadow
+# only (no bevel, no glow, no lift/tilt -- the see-through tint IS the
+# card's look). Flagship 3D stays ONLY where agreed -- Home hero panel,
+# the six .product cards, Ventures hero + venture-head + pillars --
+# their bevel shadow is re-asserted here with !important (CSS_FLAT3's
+# box-shadow:none!important otherwise kills the pillar bevel) and their
+# hover tilt/lift is re-asserted too.
+# Ace's second direction the same day -- no excess 3D text or cards:
+# the moonlight glow is stripped from ALL headings and labels
+# (moonBreathe animation off, h1/h2/h3 flat dark shadow only, eyebrow /
+# tagline / venture-sub / journey counters flat dark halo, rule/nav /
+# footer/input/carousel glows off). The infinite gold-glow pulses are
+# stripped from secondary surfaces too (floatGlow off About facts and
+# Projects cards, chipPulse off Skills chips, layerGlow off the
+# selected skill layer, statFlash/statShimmer off Success stat
+# numbers) -- the gold border still marks the selected layer. The
+# glow keyframes stay defined (older tests pin their strings); only
+# their application is removed, so headings and cards read clean,
+# flat, minimal, premium quiet luxury. EXCEPTION, unchanged: the
+# Ventures car showcase stays solid opaque -- the .car-intro panel
+# is a .col.panel, so it is explicitly guarded back to solid #08080a
+# after the translucent rules; the controls pill, #car-stage and the
+# section backing are untouched. watch.js untouched; no content,
+# wording, BUILD-IEN spelling, pages, order, palette or padding
+# changes.
+CSS_SEETHROUGH2 = """/* ---- see-through cards + flat text (28 Dec 2026, additive only, last) ---- */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;border:1px solid rgba(201,164,92,.55)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)!important}
+.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.10),inset -1px 0 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.6),0 24px 56px rgba(0,0,0,.7),0 48px 90px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.22),0 0 52px rgba(201,164,92,.16)!important}
+.panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover,details.deep:hover,details.faq:hover{transform:none!important;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important}
+.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)!important;border-color:rgba(201,164,92,.8)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)!important}
+body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:translateY(-4px)!important;border-color:rgba(201,164,92,.8)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)!important}
+/* Car showcase exception: the .car-intro panel is a .col.panel, so it is guarded back to solid -- the watch must never show through the car section. */
+.car-showcase .col.panel,.car-showcase .panel,.car-showcase .car-intro{background:#08080a!important;background-image:none!important;border:1px solid rgba(201,164,92,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Selected skill layer: gold border still marks it, glow pulse gone. */
+.layer.active{animation:none!important;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.5)!important;border-color:var(--gold)!important}
+/* Flat text: no glowing/embossed headings anywhere -- dark readability shadow only. */
+h1,h2,h3{text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.hero h1,.page-hero h1{animation:none}
+.founder-strip h3,.venture-head .tagline,.venture h3.venture-sub,.venture .journey li::before{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+.eyebrow{text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+.rule{box-shadow:none}
+nav a:hover,nav a.active{color:var(--gold2);text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 8px rgba(0,0,0,.9)}
+footer a:hover{color:var(--gold2);text-shadow:0 1px 2px rgba(0,0,0,.95),0 1px 10px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.8)}
+.carousel img{box-shadow:0 18px 50px rgba(0,0,0,.55)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.22);outline:none}
+/* No gold-glow pulses on cards, chips or stat numbers -- entrances kept, glow dropped. */
+body[data-motion="home"] .products .product{animation:productCascade .9s cubic-bezier(.16,.7,.2,1) both}
+body[data-motion="about"] .fact{animation:factIn .7s ease both}
+body[data-motion="projects"] .card-grid .proj{animation:popIn .85s cubic-bezier(.16,.7,.2,1) both}
+body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-motion="success"] .stat .big{animation:none;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2160,7 +2233,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.2.0 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.0 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2301,7 +2374,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=142">
+<link rel="stylesheet" href="/assets/css/style.css?v=143">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3878,7 +3951,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX + CSS_CAR_LABELS)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX + CSS_CAR_LABELS + CSS_SEETHROUGH2)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     (ROOT / "assets/js/car.js").write_text(CAR_JS)
@@ -3932,7 +4005,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v32';\n"
+        "const CACHE='saque-portfolio-v33';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
