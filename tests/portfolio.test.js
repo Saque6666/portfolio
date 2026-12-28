@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=130'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=131'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=138'), 'stylesheet must be cache-busted with ?v=138');
+  assert.ok(all.includes('style.css?v=139'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -366,8 +366,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=130'), 'watch.js must be cache-busted with ?v=122');
-  assert.ok(read('sw.js').includes('saque-portfolio-v24'), 'service worker cache must be v24');
+  assert.ok(home.includes('watch.js?v=131'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1006,8 +1006,8 @@ test('visible watch moment per subpage + no debris in gaps 28 Dec: every subpage
   assert.ok(watch.includes('bandInView'), 'watch must gate its motion on the band being in view');
   assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
   assert.ok(watch.includes('Math.max(pageWatch.explodeCap,0.35)'), 'gentle profiles must open enough to be seen inside the band');
-  assert.ok(watch.includes("if(bg&&!bandInView){targetX=3.4;targetY=0;}"), 'watch must park in the right margin, calm, outside the band');
-  assert.ok(watch.includes("bandInView&&!nextInView?0.95:0"), 'stage must go full opacity only inside the band and before the Next card enters');
+  assert.ok(watch.includes("if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"), 'watch must use its per-page profile position for the whole scroll, not park in the right margin outside the band');
+  assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'stage must stay visible outside the band at dim opacity and go full inside it');
   assert.ok(watch.includes('*(1-e*0.2)*'), 'Home watch must shrink more as it opens so exploded parts stay coherent');
   assert.ok(css.includes('.watch-band{min-height:92svh'), 'watch band must be a tall card-free section');
   assert.ok(css.includes('.watch-band-inner{position:absolute'), 'band caption must sit over the empty band');
@@ -1173,18 +1173,20 @@ test('truly flat secondary cards + watch containment 28 Dec: 3D only on flagship
   // moment -- subpages only while the band is in view and the Next
   // card has not entered; Home only until the Next card enters -- and
   // it fades (smoothed) rather than pops.
-  assert.ok(gen.includes('WATCH_CONTAIN'), 'build.py must carry the watch-containment patch');
-  assert.ok(gen.indexOf('WATCH_CONTAIN') > gen.indexOf('WATCH_BAND'), 'containment patch must be applied after the watch-band patch');
-  assert.ok(watch.includes("document.querySelector('.next-page')"), 'watch must find the Next card to fade out before it');
-  assert.ok(watch.includes('nextInView'), 'watch must track whether the Next card is in view');
-  assert.ok(watch.includes('bandInView&&!nextInView?0.95:0'), 'subpage stage must be visible only inside the band and before the Next card');
-  assert.ok(watch.includes('heroInView&&!nextInView?Math.max(0.85,1-0.15*e):0'), 'Home stage must be visible only while the hero covers >45% of the viewport, and 0 everywhere else');
+  assert.ok(gen.includes('WATCH_ALWAYS'), 'build.py must carry the watch-always-visible patch');
+  assert.ok(gen.indexOf('WATCH_ALWAYS') > gen.indexOf('WATCH_CONTAIN2'), 'always-visible patch must be applied after the containment patches');
+  assert.ok(!watch.includes("document.querySelector('.next-page')"), 'no Next-card fade-out: the watch must not disappear when the Next card enters');
+  assert.ok(!watch.includes('nextInView'), 'no Next-card gating may remain');
+  assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'subpage stage must stay visible at dim opacity outside the band, full inside it');
+  assert.ok(!watch.includes('heroInView'), 'no hero gating may remain: the Home watch must stay visible for the whole scroll');
+  assert.ok(watch.includes("stage.style.visibility='visible'"), 'the stage must stay visible, never hidden');
+  assert.ok(!watch.includes("'hidden'"), 'no visibility:hidden may remain in watch.js');
   assert.ok(watch.includes('stage._op'), 'stage opacity must be smoothed so the watch dissolves rather than pops');
   assert.ok(watch.includes('home:{x:5.8,y:0,scale:0.62,'), 'Home watch must sit far enough right and small enough to clear the hero card whole instead of peeking as fragments');
   // Earlier pinned fixes survive.
-  assert.ok(watch.includes('bandInView'), 'band gating must survive');
+  assert.ok(watch.includes('bandInView'), 'band motion gating must survive');
   assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
-  assert.ok(watch.includes("if(bg&&!bandInView){targetX=3.4;targetY=0;}"), 'watch must still park in the right margin outside the band');
+  assert.ok(watch.includes("if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"), 'watch must use its per-page profile position for the whole scroll');
   assert.ok(css.includes('backdrop-filter:blur(28px)'), 'clean 28px card blur must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
@@ -1234,12 +1236,12 @@ test('flat secondary cards, final + watch never sliced 28 Dec: FLAT3 !important 
   // viewport; the stage goes visibility:hidden below opacity 0.02.
   assert.ok(gen.includes('WATCH_CONTAIN2'), 'build.py must carry the watch-containment round-2 patch');
   assert.ok(gen.indexOf('WATCH_CONTAIN2') > gen.indexOf('WATCH_CONTAIN'), 'containment-2 must be applied after containment');
-  assert.ok(watch.includes('bandVis>innerHeight*0.55'), 'the band must dominate the viewport before the watch appears');
-  assert.ok(watch.includes('heroVis>innerHeight*0.45'), 'Home watch must be gated on the hero covering >45% of the viewport');
-  assert.ok(watch.includes("stage.style.visibility=(stage._op<0.02)?'hidden':'visible'"), 'the stage must be fully hidden, not just transparent, outside its moment');
+  assert.ok(watch.includes('bandVis>innerHeight*0.55'), 'the band must dominate the viewport before the page-profile motion runs');
+  assert.ok(!watch.includes('heroVis'), 'Home watch must not be gated on the hero');
+  assert.ok(watch.includes("stage.style.visibility='visible'"), 'the stage must stay visible for the whole scroll, never hidden');
   assert.ok(watch.includes('home:{x:5.8,y:0,scale:0.62,'), 'Home watch must be parked whole in the right gap of the hero');
   // Earlier pinned fixes survive.
-  assert.ok(watch.includes('bandInView&&!nextInView?0.95:0'), 'band gating must survive');
+  assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'stage must stay visible outside the band at dim opacity');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });

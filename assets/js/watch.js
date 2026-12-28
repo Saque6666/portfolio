@@ -427,7 +427,7 @@ function frame(){
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35*pageWatch.spin;}}
     var side=1;/* parked right on Home: no side travel, never straddles a card border */
     var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);
-    if(!mobile){if(bg&&!bandInView){targetX=3.4;targetY=0;}else{targetX=pageWatch.x;targetY=pageWatch.y;}}
+    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
@@ -442,14 +442,10 @@ function frame(){
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.position.z+=pageWatch.camZ;
     camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
-    var nextEl=document.querySelector('.next-page');var nextInView=false;
-    if(nextEl){var nr=nextEl.getBoundingClientRect();nextInView=nr.top<innerHeight*0.98&&nr.bottom>0;}
-    var heroEl=document.querySelector('section.hero');var heroInView=false;
-    if(heroEl){var hr=heroEl.getBoundingClientRect();var heroVis=Math.max(0,Math.min(hr.bottom,innerHeight)-Math.max(hr.top,0));heroInView=heroVis>innerHeight*0.45;}
-    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(heroInView&&!nextInView?Math.max(0.85,1-0.15*e):0);
+    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);
     var curOp=(typeof stage._op==='number')?stage._op:targetOp;
     stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*8);
-    stage.style.visibility=(stage._op<0.02)?'hidden':'visible';
+    stage.style.visibility='visible';
     stage.style.opacity=String(stage._op);
     renderer.render(scene,camera);
     var showLabels=!bg&&e>0.45&&!mobile&&scrollY<innerHeight;

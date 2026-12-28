@@ -530,6 +530,44 @@ for _old, _new in WATCH_CONTAIN2:
     assert _old in WATCH_JS, "watch containment-2 target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch always visible (28 Dec 2026, Ace 10:58 IST): the containment
+# gating worked too well -- Ace reports the watch background is NOT
+# visible and NOT working as expected: it only appears at the end of
+# the page (inside the watch-band) and then disappears again, instead
+# of staying animated as the fixed background. His latest word wins
+# over the containment direction: the watch must STAY visible as the
+# fixed background throughout the whole page, continuously animated
+# (turntable, gears, live clock), on Home and every subpage. Fix, JS
+# only: (a) targetOp never drops to 0 -- subpages sit at dim 0.45
+# (0.30 Ventures) outside the band and 0.95 inside it, Home at
+# >=0.85 for the whole scroll; (b) the visibility:hidden line is
+# gone -- the stage is always 'visible'; (c) the dead Next-card and
+# hero gating code is removed; (d) the watch uses its per-page profile
+# position (pageWatch.x/y) for the whole scroll instead of parking
+# in the right margin outside the band, so each page's distinct
+# motion/position is actually seen. Explode stays band-gated (calm
+# and assembled outside the band, profile motion inside it) and the
+# stage stays behind the content (z-index 0, pointer-events none),
+# so it can never cover text -- cards keep their translucent
+# treatment and text halos. Nothing else changes.
+WATCH_ALWAYS = [
+    ("    var nextEl=document.querySelector('.next-page');var nextInView=false;\n"
+     "    if(nextEl){var nr=nextEl.getBoundingClientRect();nextInView=nr.top<innerHeight*0.98&&nr.bottom>0;}\n",
+     ""),
+    ("    var heroEl=document.querySelector('section.hero');var heroInView=false;\n"
+     "    if(heroEl){var hr=heroEl.getBoundingClientRect();var heroVis=Math.max(0,Math.min(hr.bottom,innerHeight)-Math.max(hr.top,0));heroInView=heroVis>innerHeight*0.45;}\n",
+     ""),
+    ("    var targetOp=bg?(bandInView&&!nextInView?0.95:0):(heroInView&&!nextInView?Math.max(0.85,1-0.15*e):0);",
+     "    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);"),
+    ("    stage.style.visibility=(stage._op<0.02)?'hidden':'visible';",
+     "    stage.style.visibility='visible';"),
+    ("    if(!mobile){if(bg&&!bandInView){targetX=3.4;targetY=0;}else{targetX=pageWatch.x;targetY=pageWatch.y;}}",
+     "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"),
+]
+for _old, _new in WATCH_ALWAYS:
+    assert _old in WATCH_JS, "watch always-visible target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -2013,7 +2051,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=130" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=131" defer></script>') if watch else ""
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2060,7 +2098,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=138">
+<link rel="stylesheet" href="/assets/css/style.css?v=139">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3415,7 +3453,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v24';\n"
+        "const CACHE='saque-portfolio-v25';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
