@@ -57,7 +57,7 @@ test('resume PDF present and non-empty', () => {
 
 test('no forbidden 3D objects in code', () => {
   const code = PAGES.map((p) => read(`${p}.html`)).join('\n')
-    + read('assets/js/watch.js') + read('assets/js/car.js') + read('assets/js/main.js') + read('assets/css/style.css');
+    + read('assets/js/watch.js') + read('assets/js/main.js') + read('assets/css/style.css');
   for (const word of ['container ship', 'aeroplane', 'airplane', 'lighthouse', 'satellite', 'crane']) {
     assert.ok(!code.toLowerCase().includes(word), `forbidden object mentioned: ${word}`);
   }
@@ -71,13 +71,11 @@ test('no cinematic button', () => {
   assert.ok(!/scroll-cinematic|btn-cinematic/i.test(all));
 });
 
-test('alternating backgrounds 28 Dec: odd tour pages watch, even tour pages red Ferrari', () => {
-  // Ace's FINAL pattern (28 Dec 2026): backgrounds alternate page by
-  // page in tour order -- ODD pages get the watch, EVEN pages get the
-  // red Ferrari 12Cilindri, animated exactly like the watch. Privacy /
-  // Terms / Resume keep the watch (outside the tour).
-  const WATCH_PAGES = ['index', 'skills', 'experience', 'videos', 'contact', 'privacy', 'terms', 'resume'];
-  const CAR_PAGES = ['about', 'projects', 'research', 'success', 'ventures'];
+test('watch-only backgrounds 28 Dec: the watch on every page, no car anywhere', () => {
+  // Ace's decision (28 Dec 2026): the Ferrari looked like garbage -- the
+  // car is gone entirely. Every page carries the watch as the fixed
+  // background animation, exactly as v1.2.0 built it, with its own
+  // per-page motion profile.
   assert.ok(exists('assets/vendor/three.min.js'), 'vendored three.min.js missing');
   assert.ok(fs.statSync(path.join(ROOT, 'assets/vendor/three.min.js')).size > 100000);
   for (const p of PAGES) {
@@ -90,55 +88,37 @@ test('alternating backgrounds 28 Dec: odd tour pages watch, even tour pages red 
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
     assert.ok(!html.includes('watch-caption'), `${p} must not have a banner caption`);
-  }
-  // Odd pages: the watch, exactly as v1.2.0 built it.
-  for (const p of WATCH_PAGES) {
-    const html = read(`${p}.html`);
+    // The watch, exactly as v1.2.0 built it, on EVERY page.
     assert.ok(html.includes('id="stage"'), `${p} must have the watch stage`);
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=134'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=135'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
+    // No car anywhere: no background stage, no car script, no car copy.
     assert.ok(!html.includes('id="car-bg"'), `${p} must not carry the car background`);
     assert.ok(!html.includes('car.js'), `${p} must not load car.js`);
+    assert.ok(!html.includes('id="car-stage"'), `${p} must not carry the car stage`);
+    assert.ok(!html.includes('car-showcase'), `${p} must not carry the car showcase`);
+    assert.ok(!/Ferrari|12Cilindri/i.test(html), `${p} must not mention the Ferrari`);
+    assert.ok(!/The machine, up close|The machine, in motion/i.test(html), `${p} must not carry the car copy`);
   }
-  // Home keeps the full-screen watch; subpage watch pages carry the same
+  // Home keeps the full-screen watch; every subpage carries the same
   // stage as a fixed background (data-mode="bg"), with the fixed controls pill.
   assert.ok(read('index.html').includes('<div id="stage" aria-hidden="true"></div>'), 'home must keep the full-screen stage');
-  for (const p of WATCH_PAGES.filter((x) => x !== 'index')) {
+  for (const p of PAGES.filter((x) => x !== 'index')) {
     const html = read(`${p}.html`);
     assert.ok(html.includes('<div id="stage" data-mode="bg"'), `${p} stage must be in bg mode`);
     assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
   }
-  // Even pages: the red Ferrari as the fixed background, animated exactly
-  // like the watch -- turntable, scroll disassembly/reassembly with
-  // labels, drag 360, explode slider, auto-demo -- dimmed behind the
-  // see-through cards, never covering text. No watch stage at all.
-  for (const p of CAR_PAGES) {
-    const html = read(`${p}.html`);
-    assert.ok(html.includes('id="car-bg"'), `${p} must have the car background stage`);
-    assert.ok(html.includes('id="car-bg-labels"'), `${p} must have the car background labels`);
-    assert.ok(html.includes('car.js?v=6'), `${p} must load car.js cache-busted`);
-    assert.ok(html.includes('id="car-bg-explode"'), `${p} must have the car explode slider`);
-    assert.ok(html.includes('id="car-bg-spin-toggle"'), `${p} must have the car 360-degree toggle`);
-    assert.ok(html.includes('class="car-bg-controls"'), `${p} must have the fixed car controls pill`);
-    assert.ok(!html.includes('id="stage"'), `${p} must not carry the watch stage`);
-    assert.ok(!html.includes('watch.js'), `${p} must not load watch.js`);
-    assert.ok(!html.includes('id="explode"'), `${p} must not carry the watch explode slider`);
-  }
-  // Ventures carries BOTH: the background car AND the showcase section,
-  // with the one car.js file booting both.
-  const ventures = read('ventures.html');
-  assert.ok(ventures.includes('id="car-stage"'), 'ventures must keep the showcase car stage');
-  assert.ok(ventures.includes('id="car-explode"'), 'ventures must keep the showcase explode slider');
-  assert.equal((ventures.match(/car\.js\?v=6/g) || []).length, 1, 'ventures must load car.js exactly once for both boots');
-  // The generator carries the pattern: bg flag, car band captions, car
-  // background captions, and the alternating page calls.
+  // The generator carries no car: no car flag, no car captions, no car scene, no car styles.
   const gen = read('build.py');
-  assert.ok(gen.includes('bg="car"'), 'build.py must carry the car-background page flag');
-  assert.ok(gen.includes('CAR_BAND'), 'build.py must carry the car band captions');
-  assert.ok(gen.includes('CAR_BG_CAPTIONS'), 'build.py must carry the car background captions');
-  // Watch behaviour itself is untouched on the odd pages.
+  for (const gone of ['bg="car"', 'CAR_BAND', 'CAR_BG_CAPTIONS', 'CAR_JS', 'CSS_CAR =', 'CSS_CAR_FIX', 'CSS_CAR_LABELS', 'CSS_CAR_BG', 'car.js', 'ferrari.glb', 'Ferrari']) {
+    assert.ok(!gen.includes(gone), `build.py must not carry ${gone}`);
+  }
+  assert.ok(!exists('assets/js/car.js'), 'car.js must be gone');
+  assert.ok(!exists('assets/models/ferrari.glb'), 'the Ferrari model must be gone');
+  // Watch behaviour itself is untouched.
   const watch = read('assets/js/watch.js');
   assert.ok(watch.includes('__threeReady'), 'watch must boot from the __threeReady promise, with no arbitrary retry timeout');
   assert.ok(!watch.includes('__tries'), 'old 10-second retry window must be gone');
@@ -167,25 +147,15 @@ test('alternating backgrounds 28 Dec: odd tour pages watch, even tour pages red 
   // canvas-only listener never fires -- a mouse drag starting on
   // non-interactive page area must also spin it.
   assert.ok(watch.includes("window.addEventListener('pointerdown'"), 'window-level drag start missing');
-  assert.ok(watch.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label,#car-stage')"), 'drag must exclude interactive elements and the car stage');
+  assert.ok(watch.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label')"), 'drag must exclude interactive elements');
+  assert.ok(!watch.includes('#car-stage'), 'watch drag handler must not reference the car stage');
   assert.ok(!watch.includes("dataset.mode==='mini'"), 'mini mode must be gone');
   assert.ok(!watch.includes('mini?'), 'no mini-mode branches may remain in watch.js');
   for (const part of ['Sapphire Crystal', 'Gold Bezel', 'Movement', 'Dial & Hands', 'balance']) {
     assert.ok(watch.includes(part), `watch scene missing part: ${part}`);
   }
-  // The car background boots like the watch: band-gated explode, dimmed
-  // outside the band, full strength in it, window-level drag.
-  const car = read('assets/js/car.js');
-  assert.ok(car.includes('__bootCarBg'), 'car background boot missing');
-  assert.ok(car.includes('__bootCarAll'), 'car.js must boot both cars from one loader');
-  assert.ok(car.includes("getElementById('car-bg')"), 'car background must mount on #car-bg');
-  assert.ok(car.includes("getElementById('car-bg-explode')"), 'car background explode slider wiring missing');
-  assert.ok(car.includes('car-bg-spin-toggle'), 'car background 360-degree toggle wiring missing');
-  assert.ok(car.includes('carKeyframe(bandP,CAR_EXP_KEYS)'), 'car background explode must follow the band scroll');
-  assert.ok(car.includes('bandInView?0.9:0.32'), 'car background must be dimmed outside the band, full strength in it');
-  assert.ok(car.includes('carLayoutLabels'), 'car background must share the label layout with the showcase');
-  assert.ok(car.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.car-bg-controls,dialog,label,#car-stage')"), 'car background drag must exclude interactive elements and the showcase stage');
 });
+
 test('projects page: 10 projects, search + all four filters', () => {
   const html = read('projects.html');
   assert.equal((html.match(/class="proj"/g) || []).length, 10, 'must list exactly 10 projects');
@@ -263,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v35'), 'service worker cache must be v35 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v36'), 'service worker cache must be v35 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -374,9 +344,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v35'), 'service worker cache must be v35');
+  assert.ok(read('sw.js').includes('saque-portfolio-v36'), 'service worker cache must be v35');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=145'), 'stylesheet must be cache-busted with ?v=145');
+  assert.ok(all.includes('style.css?v=146'), 'stylesheet must be cache-busted with ?v=145');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -438,8 +408,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.3.0'), 'footer must say v1.3.0');
-  assert.ok(home.includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v35'), 'service worker cache must be v35');
+  assert.ok(home.includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v36'), 'service worker cache must be v35');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -567,15 +537,9 @@ test('subpage watch stays calm: never exploded, no labels, no controls pill over
   assert.ok(!css.includes('body[data-motion="home"] #labels{display:none}'), 'home labels must stay visible');
   // The controls markup is still in every page's HTML (hidden by CSS on
   // watch subpages), so the pill is one stylesheet change away if ever
-  // wanted. Car-background pages carry the car pill instead -- the car
-  // slider must stay visible and working, like the watch pill on Home.
-  for (const p of ['index', 'skills', 'experience', 'videos', 'contact', 'privacy', 'terms', 'resume']) {
+  // wanted.
+  for (const p of PAGES) {
     assert.ok(read(`${p}.html`).includes('class="controls"'), `${p} must still carry the watch controls markup`);
-  }
-  for (const p of ['about', 'projects', 'research', 'success', 'ventures']) {
-    assert.ok(read(`${p}.html`).includes('class="car-bg-controls"'), `${p} must carry the car-background controls markup`);
-    assert.ok(read(`${p}.html`).includes('id="car-bg-explode"'), `${p} must carry the car explode slider`);
-    assert.ok(read(`${p}.html`).includes('id="car-bg-spin-toggle"'), `${p} must carry the car 360-degree toggle`);
   }
 });
 
@@ -709,10 +673,8 @@ test('clean founder portfolio: no dots anywhere, tight premium rhythm', () => {
   assert.ok(!ventures.includes('Build-In'), 'Build-In spelling must not appear on Ventures');
   assert.ok(read('about.html').includes('Founder of Wisage AI, Quetra &amp; BUILD-IEN') ||
     read('about.html').includes('Founder of Wisage AI, Quetra & BUILD-IEN'), 'About founder strip must stay');
-  // Alternating backgrounds (28 Dec 2026): odd tour pages keep the watch
-  // stage, even tour pages get the red Ferrari background instead.
-  for (const p of ['index', 'skills', 'experience', 'videos', 'contact', 'privacy', 'terms', 'resume']) assert.ok(read(`${p}.html`).includes('id="stage"'), `${p} must keep the watch stage`);
-  for (const p of ['about', 'projects', 'research', 'success', 'ventures']) assert.ok(read(`${p}.html`).includes('id="car-bg"'), `${p} must carry the car background stage`);
+  // Watch-only backgrounds (28 Dec 2026): every page keeps the watch stage.
+  for (const p of PAGES) assert.ok(read(`${p}.html`).includes('id="stage"'), `${p} must keep the watch stage`);
 });
 
 test('final version (28 Dec 2026): animation visuals RESTORED and properly filled, no empty boxes', () => {
@@ -1329,103 +1291,6 @@ test('flat secondary cards, final + watch never sliced 28 Dec: FLAT3 !important 
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
 
-test('Ventures 3D car showcase: real Ferrari only on /ventures', () => {
-  const ventures = read('ventures.html');
-  assert.ok(ventures.includes('id="car-showcase"'), 'ventures must have the car showcase section');
-  assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
-  assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
-  assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
-  assert.ok(ventures.includes('car.js?v=6'), 'ventures must load car.js cache-busted');
-  assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
-  assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
-  // A real production car, named honestly: a Ferrari. Ace rejected the
-  // procedural toy sedan on 28 Dec 2026 -- it looked like a children's
-  // design, not a real car. No Mercedes claim anywhere on the page.
-  assert.ok(ventures.includes('Ferrari'), 'car must be named as the real Ferrari production model');
-  assert.ok(!ventures.includes('Mercedes'), 'ventures must not claim a Mercedes');
-  assert.ok(ventures.includes('Alloy Wheels'), 'car parts list must name the real assemblies');
-  assert.ok(ventures.includes('Body Shell'), 'car parts list must name the body shell');
-  // Ferrari red, like the 2025 12Cilindri from Ace's reference photos --
-  // the black paint is gone from the copy as well as the model.
-  assert.ok(ventures.includes('Ferrari red'), 'car copy must say Ferrari red');
-  assert.ok(ventures.includes('Rosso Corsa'), 'car copy must name Rosso Corsa');
-  assert.ok(ventures.includes('12Cilindri'), 'car copy must name the 12Cilindri');
-  assert.ok(!ventures.includes('black and gold'), 'car copy must not call the paint black and gold');
-  assert.ok(ventures.includes('Wisage AI'), 'ventures must keep Wisage AI');
-  assert.ok(ventures.includes('BUILD-IEN'), 'ventures must keep BUILD-IEN');
-  assert.ok(!/Build-In/.test(ventures), 'Build-In spelling must not appear on Ventures');
-  // The SHOWCASE stays Ventures-only (the in-flow #car-stage section);
-  // the car BACKGROUND is separate -- the even tour pages load car.js
-  // for the fixed #car-bg stage, but carry no showcase.
-  for (const p of PAGES.filter((x) => x !== 'ventures')) {
-    const html = read(`${p}.html`);
-    assert.ok(!html.includes('car-stage'), `${p} must not reference the car stage`);
-    assert.ok(!html.includes('car-showcase'), `${p} must not carry the car showcase`);
-  }
-  for (const p of ['about', 'projects', 'research', 'success']) {
-    const html = read(`${p}.html`);
-    assert.ok(html.includes('car.js?v=6'), `${p} must load car.js for the background car`);
-    assert.ok(html.includes('id="car-bg"'), `${p} must carry the car background stage`);
-  }
-  assert.ok(exists('assets/js/car.js'), 'car.js must exist');
-  assert.ok(exists('assets/models/ferrari.glb'), 'the real car model file must be vendored in the repo');
-  const gen = read('build.py');
-  assert.ok(gen.includes('CAR_JS'), 'build.py must carry the car scene source');
-  assert.ok(gen.includes('CSS_CAR'), 'build.py must carry the car showcase styles');
-  assert.ok(gen.includes("write_text(CAR_JS)"), 'build.py must write car.js');
-});
-
-test('car scene: real GLB production car with watch-like interaction', () => {
-  const car = read('assets/js/car.js');
-  const watch = read('assets/js/watch.js');
-  // The toy procedural sedan is gone: no primitive-built body, no star emblem.
-  assert.ok(!car.includes('starEmblem'), 'the toy Mercedes star emblem must be gone');
-  assert.ok(!car.includes('extrudeProfile'), 'the toy extruded body must be gone');
-  assert.ok(!car.includes('Mercedes S-Class'), 'car.js must not claim a Mercedes');
-  // The real car: three.js official Ferrari GLB, loaded with the vendored
-  // r186 GLTFLoader (the bundle exposes GLTFLoader on THREE; it does NOT
-  // expose DRACOLoader, so the model is vendored Draco-free, quantized).
-  assert.ok(car.includes('GLTFLoader'), 'car must load the real model with GLTFLoader');
-  assert.ok(car.includes('/assets/models/ferrari.glb'), 'car must load the vendored Ferrari model');
-  assert.ok(car.includes('cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/models/ferrari.glb'), 'car model must have a CDN fallback');
-  assert.ok(car.includes("m.name==='Body_Color'"), 'car must repaint the factory body colour Ferrari red');
-  assert.ok(car.includes("m.name==='Ferrari_Yellow'"), 'car must turn the factory yellow trim gold');
-  // Real submesh groups, labelled -- seven assemblies from the actual model.
-  for (const label of ['Alloy Wheels', 'Body Shell', 'Glass Canopy', 'LED Headlights', 'Tail Lights', 'Leather Interior', 'Steering Wheel']) {
-    assert.ok(car.includes("'" + label + "'"), label + ' part label missing');
-  }
-  // No toy-only parts may be labelled any more.
-  for (const gone of ["'Doors'", "'Hood'", "'Engine'", "'Chassis'", "'Trunk'"]) {
-    assert.ok(!car.includes(gone), 'toy part label ' + gone + ' must be gone');
-  }
-  // Watch-like interaction survives.
-  assert.ok(car.includes('__threeReady'), 'car must boot from the __threeReady promise');
-  assert.ok(car.includes('autoDemo'), 'car auto-demo missing');
-  assert.ok(car.includes('sectionProgress'), 'car explode must be scroll-driven');
-  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must rotate continuously');
-  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider wiring missing');
-  assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle wiring missing');
-  // A drag on the car stage must spin the car, not the background watch.
-  assert.ok(watch.includes('#car-stage'), 'watch drag handler must exclude the car stage');
-  // Palette: the page stays black + gold (no blue/green/red anywhere else),
-  // but the CAR itself is Ferrari red -- Rosso Corsa 0xd40000, like the
-  // 2025 12Cilindri from Ace's reference photos -- with a black glass
-  // canopy and gold trim. The old black paint is gone, and the blue
-  // factory part is repainted gold, so no blue remains in the model.
-  assert.ok(!car.includes('0x9db8ff'), 'car must not use the watch blue rim light');
-  assert.ok(!car.includes('0xd3123d'), 'car must not use the old crimson');
-  assert.ok(car.includes('0xd40000'), 'car body must be Ferrari red, Rosso Corsa');
-  assert.ok(car.includes("m.name==='Glass_Gray'"), 'car must repaint the factory glass black');
-  assert.ok(car.includes("m.name==='_0098_DodgerBlue'"), 'car must repaint the factory blue part gold');
-  assert.ok(!car.includes('blackPaint'), 'the black repaint must be gone');
-  assert.ok(car.includes('0xc9a45c'), 'car must use the portfolio gold');
-  // The car SHOWCASE stage is in-flow; the car is ALSO a fixed background
-  // on the even tour pages (see the alternating-backgrounds test).
-  const css = read('assets/css/style.css');
-  assert.ok(css.includes('#car-stage{position:relative'), 'car stage must be in-flow, not fixed');
-  assert.ok(css.includes('.car-controls'), 'car controls styling missing');
-});
-
 test('watch geometry 28 Dec: whole watch stays in the open gap beside the content column at every scroll position', () => {
   const watch = read('assets/js/watch.js');
   const gen = read('build.py');
@@ -1467,67 +1332,11 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v35'), 'service worker cache must be v35');
-  // Car showcase untouched by this fix.
-  assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
+  assert.ok(read('index.html').includes('watch.js?v=135'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v36'), 'service worker cache must be v35');
 });
 
-test('real car 28 Dec: labels never collide, wheels stay above the disc, car section opaque', () => {
-  const car = read('assets/js/car.js');
-  const css = read('assets/css/style.css');
-  const gen = read('build.py');
-  // The toy car's label fixes carry over to the real model: one label per
-  // real part, each on its own screen row, with the de-collision pass.
-  const dys = [...car.matchAll(/dy:(-?\d+)/g)].map(m => Number(m[1]));
-  assert.equal(dys.length, 7, 'seven labelled real car parts expected');
-  assert.equal(new Set(dys).size, dys.length, 'every label must sit on its own row: ' + dys.join(','));
-  assert.ok(dys.every(d => Math.abs(d) <= 100), 'label stagger must stay within +/-100px');
-  assert.ok(car.includes('(part.labelDy||0)'), 'labelDy must be applied to the projected label position');
-  assert.ok(car.includes('_vis.sort'), 'labels must be sorted by screen row before de-collision');
-  assert.ok(car.includes('_vis[_i].top-_vis[_i-1].top<26'), 'de-collision must enforce a 26px minimum row gap');
-  assert.ok(car.includes('Math.min(lh-22'), 'label rows must be clamped inside the stage so overflow:hidden never cuts one');
-  assert.ok(css.includes('.car-label{background:rgba(8,8,10,.92)'), 'labels must be opaque pills so 3D parts cannot show through the text');
-  // Nothing explodes below the disc (y=0): every wheel direction has a
-  // positive y component, so wheels rise as they separate.
-  assert.ok(car.includes('dir:[[-1,0.45,-0.35],[1,0.45,-0.35],[-1,0.45,0.35],[1,0.45,0.35]]'), 'wheels must explode outward and up, never below the disc');
-  // The car section is solid opaque, so the watch cannot show through it.
-  assert.ok(gen.includes('CSS_CAR_FIX'), 'build.py must carry the car-section opaque-backing block');
-  assert.ok(css.includes('.car-showcase{position:relative;z-index:1;background:#08080a}'), 'car section must have a solid opaque backing');
-  assert.ok(css.includes('.car-showcase .car-controls{background:#0b0b0e}'), 'car controls pill must be solid');
-  // Nothing else regressed: turntable, slider, toggle, watch untouched.
-  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
-  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
-  assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=6'), 'ventures must load the real car.js cache-busted');
-});
-
-test('real car model 28 Dec: vendored Ferrari GLB is a valid model the loader can parse', () => {
-  const buf = fs.readFileSync(path.join(ROOT, 'assets/models/ferrari.glb'));
-  // GLB magic 'glTF', version 2.
-  assert.equal(buf.subarray(0, 4).toString('latin1'), 'glTF', 'model file must be a GLB (glTF binary)');
-  assert.equal(buf.readUInt32LE(4), 2, 'model file must be glTF version 2');
-  assert.ok(buf.length > 1000000, 'model file must be a full detailed car, not a stub: ' + buf.length + ' bytes');
-  const jsonLen = buf.readUInt32LE(12);
-  const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
-  // The real Ferrari node names the car.js part groups rely on.
-  const names = new Set((json.nodes || []).map(n => n.name));
-  for (const n of ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr', 'body', 'glass', 'lights', 'leds', 'lights_red', 'leather', 'carpet', 'steering_wheel']) {
-    assert.ok(names.has(n), 'model must carry node ' + n);
-  }
-  assert.ok(!(json.extensionsUsed || []).includes('KHR_draco_mesh_compression'), 'model must be Draco-free: the vendored bundle does not expose DRACOLoader');
-  assert.ok((json.extensionsUsed || []).includes('KHR_mesh_quantization'), 'model must be quantized, not Draco-compressed');
-  // car.js must wire the loader to this exact file, with a CDN fallback.
-  const car = read('assets/js/car.js');
-  assert.ok(car.includes("'/assets/models/ferrari.glb'"), 'car.js must load the vendored model path');
-  assert.ok(car.includes('GLTFLoader'), 'car.js must use GLTFLoader');
-  assert.ok(car.includes('tryLoad'), 'car.js must retry the model from the CDN fallback when local load fails');
-  // Nothing else regressed: turntable, slider, toggle, watch untouched.
-  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
-  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=6'), 'ventures must load the real car.js cache-busted');
-});
-test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text, car section stays solid', () => {
+test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
   const css = read('assets/css/style.css');
   const gen = read('build.py');
   const watch = read('assets/js/watch.js');
@@ -1537,8 +1346,8 @@ test('see-through cards + flat text 28 Dec: translucent tour-card treatment on A
   // every content card on every page, with !important so it beats the
   // FLAT3 !important rules at equal specificity by coming later.
   assert.ok(gen.includes('CSS_SEETHROUGH2'), 'build.py must carry the see-through block');
-  assert.ok(gen.indexOf('CSS_SEETHROUGH2') > gen.indexOf('CSS_CAR_LABELS'), 'see-through block must be defined after the car-labels block');
-  assert.ok(gen.includes('+ CSS_CAR_BG + CSS_SEETHROUGH2'), 'see-through block must be concatenated last so it wins');
+  assert.ok(gen.indexOf('CSS_SEETHROUGH2') > gen.indexOf('CSS_CAROUSEL_OVERFLOW'), 'see-through block must be defined after the carousel-overflow block');
+  assert.ok(gen.includes('+ CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2'), 'see-through block must be concatenated last so it wins');
   const tint = 'background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important';
   assert.ok(css.includes(tint), 'cards must use the gold-tinted translucent gradient with !important');
   assert.ok(css.includes('.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head'), 'see-through rule must list every secondary surface plus the flagship cards');
@@ -1550,9 +1359,6 @@ test('see-through cards + flat text 28 Dec: translucent tour-card treatment on A
   // Flagship 3D survives: bevel re-asserted with !important (FLAT3 would kill it on pillars).
   assert.ok(css.includes('.product,body[data-motion="ventures"] .venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] .hero .col{box-shadow:inset 0 2px 0 rgba(242,221,171,.32)'), 'flagship bevel must be re-asserted');
   assert.ok(css.includes('.product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)!important'), 'flagship product tilt must survive');
-  // Car showcase exception: the intro panel is a .col.panel, guarded back to solid.
-  assert.ok(css.includes('.car-showcase .col.panel,.car-showcase .panel,.car-showcase .car-intro{background:#08080a!important'), 'car showcase intro must stay solid opaque');
-  assert.ok(css.includes('.car-showcase .car-controls{background:#0b0b0e}'), 'car controls pill must stay solid');
   // Flat text: no glowing/embossed headings -- moonBreathe off, dark shadow only.
   assert.ok(css.includes('.hero h1,.page-hero h1{animation:none}'), 'moonlight breathing glow must be off on hero headings');
   assert.ok(css.includes('h1,h2,h3{text-shadow:0 2px 10px rgba(0,0,0,.75)}'), 'headings must carry a flat dark shadow only');
@@ -1568,155 +1374,22 @@ test('see-through cards + flat text 28 Dec: translucent tour-card treatment on A
   assert.ok(watch.includes('slotL'), 'watch gap slot must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
 });
-
-test('Ventures Ferrari framing + snappy reassembly 28 Dec: whole exploded car fits the card at every explode level, slider reassembles fast', () => {
-  const car = read('assets/js/car.js');
-  const gen = read('build.py');
-  // Real-browser check 11:54 IST on 6a08985: at mid/high explode the body
-  // shell was clipped by the top of the 620px stage (only floating
-  // wheels/underbody showed), and after dragging the slider back to 0 the
-  // car took ~4s to reassemble. Real-browser check 12:12 IST on 1e58ffe:
-  // the topmost label (Glass Canopy) was still clipped at the very top
-  // edge at full explode.
-  // (1) Framing: the camera must pull BACK with e (not closer, as before),
-  // rise, and raise its look-at to the middle of the exploded stack; the
-  // assembly scales down a little. The assembled view (e=0) is unchanged.
-  assert.ok(car.includes('camera.position.set(0,1.7+e*0.35,(mobile?15.5:11.5)+e*1.2)'), 'car camera must pull back with explode');
-  assert.ok(car.includes('camera.lookAt(0,0.62+e*0.45,0)'), 'car look-at must rise to the middle of the exploded stack');
-  assert.ok(car.includes('(1-0.06*e)'), 'exploded assembly must scale down a little');
-  assert.ok(!car.includes('camera.position.z=(mobile?15.5:11.5)-e*0.8'), 'old camera that moved closer while exploding must be gone');
-  // Shared projection helpers (same math as car.js: perspective fov 38,
-  // three.js Euler XYZ rotation Ry then Rx).
-  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const project = (P, C, T, aspect) => {
-    const f = norm(sub(T, C)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
-    const v = sub(P, C), zc = dot(v, f), t = Math.tan(19 * Math.PI / 180);
-    return [dot(v, r) / (zc * t * aspect), dot(v, u) / (zc * t)];
-  };
-  const rotXYZ = (v, rx, ry) => {
-    const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
-    const x1 = v[0] * cy + v[2] * sy, y1 = v[1], z1 = -v[0] * sy + v[2] * cy;
-    return [x1, y1 * cx - z1 * sx, y1 * sx + z1 * cx];
-  };
-  const A0 = { mn: [-1.13, 0, -2.27], mx: [1.13, 1.24, 2.27] };
-  const A1 = { mn: [-2.07, 0.49, -3.16], mx: [2.07, 3.10, 3.46] };
-  // (2) Geometry: project the real GLB's exploded bounding boxes through
-  // the new camera. AABBs measured 28 Dec 2026 by parsing ferrari.glb
-  // (KHR_mesh_quantization decoded): assembled [-1.13,0,-2.27]..[1.13,1.24,2.27],
-  // exploded e=1 [-2.07,0.49,-3.16]..[2.07,3.10,3.46]. Worst |NDC| must stay
-  // <= 0.9 at every explode level, desktop (1560x700 stage) and mobile
-  // (343x420 stage), every turntable angle and drag tilt -- the old
-  // 0/90-only check missed the worst corner (ry 120 + drag 0.6).
-  for (const e of [0, 0.25, 0.5, 0.75, 1]) {
-    const mn = A0.mn.map((v, i) => v + (A1.mn[i] - v) * e);
-    const mx = A0.mx.map((v, i) => v + (A1.mx[i] - v) * e);
-    const s = 1 - 0.06 * e;
-    for (const [aspect, mobile, name] of [[1560 / 700, false, 'desktop'], [343 / 420, true, 'mobile']]) {
-      const C = [0, 1.7 + e * 0.35, (mobile ? 15.5 : 11.5) + e * 1.2];
-      const T = [0, 0.62 + e * 0.45, 0];
-      for (const ryDeg of [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]) {
-        const ry = ryDeg * Math.PI / 180;
-        for (const dx of [-0.6, 0, 0.6]) {
-          for (let k = 0; k < 8; k++) {
-            let P = [((k & 1) ? mx[0] : mn[0]) * s, ((k & 2) ? mx[1] : mn[1]) * s, ((k & 4) ? mx[2] : mn[2]) * s];
-            P = rotXYZ(P, dx * 0.4, ry);
-            const [nx, ny] = project(P, C, T, aspect);
-            assert.ok(Math.abs(nx) <= 0.9 && Math.abs(ny) <= 0.9,
-              `${name} e=${e} ry=${ryDeg} dx=${dx}: exploded car corner [${P.map((v) => v.toFixed(2))}] projects to NDC (${nx.toFixed(2)}, ${ny.toFixed(2)}) -- outside the card`);
-          }
-        }
-      }
-    }
+test('no car anywhere 28 Dec: no Ferrari copy, no car files, Ventures keeps founder content', () => {
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n')
+    + read('assets/js/watch.js') + read('assets/js/main.js') + read('assets/css/style.css');
+  for (const word of ['Ferrari', '12Cilindri', 'car-bg', 'car-stage', 'car-showcase', 'car.js', 'ferrari.glb', 'Rosso Corsa']) {
+    assert.ok(!all.includes(word), `car reference must be gone: ${word}`);
   }
-  // (2b) Labels: project all seven label anchors through the new camera
-  // at e 0.5/0.75/1 and every turntable angle and drag tilt, then apply
-  // the same 22px floor + 26px de-collision car.js applies. At full
-  // explode the topmost label (Glass Canopy) must sit at least 40px
-  // below the stage top on desktop, every label must stay inside
-  // [22, lh-22], and no two labels may sit closer than 26px. (Labels
-  // are hidden on mobile, so only desktop is checked here.)
-  const defs = [...car.matchAll(/key:'(\w+)',label:'([^']+)',nodes:\[.+?\],dir:\[.+?\],dist:([\d.]+),anchor:\[([-\d.,]+)\],anchorDir:\[([-\d.,]+)\],dy:(-?\d+)/g)]
-    .map((m) => ({ key: m[1], label: m[2], dist: Number(m[3]), anchor: m[4].split(',').map(Number), anchorDir: m[5].split(',').map(Number), dy: Number(m[6]) }));
-  assert.equal(defs.length, 7, 'seven labelled car parts expected for the projection check');
-  const LW = 1560, LH = 700;
-  for (const e of [0.5, 0.75, 1]) {
-    const s = 1 - 0.06 * e;
-    const C = [0, 1.7 + e * 0.35, 11.5 + e * 1.2];
-    const T = [0, 0.62 + e * 0.45, 0];
-    for (const ryDeg of [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]) {
-      const ry = ryDeg * Math.PI / 180;
-      for (const dx of [-0.6, 0, 0.6]) {
-        const rows = [];
-        for (const d of defs) {
-          const a = d.anchor.map((v, i) => v + d.anchorDir[i] * d.dist * e);
-          const w = rotXYZ(a.map((v) => v * s), dx * 0.4, ry);
-          const [, ny] = project(w, C, T, LW / LH);
-          if (ny > 1) continue;
-          rows.push({ key: d.key, top: Math.max(22, Math.min(LH - 22, (-ny * 0.5 + 0.5) * LH - 26 + d.dy)) });
-        }
-        rows.sort((a, b) => a.top - b.top);
-        for (let i = 1; i < rows.length; i++) if (rows[i].top - rows[i - 1].top < 26) rows[i].top = rows[i - 1].top + 26;
-        if (rows.length) {
-          const over = rows[rows.length - 1].top - (LH - 22);
-          if (over > 0) {
-            const shift = Math.min(over, Math.max(0, rows[0].top - 22));
-            for (const r of rows) r.top -= shift;
-          }
-        }
-        for (const r of rows) r.top = Math.max(22, Math.min(LH - 22, r.top));
-        const glass = rows.find((r) => r.key === 'glass');
-        if (e === 1) assert.ok(glass && glass.top >= 40, `e=1 ry=${ryDeg} dx=${dx}: Glass Canopy label top ${glass ? glass.top.toFixed(1) : 'MISSING'}px -- must be at least 40px below the stage top`);
-        for (const r of rows) assert.ok(r.top >= 22 && r.top <= LH - 22, `e=${e} ry=${ryDeg} dx=${dx}: ${r.key} label top ${r.top.toFixed(1)}px outside [22, ${LH - 22}]`);
-        for (let i = 1; i < rows.length; i++) assert.ok(rows[i].top - rows[i - 1].top >= 26 - 0.01, `e=${e} ry=${ryDeg} dx=${dx}: labels ${rows[i - 1].key}/${rows[i].key} only ${(rows[i].top - rows[i - 1].top).toFixed(1)}px apart -- must be at least 26px`);
-      }
-    }
-  }
-  // (2c) Background car framing: same camera language, sized for a
-  // full-screen stage -- desktop scale 1.15 / camera z 13.5, mobile
-  // scale 0.6 / camera z 18. Worst mesh |NDC| <= 0.9 at every explode
-  // level, desktop 1920x959 and mobile 390x844, every turntable angle
-  // and drag tilt.
-  assert.ok(car.includes('(mobile?18:13.5)+e*1.2'), 'car background camera must pull back from z 13.5 desktop / 18 mobile');
-  assert.ok(car.includes('((mobile?0.54:1.09)+0.06*carScaleIn)*(1-0.06*e)'), 'car background scale must be 1.15 desktop / 0.6 mobile');
-  for (const e of [0, 0.25, 0.5, 0.75, 1]) {
-    const mn = A0.mn.map((v, i) => v + (A1.mn[i] - v) * e);
-    const mx = A0.mx.map((v, i) => v + (A1.mx[i] - v) * e);
-    for (const [lw, lh, base, zBase, name] of [[1920, 959, 1.15, 13.5, 'bg-desktop'], [390, 844, 0.6, 18, 'bg-mobile']]) {
-      const s = base * (1 - 0.06 * e);
-      const C = [0, 1.7 + e * 0.35, zBase + e * 1.2];
-      const T = [0, 0.62 + e * 0.45, 0];
-      for (const ryDeg of [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]) {
-        const ry = ryDeg * Math.PI / 180;
-        for (const dx of [-0.6, 0, 0.6]) {
-          for (let k = 0; k < 8; k++) {
-            let P = [((k & 1) ? mx[0] : mn[0]) * s, ((k & 2) ? mx[1] : mn[1]) * s, ((k & 4) ? mx[2] : mn[2]) * s];
-            P = rotXYZ(P, dx * 0.4, ry);
-            const [nx, ny] = project(P, C, T, lw / lh);
-            assert.ok(Math.abs(nx) <= 0.9 && Math.abs(ny) <= 0.9,
-              `${name} e=${e} ry=${ryDeg} dx=${dx}: exploded car corner [${P.map((v) => v.toFixed(2))}] projects to NDC (${nx.toFixed(2)}, ${ny.toFixed(2)}) -- outside the viewport`);
-          }
-        }
-      }
-    }
-  }
-  // (3) Snappy reassembly: exponential decay on the REAL frame gap at 9/s
-  // plus a snap, and the slider locks out scroll-driven explode for 2.5s
-  // so a scroll cannot fight the slider back to exploded.
-  assert.ok(car.includes('Math.exp(-9*dtR)'), 'explode lerp must decay on the real frame gap at 9/s');
-  assert.ok(car.includes('Math.abs(explodeTarget-explode)<0.004'), 'explode must snap to its target when close');
-  assert.ok(car.includes('manualLock'), 'slider must lock out scroll-driven explode');
-  assert.ok(car.includes('manualLock=elapsed+2.5'), 'slider lock must last 2.5s');
-  assert.ok(car.includes('elapsed>manualLock'), 'scroll must not re-enable scroll-driven explode while locked');
-  assert.ok(car.includes('var dtR=Math.min((nowMs-lastNow)/1000,0.25)'), 'real frame gap must be measured uncapped to 0.25s');
-  assert.ok(!car.includes('explode+=(explodeTarget-explode)*Math.min(1,dt*4.2)'), 'old capped-dt lerp must be gone');
-  // (4) The fix lives in the generator so a rebuild cannot revert it.
-  assert.ok(gen.includes('camera.position.set(0,1.7+e*0.35'), 'build.py must carry the explode framing');
-  assert.ok(gen.includes('manualLock'), 'build.py must carry the slider lock');
-  assert.ok(gen.includes('Math.exp(-9*dtR)'), 'build.py must carry the fast lerp');
-  // (5) Nothing else regressed: turntable, slider, toggle, watch untouched.
-  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
-  assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch framing must survive');
+  assert.ok(!exists('assets/js/car.js'), 'car.js must not exist');
+  assert.ok(!exists('assets/models/ferrari.glb'), 'ferrari.glb must not exist');
+  assert.ok(!exists('assets/models'), 'the car models folder must be gone');
+  // Ventures keeps everything except the car: founder content, carousels, journey, pillars.
+  const ventures = read('ventures.html');
+  assert.ok(ventures.includes('Wisage AI'), 'ventures must keep Wisage AI');
+  assert.ok(ventures.includes('Quetra'), 'ventures must keep Quetra');
+  assert.ok(ventures.includes('BUILD-IEN'), 'ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(ventures), 'Build-In spelling must not appear on Ventures');
+  assert.equal((ventures.match(/class="carousel reveal"/g) || []).length, 3, 'ventures must keep all three carousels');
+  assert.ok(ventures.includes('The BUILD-IEN journey'), 'ventures must keep the journey');
+  assert.ok(ventures.includes('id="stage"'), 'ventures must have the watch stage');
 });

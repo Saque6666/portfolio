@@ -1519,99 +1519,6 @@ body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero 
 body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
 .carousel{max-width:100%;min-width:0;box-sizing:border-box;padding-right:56px}
 .venture{min-width:0;max-width:100%}
-/* ---- Ventures 3D car showcase (28 Dec 2026, additive only) ----
-   Ace asked for a second 3D moment, Ventures only: a REAL production
-   car (three.js official Ferrari GLB), animated like the watch -- turntable,
-   drag to spin 360 degrees, scroll-driven disassembly with part labels,
-   exploded-view slider, auto-demo. On Ventures the car is the showcase
-   moment after the three venture cards (its own in-flow #car-stage);
-   on the even tour pages (About, Projects, Research, Success, Ventures)
-   the same red Ferrari is ALSO the fixed background stage (#car-bg),
-   alternating with the watch on the odd pages -- the car background
-   never fights the watch stage because only one of them is emitted per
-   page. The page palette stays black + gold (no blue/green/red); the
-   CAR itself is finished in Ferrari red, Rosso Corsa, with a black
-   glass canopy and gold trim, like the 2025 12Cilindri, and warm amber
-   light strips instead of red tail-lights. The section panels use the
-   standard flat secondary treatment; only the stage itself carries the
-   showroom gradient. */
-.car-showcase .car-intro{max-width:880px}
-#car-stage{position:relative;height:700px;border:1px solid rgba(201,164,92,.28);border-radius:18px;background:radial-gradient(900px 500px at 50% 28%,rgba(201,164,92,.12),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(201,164,92,.07),transparent 60%),#0a0a0d;overflow:hidden;margin-top:26px}
-#car-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-#car-stage canvas:active{cursor:grabbing}
-#car-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.car-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);opacity:0;transition:opacity .3s;text-shadow:0 1px 8px #000}
-.car-label::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:linear-gradient(var(--gold),transparent)}
-.car-controls{position:static;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;background:rgba(12,12,15,.86);border:1px solid var(--line);border-radius:999px;padding:9px 10px 9px 20px;margin:16px auto 0;max-width:max-content;box-shadow:0 18px 50px rgba(0,0,0,.55)}
-.car-controls .ctl-label{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
-.car-controls input[type=range]{-webkit-appearance:none;appearance:none;width:min(180px,32vw);height:36px;background:transparent;cursor:pointer}
-.car-controls input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--gold),rgba(201,164,92,.25));border-radius:2px}
-.car-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e3bb,var(--gold) 60%,#8a6d33);border:1px solid #5c4a22;box-shadow:0 2px 10px rgba(0,0,0,.6)}
-.car-controls input[type=range]::-moz-range-track{height:2px;background:rgba(201,164,92,.4)}
-.car-controls input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--gold);border:1px solid #5c4a22}
-.car-controls .ctl-hint{font-size:12.5px;color:var(--dim);white-space:nowrap}
-#car-err{display:none;background:#3a1414;color:#ffd9d9;border:1px solid #a33;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;margin-top:14px}
-.car-note{color:var(--dim);font-size:13.5px;line-height:1.6;margin-top:14px;text-align:center}
-@media (max-width:820px){
-  #car-stage{height:420px}
-  .car-controls{gap:8px;padding:8px 12px}
-  .car-controls .ctl-label{display:none}
-}
-@media print{.car-showcase{display:none}}
-/* ---- Ventures car section: solid opaque backing (28 Dec 2026, additive only) ----
-   Real-browser check 11:07 IST on 02d31f9: the fixed watch background
-   showed through the car section -- a faint watch face/strap visible
-   behind the translucent intro card, behind the "Drag the car to spin
-   it 360°" control pill and behind the parts list. Text stayed
-   readable, but the section was not clean. Fix: the whole car
-   showcase section gets a solid opaque #08080a backing (its own
-   stacking context, above the fixed watch stage), and the controls
-   pill goes solid too, so no watch can show through any part of the
-   car section. No content, wording, pages, order or palette changes;
-   the watch geometry fix (353616d) is untouched -- watch.js not edited. */
-.car-showcase{position:relative;z-index:1;background:#08080a}
-.car-showcase .car-controls{background:#0b0b0e}
-.car-showcase .car-note{background:#08080a}
-/* ---- Ventures car labels: opaque pills + de-collision (28 Dec 2026, additive only) ----
-   Real-browser check 11:20 IST on eb78dda: at MID explode (494) TRUNK
-   printed directly over LED HEADLIGHTS (letters intersecting), while
-   full explode was clean; at full explode a gold part bar crossed
-   through the LED HEADLIGHTS text and the CHASSIS label sat on the
-   front rim of the disc, faint and partly cut. Causes: labels were
-   bare text (text-shadow only) over the WebGL canvas, so any 3D part
-   behind a label showed through its letters; and #car-labels has
-   overflow:hidden, so a label projected past the stage edge was cut.
-   Fix: every label is now an opaque dark pill (solid background +
-   gold hairline + shadow) so no 3D part can ever show through the
-   text, and car.js clamps rows inside the stage and runs a
-   screen-space de-collision pass (see CAR_JS). No content, wording,
-   pages, order or palette changes; watch.js untouched. */
-.car-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.5);border-radius:999px;padding:5px 10px 4px;box-shadow:0 2px 14px rgba(0,0,0,.65)}
-.car-label::before{top:calc(100% + 1px)}
-/* ---- car as fixed background on even tour pages (28 Dec 2026) ----
-   Alternating backgrounds, page by page: odd tour pages keep the watch,
-   even tour pages (About, Projects, Research, Success, Ventures) get
-   the red Ferrari as the fixed background stage, animated exactly like
-   the watch -- turntable, scroll disassembly/reassembly with labels,
-   drag 360, explode slider, auto-demo -- dimmed behind the see-through
-   cards, never covering text. The stage itself is pointer-transparent;
-   dragging is window-level, like the watch. The controls pill is a
-   separate class so CSS_CALM's subpage .controls hide does not apply:
-   the car slider must stay visible and working. Labels show only in
-   the card-free band, so they cannot ghost over text through the
-   translucent cards. */
-#car-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.32;background:radial-gradient(1100px 600px at 50% 42%,rgba(201,164,92,.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#141416,#08080a 78%)}
-#car-bg canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-#car-bg-labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-#car-bg-err{display:none;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:5;background:#3a1414;color:#ffd9d9;border:1px solid #a33;border-radius:12px;padding:10px 14px;font-size:13px;max-width:90vw}
-.car-bg-controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px;background:rgba(10,10,13,.82);border:1px solid rgba(201,164,92,.4);border-radius:999px;padding:8px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100vw - 24px)}
-.car-bg-controls .ctl-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
-.car-bg-controls input[type=range]{width:150px;accent-color:var(--gold)}
-.car-bg-controls #car-bg-spin-toggle{flex-shrink:0;background:rgba(201,164,92,.12);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
-.car-bg-controls #car-bg-spin-toggle:hover{background:rgba(201,164,92,.24);box-shadow:0 0 18px rgba(201,164,92,.35)}
-.car-bg-controls .ctl-hint{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
-@media (max-width:820px){.car-bg-controls .ctl-hint{display:none}.car-bg-controls input[type=range]{width:110px}}
-@media print{#car-bg,#car-bg-labels,.car-bg-controls{display:none}}
 /* ---- see-through cards + flat text (28 Dec 2026, additive only, last) ---- */
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;border:1px solid rgba(201,164,92,.55)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)!important}
@@ -1619,8 +1526,6 @@ body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
 .panel:hover,.anim-stage:hover,.stack .layer:hover,.skill-detail:hover,.timeline .row:hover,.stat:hover,.founder-strip:hover,.proj-visual:hover,.fact:hover,.layer:hover,.domain-anim:hover,.next-card:hover,.proj:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover,details.deep:hover,details.faq:hover{transform:none!important;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.32)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important}
 .product:hover{transform:perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-6px)!important;border-color:rgba(201,164,92,.8)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 36px 80px rgba(0,0,0,.72),0 60px 110px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)!important}
 body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{transform:translateY(-4px)!important;border-color:rgba(201,164,92,.8)!important;background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;box-shadow:inset 0 2px 0 rgba(242,221,171,.38),inset 0 -3px 0 rgba(0,0,0,.65),inset 1px 0 0 rgba(242,221,171,.12),inset -1px 0 0 rgba(0,0,0,.35),0 4px 0 rgba(0,0,0,.6),0 34px 76px rgba(0,0,0,.72),0 56px 104px rgba(0,0,0,.5),0 0 0 1px rgba(201,164,92,.3),0 0 64px rgba(201,164,92,.25)!important}
-/* Car showcase exception: the .car-intro panel is a .col.panel, so it is guarded back to solid -- the watch must never show through the car section. */
-.car-showcase .col.panel,.car-showcase .panel,.car-showcase .car-intro{background:#08080a!important;background-image:none!important;border:1px solid rgba(201,164,92,.28)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* Selected skill layer: gold border still marks it, glow pulse gone. */
 .layer.active{animation:none!important;box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.5)!important;border-color:var(--gold)!important}
 /* Flat text: no glowing/embossed headings anywhere -- dark readability shadow only. */

@@ -348,7 +348,7 @@ renderer.domElement.addEventListener('pointerdown',function(e){
 });
 window.addEventListener('pointerdown',function(e){
   if(dragging||e.pointerType!=='mouse')return;
-  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label,#car-stage'))return;
+  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label'))return;
   dragging=true;lastPX=e.clientX;lastPY=e.clientY;
 });
 window.addEventListener('pointermove',function(e){
@@ -434,7 +434,7 @@ function frame(){
     var targetX=0,targetY=0,frameS=0.5;
     if(mobile){targetX=0;targetY=3.2;frameS=0.46;}
     else{
-      var contentRight=innerWidth*0.5,surfList=document.querySelectorAll('main .col,main .panel,main .product,main .proj,main .layer,main .skill-detail,main .timeline .row,main .stat,main .next-card,main .anim-stage,main .venture-head,main .pillar,main .step,main .journey,main .carousel,main .car-stage,main .founder-strip,main .play-disc,main .feature-demo,main .search-box,main .venture>p,main .domain-anim,main .proj-visual,main .form-field');
+      var contentRight=innerWidth*0.5,surfList=document.querySelectorAll('main .col,main .panel,main .product,main .proj,main .layer,main .skill-detail,main .timeline .row,main .stat,main .next-card,main .anim-stage,main .venture-head,main .pillar,main .step,main .journey,main .carousel,main .founder-strip,main .play-disc,main .feature-demo,main .search-box,main .venture>p,main .domain-anim,main .proj-visual,main .form-field');
       for(var si=0;si<surfList.length;si++){
         var sR=surfList[si].getBoundingClientRect();
         if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;

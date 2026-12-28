@@ -16,10 +16,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=145">
+<link rel="stylesheet" href="/assets/css/style.css?v=146">
 </head>
 <body class="subpage" data-motion="ventures">
-<div id="car-bg" title="The 3D Ferrari — The Ferrari, in red — drag to spin 360°" aria-hidden="true"></div><div id="car-bg-labels" aria-hidden="true"></div><div id="car-bg-err" role="alert"></div>
+<div id="stage" data-mode="bg" title="The 3D luxury watch — Three ventures, one founder — drag to spin 360°" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div><div id="err" role="alert"></div>
 <nav><a class="brand" href="/">SAQUE<span>.</span></a><div class="nav-links"><a href="/" class="">Home</a><a href="/about" class="">About</a><a href="/skills" class="">Skills</a><a href="/projects" class="">Projects</a><a href="/ventures" class="active" aria-current="page">Ventures</a><a href="/experience" class="">Experience</a><a href="/research" class="">Research</a><a href="/videos" class="">Videos</a><a href="/success" class="">Success</a><a href="/contact" class="">Contact</a></div></nav>
 
 <main>
@@ -120,31 +120,12 @@
     </article>
   </div></section>
 
-  <section class="page-section car-showcase" id="car-showcase"><div class="wrap">
-    <div class="col panel reveal car-intro">
-      <p class="eyebrow">The machine, up close</p>
-      <h2>Built piece by piece,<br><em>like the ventures.</em></h2>
-      <p>A real production car, in full detail — a Ferrari, modelled panel by panel from the manufacturer's own lines and finished in Ferrari red — Rosso Corsa, like the 12Cilindri — with a black glass canopy and gold accents. A thousand parts agreeing on one direction — the same way Wisage AI, Quetra and BUILD-IEN are built: one precise piece at a time, until the whole thing moves as one.</p>
-      <p>Scroll and it comes apart — alloy wheels, body shell, glass canopy, headlights, tail lights, leather interior and steering wheel, each labelled — then it puts itself back together. Drag it to spin it 360°, or open it yourself with the slider below.</p>
-    </div>
-    <div class="car-stage-wrap reveal">
-      <div id="car-stage" aria-label="Real Ferrari production car — drag to spin 360 degrees"><div id="car-labels" aria-hidden="true"></div></div>
-      <div class="car-controls" role="group" aria-label="Car controls">
-        <span class="ctl-label">Exploded view</span>
-        <input id="car-explode" type="range" min="0" max="1000" value="0" aria-label="Explode the car" title="Drag to take the car apart — scrolling drives it too">
-        <button id="car-spin-toggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the car to spin it yourself">⟳ 360°: on</button>
-        <span class="ctl-hint">Drag the car to spin it 360°</span>
-      </div>
-      <div id="car-err" role="alert"></div>
-      <p class="car-note">Alloy Wheels · Body Shell · Glass Canopy · LED Headlights · Tail Lights · Leather Interior · Steering Wheel — seven assemblies, one machine.</p>
-    </div>
-  </div></section>
 </main>
 
-<section class="watch-band"><div class="watch-band-inner"><p class="eyebrow">The machine · ventures</p><h2>The machine, in motion</h2><p>Slow, wide and deliberate — the car turns while the ventures do the talking.</p></div></section>
+<section class="watch-band"><div class="watch-band-inner"><p class="eyebrow">The movement · ventures</p><h2>Slow and wide</h2><p>Sways wide and slow, barely opening — the movement at its most relaxed.</p></div></section>
 <section class="next-page"><div class="wrap"><a class="next-card reveal" href="/experience"><span class="next-kicker">Next · Continue the tour</span><span class="next-title">Experience — the record <span class="next-arrow">→</span></span><span class="next-desc">Education, simulations, hackathons and applications, stated honestly.</span></a></div></section>
 <footer><div class="footer-links"><a href="/">Home</a><a href="/about">About</a><a href="/skills">Skills</a><a href="/projects">Projects</a><a href="/ventures">Ventures</a><a href="/experience">Experience</a><a href="/research">Research</a><a href="/videos">Videos &amp; Demos</a><a href="/success">Success</a><a href="/contact">Contact</a><a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p><p class="footer-sub">Portfolio v1.3.0 — gold luxury-watch edition</p></footer>
-<div class="car-bg-controls" role="group" aria-label="Car controls"><span class="ctl-label">Exploded view</span><input id="car-bg-explode" type="range" min="0" max="1000" value="0" aria-label="Explode the car" title="Drag to take the car apart — scrolling drives it too"><button id="car-bg-spin-toggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the car to spin it yourself">⟳ 360°: on</button><span class="ctl-hint">Drag the car to spin it 360°</span></div>
+<div class="controls" role="group" aria-label="Watch controls"><span class="ctl-label">Exploded view</span><input id="explode" type="range" min="0" max="1000" value="0" aria-label="Explode the watch" title="Drag to open the movement — scrolling drives it too"><button id="spinToggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button><span class="ctl-hint">Drag the watch to spin it 360°</span><span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>
 <script src="/assets/js/main.js?v=127" defer></script>
 <script>
 window.__threeReady = new Promise(function (resolve, reject) {
@@ -164,6 +145,6 @@ window.__threeReady = new Promise(function (resolve, reject) {
   next();
 });
 </script>
-<script src="/assets/js/car.js?v=6" defer></script>
+<script src="/assets/js/watch.js?v=135" defer></script>
 </body>
 </html>
