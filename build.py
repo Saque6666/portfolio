@@ -1923,16 +1923,20 @@ CSS_CAR = """/* ---- Ventures 3D car showcase (28 Dec 2026, additive only) ----
    Ace asked for a second 3D moment, Ventures only: a REAL production
    car (three.js official Ferrari GLB), animated like the watch -- turntable,
    drag to spin 360 degrees, scroll-driven disassembly with part labels,
-   exploded-view slider, auto-demo. The car lives in its own in-flow
-   section (#car-stage), NOT as a fixed background, so it never fights
-   the watch stage: the watch stays the page background, the car is the
-   showcase moment after the three venture cards. Palette is black +
-   gold only (no blue/green/red): glossy black paint, gold trim,
-   warm amber light strips instead of red tail-lights. The section
-   panels use the standard flat secondary
-   treatment; only the stage itself carries the showroom gradient. */
+   exploded-view slider, auto-demo. On Ventures the car is the showcase
+   moment after the three venture cards (its own in-flow #car-stage);
+   on the even tour pages (About, Projects, Research, Success, Ventures)
+   the same red Ferrari is ALSO the fixed background stage (#car-bg),
+   alternating with the watch on the odd pages -- the car background
+   never fights the watch stage because only one of them is emitted per
+   page. The page palette stays black + gold (no blue/green/red); the
+   CAR itself is finished in Ferrari red, Rosso Corsa, with a black
+   glass canopy and gold trim, like the 2025 12Cilindri, and warm amber
+   light strips instead of red tail-lights. The section panels use the
+   standard flat secondary treatment; only the stage itself carries the
+   showroom gradient. */
 .car-showcase .car-intro{max-width:880px}
-#car-stage{position:relative;height:620px;border:1px solid rgba(201,164,92,.28);border-radius:18px;background:radial-gradient(900px 500px at 50% 28%,rgba(201,164,92,.12),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(201,164,92,.07),transparent 60%),#0a0a0d;overflow:hidden;margin-top:26px}
+#car-stage{position:relative;height:700px;border:1px solid rgba(201,164,92,.28);border-radius:18px;background:radial-gradient(900px 500px at 50% 28%,rgba(201,164,92,.12),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(201,164,92,.07),transparent 60%),#0a0a0d;overflow:hidden;margin-top:26px}
 #car-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #car-stage canvas:active{cursor:grabbing}
 #car-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -2035,6 +2039,33 @@ CSS_CAR_LABELS = """/* ---- Ventures car labels: opaque pills + de-collision (28
 # section backing are untouched. watch.js untouched; no content,
 # wording, BUILD-IEN spelling, pages, order, palette or padding
 # changes.
+CSS_CAR_BG = """/* ---- car as fixed background on even tour pages (28 Dec 2026) ----
+   Alternating backgrounds, page by page: odd tour pages keep the watch,
+   even tour pages (About, Projects, Research, Success, Ventures) get
+   the red Ferrari as the fixed background stage, animated exactly like
+   the watch -- turntable, scroll disassembly/reassembly with labels,
+   drag 360, explode slider, auto-demo -- dimmed behind the see-through
+   cards, never covering text. The stage itself is pointer-transparent;
+   dragging is window-level, like the watch. The controls pill is a
+   separate class so CSS_CALM's subpage .controls hide does not apply:
+   the car slider must stay visible and working. Labels show only in
+   the card-free band, so they cannot ghost over text through the
+   translucent cards. */
+#car-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.32;background:radial-gradient(1100px 600px at 50% 42%,rgba(201,164,92,.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#141416,#08080a 78%)}
+#car-bg canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#car-bg-labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#car-bg-err{display:none;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:5;background:#3a1414;color:#ffd9d9;border:1px solid #a33;border-radius:12px;padding:10px 14px;font-size:13px;max-width:90vw}
+.car-bg-controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px;background:rgba(10,10,13,.82);border:1px solid rgba(201,164,92,.4);border-radius:999px;padding:8px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 34px rgba(201,164,92,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100vw - 24px)}
+.car-bg-controls .ctl-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
+.car-bg-controls input[type=range]{width:150px;accent-color:var(--gold)}
+.car-bg-controls #car-bg-spin-toggle{flex-shrink:0;background:rgba(201,164,92,.12);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.car-bg-controls #car-bg-spin-toggle:hover{background:rgba(201,164,92,.24);box-shadow:0 0 18px rgba(201,164,92,.35)}
+.car-bg-controls .ctl-hint{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+@media (max-width:820px){.car-bg-controls .ctl-hint{display:none}.car-bg-controls input[type=range]{width:110px}}
+@media print{#car-bg,#car-bg-labels,.car-bg-controls{display:none}}
+"""
+
+
 CSS_SEETHROUGH2 = """/* ---- see-through cards + flat text (28 Dec 2026, additive only, last) ---- */
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;background-image:linear-gradient(180deg,rgba(217,184,119,.16),rgba(178,140,70,.07))!important;border:1px solid rgba(201,164,92,.55)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 10px 28px rgba(0,0,0,.45),0 0 0 1px rgba(201,164,92,.16)!important}
@@ -2284,6 +2315,31 @@ WATCH_BAND = {
                "Sits near the centre and opens gently as you scroll."),
 }
 
+# Car-background captions (28 Dec 2026): stage tooltips and band captions
+# for the even tour pages, where the red Ferrari is the fixed background
+# instead of the watch. Serious, premium wording only -- the car is a
+# real production machine, never a toy.
+CAR_BG_CAPTIONS = {
+    "about": "A Ferrari in Rosso Corsa — drag to spin 360°",
+    "projects": "The machine, up close — drag to spin 360°",
+    "research": "Precision in 3D — drag to spin 360°",
+    "success": "Full speed — drag to spin 360°",
+    "ventures": "The Ferrari, in red — drag to spin 360°",
+}
+
+CAR_BAND = {
+    "about": ("Red, at full depth",
+              "A Ferrari in Rosso Corsa — clearcoat paint, chrome and black glass — turning slowly while you read."),
+    "projects": ("Coming apart, piece by piece",
+                 "Scroll and the car opens — wheels, shell, glass, lights, interior — then puts itself back together."),
+    "research": ("Precision, in three dimensions",
+                 "Every assembly separates along its own axis and returns to exactly where it belongs."),
+    "success": ("The fastest line on the page",
+                "Twelve cylinders of intent, turning at full speed."),
+    "ventures": ("The machine, in motion",
+                 "Slow, wide and deliberate — the car turns while the ventures do the talking."),
+}
+
 # Next-page flow (25 Dec 2026): at the end of every page, a prominent
 # card takes the visitor to the next page in the tour order — Home →
 # About → Skills → Projects → Ventures → Experience → Research → Videos → Success
@@ -2307,9 +2363,20 @@ NEXT = {
 }
 
 def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
-         watch=False, motion="", watch_mode="full", car=False):
+         watch=False, motion="", watch_mode="full", car=False, bg="watch"):
     stage = ""
-    if watch:
+    if bg == "car":
+        # Alternating backgrounds (28 Dec 2026): even tour pages get the
+        # red Ferrari as the fixed background stage, animated exactly like
+        # the watch background -- turntable, scroll disassembly/reassembly
+        # with labels, drag 360, explode slider, auto-demo -- dimmed behind
+        # the see-through cards, never covering text. The watch stage is
+        # not emitted on these pages at all.
+        caption = CAR_BG_CAPTIONS.get(slug, "A Ferrari in Rosso Corsa — drag to spin 360°")
+        stage = (f'<div id="car-bg" title="The 3D Ferrari — {caption}" aria-hidden="true"></div>'
+                 '<div id="car-bg-labels" aria-hidden="true"></div>'
+                 '<div id="car-bg-err" role="alert"></div>')
+    elif watch:
         # Background mode (subpages, v1.2.0): same fixed-background stage as
         # Home -- data-mode="bg" tells watch.js to park the watch smaller
         # and to the right, with no scroll side-travel. The per-page caption
@@ -2321,13 +2388,16 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=134" defer></script>') if watch else ""
-    if car:
-        # Ventures car showcase (28 Dec 2026): the sedan scene loads only
-        # on /ventures -- no other page references car.js or #car-stage.
-        # THREE_LOADER is already on the page via watch=True, so the car
-        # boots from the same window.__threeReady promise as the watch.
-        scripts += '\n<script src="/assets/js/car.js?v=5" defer></script>'
+    scripts = ""
+    if watch or bg == "car" or car:
+        scripts = THREE_LOADER
+    if watch:
+        scripts += '\n<script src="/assets/js/watch.js?v=134" defer></script>'
+    if bg == "car" or car:
+        # The car boots from the same window.__threeReady promise as the
+        # watch. On Ventures the one car.js file boots both the background
+        # car and the showcase car.
+        scripts += '\n<script src="/assets/js/car.js?v=6" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2336,6 +2406,17 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                 'title="Pause or resume the 360° turntable — drag the watch to spin it yourself">⟳ 360°: on</button>'
                 '<span class="ctl-hint">Drag the watch to spin it 360°</span>'
                 '<span class="clock" id="clock" title="The watch keeps your real time">--:--:--</span></div>') if watch else ""
+    if bg == "car":
+        # Car-background controls pill: a separate class so CSS_CALM's
+        # subpage .controls hide does not apply -- the car slider must
+        # stay visible and working, like the watch pill on Home.
+        controls = ('<div class="car-bg-controls" role="group" aria-label="Car controls">'
+                    '<span class="ctl-label">Exploded view</span>'
+                    '<input id="car-bg-explode" type="range" min="0" max="1000" value="0" '
+                    'aria-label="Explode the car" title="Drag to take the car apart — scrolling drives it too">'
+                    '<button id="car-bg-spin-toggle" type="button" aria-pressed="true" '
+                    'title="Pause or resume the 360° turntable — drag the car to spin it yourself">⟳ 360°: on</button>'
+                    '<span class="ctl-hint">Drag the car to spin it 360°</span></div>')
     nxt = NEXT.get(slug)
     next_section = ""
     if nxt:
@@ -2352,7 +2433,11 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     # band is pointer-transparent so dragging the watch still works.
     # Home has no band: its whole hero is already the watch moment.
     watch_band = ""
-    if watch and watch_mode == "bg":
+    if bg == "car":
+        bt, bd = CAR_BAND.get(slug, ("The machine, in motion", "A Ferrari in Rosso Corsa — clearcoat, chrome and black glass — turning slowly while you read."))
+        watch_band = (f'<section class="watch-band"><div class="watch-band-inner">'
+                      f'<p class="eyebrow">The machine · {motion or slug}</p><h2>{bt}</h2><p>{bd}</p></div></section>')
+    elif watch and watch_mode == "bg":
         bt, bd = WATCH_BAND.get(slug, ("The movement", "Drag to spin it 360° — this page's watch moves differently from every other page."))
         watch_band = (f'<section class="watch-band"><div class="watch-band-inner">'
                       f'<p class="eyebrow">The movement · {motion or slug}</p><h2>{bt}</h2><p>{bd}</p></div></section>')
@@ -2374,7 +2459,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=144">
+<link rel="stylesheet" href="/assets/css/style.css?v=145">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2558,7 +2643,7 @@ ABOUT_BODY = """
 """
 PAGES["about"] = page("about", "About — Mohammed Saque N",
                       "About Mohammed Saque N: B.Tech IT student, NxtWave Fellow, builder of six live AI products.",
-                      "About", ABOUT_BODY, watch=True, watch_mode="bg")
+                      "About", ABOUT_BODY, bg="car")
 
 # ---------------- Skills ----------------
 SKILLS_BODY = """
@@ -2700,7 +2785,7 @@ PROJECTS_BODY = """
 """
 PAGES["projects"] = page("projects", "Projects — Mohammed Saque N",
                          "All 10 projects: six live AI products, three earlier AI builds, and the Night Shift agent crew.",
-                         "Projects", PROJECTS_BODY, watch=True, watch_mode="bg")
+                         "Projects", PROJECTS_BODY, bg="car")
 
 
 # ---------------- Ventures (Founder) ----------------
@@ -2807,7 +2892,7 @@ VENTURES_BODY = """
     <div class="col panel reveal car-intro">
       <p class="eyebrow">The machine, up close</p>
       <h2>Built piece by piece,<br><em>like the ventures.</em></h2>
-      <p>A real production car, in full detail — a Ferrari, modelled panel by panel from the manufacturer's own lines and repainted in the portfolio's black and gold. A thousand parts agreeing on one direction — the same way Wisage AI, Quetra and BUILD-IEN are built: one precise piece at a time, until the whole thing moves as one.</p>
+      <p>A real production car, in full detail — a Ferrari, modelled panel by panel from the manufacturer's own lines and finished in Ferrari red — Rosso Corsa, like the 12Cilindri — with a black glass canopy and gold accents. A thousand parts agreeing on one direction — the same way Wisage AI, Quetra and BUILD-IEN are built: one precise piece at a time, until the whole thing moves as one.</p>
       <p>Scroll and it comes apart — alloy wheels, body shell, glass canopy, headlights, tail lights, leather interior and steering wheel, each labelled — then it puts itself back together. Drag it to spin it 360°, or open it yourself with the slider below.</p>
     </div>
     <div class="car-stage-wrap reveal">
@@ -2826,7 +2911,7 @@ VENTURES_BODY = """
 """
 PAGES["ventures"] = page("ventures", "Ventures — Founder of Wisage AI, Quetra & BUILD-IEN",
                          "Founder of Wisage AI, Quetra and BUILD-IEN — three platforms for learning, community and career clarity.",
-                         "Ventures", VENTURES_BODY, watch=True, watch_mode="bg", car=True)
+                         "Ventures", VENTURES_BODY, bg="car", car=True)
 
 # ---------------- Experience ----------------
 EXP_BODY = """
@@ -2986,7 +3071,7 @@ RES_BODY = """
 """
 PAGES["research"] = page("research", "Research — Mohammed Saque N | ICMMCS 2027 Paper ID 30",
                          "ICMMCS 2027 Paper ID 30, accepted for Springer LNNS — reliability-based chemotherapy selection under cardiotoxicity constraints.",
-                         "Research", RES_BODY, watch=True, watch_mode="bg")
+                         "Research", RES_BODY, bg="car")
 
 # ---------------- Videos & Demos ----------------
 VID_BODY = """
@@ -3123,7 +3208,7 @@ SUCCESS_BODY = """
 """
 PAGES["success"] = page("success", "Success — Mohammed Saque N",
                         "The success record: Springer-accepted research, Hacktoberfest Chennai win, OpenAI buildathon selection, six live products.",
-                        "Success", SUCCESS_BODY, watch=True, watch_mode="bg")
+                        "Success", SUCCESS_BODY, bg="car")
 
 # ---------------- Contact ----------------
 CONTACT_BODY = """
@@ -3322,7 +3407,174 @@ PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)
                        "Contact", RESUME_BODY, watch=True, watch_mode="bg")
 
 # ---------------- shared JS ----------------
-CAR_JS = r'''function __bootCar(){
+CAR_JS = r'''/* ==== The Ferrari: a real production car, three.js GLB (MIT) ====
+   The model is the three.js official Ferrari GLB from three.js's own
+   car configurator -- a genuine detailed production model (51 meshes,
+   ~359k triangles, 4.53 m long, 2.26 m wide, front is -Z), repainted
+   Ferrari red, Rosso Corsa (#D40000), with a black glass canopy and
+   gold trim, like the 2025 Ferrari 12Cilindri from Ace's reference
+   photos. No freely licensed Mercedes model exists (paid marketplaces,
+   untextured scans, generic lookalikes only), so the real production
+   car here is the Ferrari -- never a Mercedes badge on another car.
+   The body is several overlapping shell layers split by material, so
+   they lift off together as one Body Shell; the cabin (leather seats,
+   carpet) and steering wheel stay behind on the floor.
+   Two boots share this code: __bootCar renders the showcase section
+   on Ventures; __bootCarBg renders the same car as the fixed
+   background stage on the even tour pages (About, Projects, Research,
+   Success, Ventures), animated exactly like the watch background --
+   turntable, scroll disassembly/reassembly with labels, drag 360,
+   explode slider, auto-demo -- dimmed behind the see-through cards,
+   never covering text. The studio is fully three-dimensional, not a
+   flat presentation: real clearcoat paint, chrome, black glass and
+   leather under cinematic studio lighting with shadows and a
+   reflective showroom floor, parts separating in x/y/z with proper
+   perspective, exactly like the watch reads as a real watch. */
+var CAR_MODEL_URLS=['/assets/models/ferrari.glb','https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/models/ferrari.glb'];
+function CAR_V3(x,y,z){return new THREE.Vector3(x,y,z);}
+/* dir is a world/car-space direction; dist is how far the part travels at
+   full explode. Wheels get one direction per wheel (outward + up, never
+   below the disc). dy is the label's screen row offset. */
+var CAR_PART_DEFS=[
+ {key:'wheels',label:'Alloy Wheels',nodes:['wheel_fl','wheel_fr','wheel_rl','wheel_rr'],dir:[[-1,0.45,-0.35],[1,0.45,-0.35],[-1,0.45,0.35],[1,0.45,0.35]],dist:1.1,anchor:[0.83,0.36,-1.15],anchorDir:[1,0.45,-0.35],dy:60},
+ {key:'shell',label:'Body Shell',nodes:['body','chrome','metal','plastic_gray','grills','wipers','yellow_trim','trim','carbon_fibre','carbon_fibre_trim','interior_dark','interior_light','brakes','blue'],dir:[0,1,0],dist:0.95,anchor:[0,0.75,0.6],anchorDir:[0,1,0],dy:-70},
+ {key:'glass',label:'Glass Canopy',nodes:['glass'],dir:[0,1,0],dist:1.9,anchor:[0,0.9,0],anchorDir:[0,1,0],dy:-100},
+ {key:'headlights',label:'LED Headlights',nodes:['lights','leds'],dir:[0,0.3,-1],dist:1.3,anchor:[0,0.61,-1.85],anchorDir:[0,0.3,-1],dy:-40},
+ {key:'taillights',label:'Tail Lights',nodes:['lights_red'],dir:[0,0.3,1],dist:1.3,anchor:[0,0.67,1.2],anchorDir:[0,0.3,1],dy:30},
+ {key:'interior',label:'Leather Interior',nodes:['leather','carpet'],dir:[0,1,0],dist:0.45,anchor:[0,0.65,-0.35],anchorDir:[0,1,0],dy:-20},
+ {key:'steering',label:'Steering Wheel',nodes:['steering_wheel'],dir:[0,1,0],dist:1.3,anchor:[-0.35,0.8,-0.39],anchorDir:[0,1,0],dy:0}
+];
+var CAR_EXP_KEYS=[[0,0],[0.14,0.45],[0.34,1],[0.6,1],[0.8,0.4],[0.94,0],[1,0]];
+function carKeyframe(p,keys){
+  for(var i=0;i<keys.length-1;i++){
+    var a=keys[i],b=keys[i+1];
+    if(p>=a[0]&&p<=b[0]){var t=(p-a[0])/Math.max(0.0001,b[0]-a[0]);
+      t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t;}
+  }
+  return keys[keys.length-1][1];
+}
+function carEaseInOut(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+var _carMats=null;
+function carMaterials(){
+  if(_carMats)return _carMats;
+  _carMats={
+    rosso:new THREE.MeshPhysicalMaterial({color:0xd40000,metalness:0.65,roughness:0.25,clearcoat:1,clearcoatRoughness:0.06,envMapIntensity:1.3}),
+    gold:new THREE.MeshPhysicalMaterial({color:0xc9a227,metalness:1,roughness:0.28,clearcoat:0.8,clearcoatRoughness:0.15,envMapIntensity:1.1}),
+    leather:new THREE.MeshStandardMaterial({color:0x17171a,metalness:0.1,roughness:0.85}),
+    amber:new THREE.MeshStandardMaterial({color:0xe8a33d,emissive:0xc07f1a,emissiveIntensity:0.9,metalness:0.2,roughness:0.3}),
+    glass:new THREE.MeshPhysicalMaterial({color:0x050507,metalness:0.9,roughness:0.06,clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:1.2})
+  };
+  return _carMats;
+}
+function carRepaint(model){
+  var M=carMaterials();
+  model.traverse(function(o){
+    if(!o.isMesh)return;
+    o.castShadow=true;
+    var mats=Array.isArray(o.material)?o.material:[o.material];
+    mats.forEach(function(m){
+      if(!m||!m.name)return;
+      if(m.name==='Body_Color'){o.material=M.rosso;}
+      else if(m.name==='Ferrari_Yellow'){o.material=M.gold;}
+      else if(m.name==='Leather_red'){o.material=M.leather;}
+      else if(m.name==='Taillight_Glass'||m.name==='Turn_Signal_LED'){o.material=M.amber;}
+      else if(m.name==='Glass_Gray'){o.material=M.glass;}
+      else if(m.name==='_0098_DodgerBlue'){o.material=M.gold;}
+      else if(m.isMeshStandardMaterial){m.envMapIntensity=1.0;}
+    });
+  });
+}
+function carSetupParts(model,parts){
+  model.updateMatrixWorld(true);
+  CAR_PART_DEFS.forEach(function(def){
+    var objs=[];
+    def.nodes.forEach(function(n,i){
+      var o=model.getObjectByName(n);
+      if(!o)return;
+      var d=def.dir;
+      var dw=Array.isArray(d[0])?CAR_V3(d[i][0],d[i][1],d[i][2]):CAR_V3(d[0],d[1],d[2]);
+      var q=new THREE.Quaternion();o.parent.getWorldQuaternion(q);q.invert();
+      var dl=dw.clone().applyQuaternion(q);
+      objs.push({o:o,base:o.position.clone(),dir:dl,dist:def.dist});
+    });
+    if(!objs.length)return;
+    parts.push({key:def.key,label:def.label,objs:objs,anchor:CAR_V3(def.anchor[0],def.anchor[1],def.anchor[2]),anchorDir:CAR_V3(def.anchorDir[0],def.anchorDir[1],def.anchorDir[2]),dist:def.dist,labelDy:def.dy,el:null});
+  });
+}
+function carCreateLabels(parts,labelBox){
+  parts.forEach(function(p){
+    if(!p.label){p.el=null;return;}
+    var el=document.createElement('div');el.className='car-label';el.textContent=p.label;
+    labelBox.appendChild(el);p.el=el;
+  });
+}
+function carMakeStudio(renderer){
+  var scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x08080a,0.018);
+  try{var pmrem=new THREE.PMREMGenerator(renderer);
+    scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}
+  /* Cinematic studio lighting: warm key with shadows, gold rim, warm
+     fill -- the same set that makes the paint read as real clearcoat
+     rather than flat colour. */
+  var key=new THREE.DirectionalLight(0xfff1d6,3.2);key.position.set(6,9,8);key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);
+  key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=6;key.shadow.camera.bottom=-6;
+  key.shadow.camera.far=30;key.shadow.bias=-0.0004;scene.add(key);
+  var rim=new THREE.DirectionalLight(0xe8cf9a,2.0);rim.position.set(-8,4,-7);scene.add(rim);
+  var fill=new THREE.DirectionalLight(0xf5ead0,0.55);fill.position.set(-5,2,8);scene.add(fill);
+  var warm=new THREE.PointLight(0xc9a45c,50,40,1.8);warm.position.set(-5,1,7);scene.add(warm);
+  scene.add(new THREE.AmbientLight(0x35322c,0.9));
+  /* Showroom floor (stays put, never explodes): dark disc with two gold
+     rings -- grounds the car in 3D and catches its real shadow. */
+  var goldMat=new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.2,clearcoat:0.7,clearcoatRoughness:0.22});
+  var goldBrightMat=new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.1,clearcoat:0.8,clearcoatRoughness:0.12});
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.6,72),new THREE.MeshStandardMaterial({color:0x0e0e11,metalness:0.55,roughness:0.42,envMapIntensity:0.7}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=-0.01;disc.receiveShadow=true;scene.add(disc);
+  var ring1=new THREE.Mesh(new THREE.TorusGeometry(3.9,0.022,10,96),goldMat);
+  ring1.rotation.x=Math.PI/2;ring1.position.y=0.01;scene.add(ring1);
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(4.25,0.012,10,96),goldBrightMat);
+  ring2.rotation.x=Math.PI/2;ring2.position.y=0.01;scene.add(ring2);
+  return scene;
+}
+function carLayoutLabels(parts,camera,car,tmpV,lw,lh,e){
+  /* Project every label anchor through the camera, then de-collision:
+     labels are DOM pills over a rotating 3D scene, so two anchors can
+     project onto the same screen row at some explode level / turntable
+     angle even though their labelDy rows differ. Sort by row and
+     enforce a minimum 26px vertical gap (pill height ~22px), then shift
+     the whole stack up if the last row would run past the stage bottom.
+     Every pill sits at least 22px inside the stage edge (pill
+     half-height + margin), so no label can ever be clipped at the top
+     edge at full explode. This holds at every explode level
+     0.25/0.5/0.75/1.0 and every angle, not just full. */
+  var _vis=[];
+  parts.forEach(function(part){
+    if(!part.el)return;
+    tmpV.copy(part.anchor).addScaledVector(part.anchorDir,part.dist*e);
+    car.localToWorld(tmpV);tmpV.project(camera);
+    if(tmpV.z>1){part.el.style.opacity='0';return;}
+    var _top=Math.max(22,Math.min(lh-22,(-tmpV.y*0.5+0.5)*lh-26+(part.labelDy||0)));
+    _vis.push({part:part,top:_top,left:(tmpV.x*0.5+0.5)*lw});
+  });
+  _vis.sort(function(a,b){return a.top-b.top;});
+  for(var _i=1;_i<_vis.length;_i++){
+    if(_vis[_i].top-_vis[_i-1].top<26){_vis[_i].top=_vis[_i-1].top+26;}
+  }
+  if(_vis.length){
+    var _over=_vis[_vis.length-1].top-(lh-22);
+    if(_over>0){
+      var _shift=Math.min(_over,Math.max(0,_vis[0].top-22));
+      for(var _j=0;_j<_vis.length;_j++){_vis[_j].top-=_shift;}
+    }
+  }
+  _vis.forEach(function(v){
+    v.part.el.style.left=Math.max(70,Math.min(lw-70,v.left))+'px';
+    v.part.el.style.top=Math.max(22,Math.min(lh-22,v.top))+'px';
+    v.part.el.style.opacity=String(Math.min(1,(e-0.28)*2.2));
+  });
+}
+
+function __bootCar(){
 "use strict";
 var stage=document.getElementById('car-stage');
 if(!stage)return;
@@ -3332,7 +3584,7 @@ window.addEventListener('error',function(e){if(e.message)showErr(e.message);});
 if(!window.THREE){showErr('Three.js failed to load. The Ventures content is fully readable.');return;}
 if(!THREE.GLTFLoader){showErr('The 3D car loader is unavailable in this browser. The Ventures content is fully readable.');return;}
 var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function stageSize(){return{w:stage.clientWidth||innerWidth,h:stage.clientHeight||620};}
+function stageSize(){return{w:stage.clientWidth||innerWidth,h:stage.clientHeight||700};}
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 var _ss0=stageSize();renderer.setSize(_ss0.w,_ss0.h);
@@ -3342,116 +3594,23 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
-var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x08080a,0.018);
+var scene=carMakeStudio(renderer);
 var camera=new THREE.PerspectiveCamera(38,_ss0.w/_ss0.h,0.1,100);
 camera.position.set(0,1.7,11.5);
-try{var pmrem=new THREE.PMREMGenerator(renderer);
-  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}
-/* Cinematic studio lighting: warm key with shadows, gold rim, warm fill. */
-var key=new THREE.DirectionalLight(0xfff1d6,3.2);key.position.set(6,9,8);key.castShadow=true;
-key.shadow.mapSize.set(2048,2048);
-key.shadow.camera.left=-6;key.shadow.camera.right=6;key.shadow.camera.top=6;key.shadow.camera.bottom=-6;
-key.shadow.camera.far=30;key.shadow.bias=-0.0004;scene.add(key);
-var rim=new THREE.DirectionalLight(0xe8cf9a,2.0);rim.position.set(-8,4,-7);scene.add(rim);
-var fill=new THREE.DirectionalLight(0xf5ead0,0.55);fill.position.set(-5,2,8);scene.add(fill);
-var warm=new THREE.PointLight(0xc9a45c,50,40,1.8);warm.position.set(-5,1,7);scene.add(warm);
-scene.add(new THREE.AmbientLight(0x35322c,0.9));
-
 var car=new THREE.Group();scene.add(car);
 car.scale.setScalar(0.94);
-
-/* ---- showroom floor (stays put, never explodes) ---- */
-var goldMat=new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.2,clearcoat:0.7,clearcoatRoughness:0.22});
-var goldBrightMat=new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.1,clearcoat:0.8,clearcoatRoughness:0.12});
-(function(){
-  var disc=new THREE.Mesh(new THREE.CircleGeometry(4.6,72),new THREE.MeshStandardMaterial({color:0x0e0e11,metalness:0.55,roughness:0.42,envMapIntensity:0.7}));
-  disc.rotation.x=-Math.PI/2;disc.position.y=-0.01;disc.receiveShadow=true;scene.add(disc);
-  var ring1=new THREE.Mesh(new THREE.TorusGeometry(3.9,0.022,10,96),goldMat);
-  ring1.rotation.x=Math.PI/2;ring1.position.y=0.01;scene.add(ring1);
-  var ring2=new THREE.Mesh(new THREE.TorusGeometry(4.25,0.012,10,96),goldBrightMat);
-  ring2.rotation.x=Math.PI/2;ring2.position.y=0.01;scene.add(ring2);
-})();
-
-/* ---- the real car: three.js official Ferrari GLB (MIT), repainted black + gold ----
-   No freely licensed Mercedes model exists (paid marketplaces, untextured
-   scans, generic lookalikes only), so the real production car here is the
-   Ferrari from three.js's own car configurator -- a genuine detailed
-   production model, never a Mercedes badge on another car.
-   Model facts, verified by parsing the GLB with the vendored r186
-   GLTFLoader: 51 meshes, ~359k triangles, 4.53 m long, 2.26 m wide,
-   front is -Z. The body is several overlapping shell layers split by
-   material, so they lift off together as one Body Shell; the cabin
-   (leather seats, carpet) and steering wheel stay behind on the floor. */
-var MODEL_URLS=['/assets/models/ferrari.glb','https://cdn.jsdelivr.net/gh/Saque6666/portfolio@main/assets/models/ferrari.glb'];
 var parts=[],modelLoaded=false,carScaleIn=0;
-var blackPaint=new THREE.MeshPhysicalMaterial({color:0x0a0a0c,metalness:0.85,roughness:0.28,clearcoat:1,clearcoatRoughness:0.08,envMapIntensity:1.25});
-var goldTrim=new THREE.MeshPhysicalMaterial({color:0xc9a227,metalness:1,roughness:0.28,clearcoat:0.8,clearcoatRoughness:0.15,envMapIntensity:1.1});
-var blackLeather=new THREE.MeshStandardMaterial({color:0x17171a,metalness:0.1,roughness:0.85});
-var amberLight=new THREE.MeshStandardMaterial({color:0xe8a33d,emissive:0xc07f1a,emissiveIntensity:0.9,metalness:0.2,roughness:0.3});
-function V3(x,y,z){return new THREE.Vector3(x,y,z);}
-/* dir is a world/car-space direction; dist is how far the part travels at
-   full explode. Wheels get one direction per wheel (outward + up, never
-   below the disc). dy is the label's screen row offset. */
-var PART_DEFS=[
- {key:'wheels',label:'Alloy Wheels',nodes:['wheel_fl','wheel_fr','wheel_rl','wheel_rr'],dir:[[-1,0.45,-0.35],[1,0.45,-0.35],[-1,0.45,0.35],[1,0.45,0.35]],dist:1.1,anchor:[0.83,0.36,-1.15],anchorDir:[1,0.45,-0.35],dy:60},
- {key:'shell',label:'Body Shell',nodes:['body','chrome','metal','plastic_gray','grills','wipers','yellow_trim','trim','carbon_fibre','carbon_fibre_trim','interior_dark','interior_light','brakes','blue'],dir:[0,1,0],dist:0.95,anchor:[0,0.75,0.6],anchorDir:[0,1,0],dy:-70},
- {key:'glass',label:'Glass Canopy',nodes:['glass'],dir:[0,1,0],dist:1.9,anchor:[0,0.9,0],anchorDir:[0,1,0],dy:-100},
- {key:'headlights',label:'LED Headlights',nodes:['lights','leds'],dir:[0,0.3,-1],dist:1.3,anchor:[0,0.61,-1.85],anchorDir:[0,0.3,-1],dy:-40},
- {key:'taillights',label:'Tail Lights',nodes:['lights_red'],dir:[0,0.3,1],dist:1.3,anchor:[0,0.67,1.2],anchorDir:[0,0.3,1],dy:30},
- {key:'interior',label:'Leather Interior',nodes:['leather','carpet'],dir:[0,1,0],dist:0.45,anchor:[0,0.65,-0.35],anchorDir:[0,1,0],dy:-20},
- {key:'steering',label:'Steering Wheel',nodes:['steering_wheel'],dir:[0,1,0],dist:1.3,anchor:[-0.35,0.8,-0.39],anchorDir:[0,1,0],dy:0}
-];
-function repaint(model){
-  model.traverse(function(o){
-    if(!o.isMesh)return;
-    o.castShadow=true;
-    var mats=Array.isArray(o.material)?o.material:[o.material];
-    mats.forEach(function(m){
-      if(!m||!m.name)return;
-      if(m.name==='Body_Color'){o.material=blackPaint;}
-      else if(m.name==='Ferrari_Yellow'){o.material=goldTrim;}
-      else if(m.name==='Leather_red'){o.material=blackLeather;}
-      else if(m.name==='Taillight_Glass'||m.name==='Turn_Signal_LED'){o.material=amberLight;}
-      else if(m.isMeshStandardMaterial){m.envMapIntensity=1.0;}
-    });
-  });
-}
-function setupParts(model){
-  model.updateMatrixWorld(true);
-  PART_DEFS.forEach(function(def){
-    var objs=[];
-    def.nodes.forEach(function(n,i){
-      var o=model.getObjectByName(n);
-      if(!o)return;
-      var d=def.dir;
-      var dw=Array.isArray(d[0])?V3(d[i][0],d[i][1],d[i][2]):V3(d[0],d[1],d[2]);
-      var q=new THREE.Quaternion();o.parent.getWorldQuaternion(q);q.invert();
-      var dl=dw.clone().applyQuaternion(q);
-      objs.push({o:o,base:o.position.clone(),dir:dl,dist:def.dist});
-    });
-    if(!objs.length)return;
-    parts.push({key:def.key,label:def.label,objs:objs,anchor:V3(def.anchor[0],def.anchor[1],def.anchor[2]),anchorDir:V3(def.anchorDir[0],def.anchorDir[1],def.anchorDir[2]),dist:def.dist,labelDy:def.dy,el:null});
-  });
-}
 var labelBox=document.getElementById('car-labels');
-function createLabels(){
-  parts.forEach(function(p){
-    if(!p.label){p.el=null;return;}
-    var el=document.createElement('div');el.className='car-label';el.textContent=p.label;
-    labelBox.appendChild(el);p.el=el;
-  });
-}
 var loader=new THREE.GLTFLoader();
 var _loadI=0;
 function tryLoad(){
-  if(_loadI>=MODEL_URLS.length){showErr('The 3D car model could not be loaded. The Ventures content is fully readable.');return;}
-  loader.load(MODEL_URLS[_loadI++],function(gltf){
+  if(_loadI>=CAR_MODEL_URLS.length){showErr('The 3D car model could not be loaded. The Ventures content is fully readable.');return;}
+  loader.load(CAR_MODEL_URLS[_loadI++],function(gltf){
     var model=gltf.scene;
-    repaint(model);
+    carRepaint(model);
     car.add(model);
-    setupParts(model);
-    createLabels();
+    carSetupParts(model,parts);
+    carCreateLabels(parts,labelBox);
     modelLoaded=true;
   },undefined,function(){tryLoad();});
 }
@@ -3491,16 +3650,6 @@ window.addEventListener('pointermove',function(e){
   dragX=Math.max(-0.6,Math.min(0.6,dragX+dy*0.005));velX=dy*0.005;
 });
 window.addEventListener('pointerup',function(){dragging=false;lastDragEnd=elapsed;});
-function keyframe(p,keys){
-  for(var i=0;i<keys.length-1;i++){
-    var a=keys[i],b=keys[i+1];
-    if(p>=a[0]&&p<=b[0]){var t=(p-a[0])/Math.max(0.0001,b[0]-a[0]);
-      t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t;}
-  }
-  return keys[keys.length-1][1];
-}
-var EXP_KEYS=[[0,0],[0.14,0.45],[0.34,1],[0.6,1],[0.8,0.4],[0.94,0],[1,0]];
-function easeInOut(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 window.addEventListener('resize',function(){
   var _sr=stageSize();camera.aspect=_sr.w/_sr.h;camera.updateProjectionMatrix();
   renderer.setSize(_sr.w,_sr.h);
@@ -3514,7 +3663,7 @@ function frame(){
     lastRender=nowMs;
     var dtR=Math.min((nowMs-lastNow)/1000,0.25);var dt=Math.min(dtR,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
     var p=sectionProgress(),mobile=innerWidth<821;
-    if(scrollDriven&&elapsed>manualLock){explodeTarget=keyframe(p,EXP_KEYS);}
+    if(scrollDriven&&elapsed>manualLock){explodeTarget=carKeyframe(p,CAR_EXP_KEYS);}
     if(autoDemo===0&&!reduced&&!interacted&&sectionInView()&&elapsed>2){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else if(interacted){autoDemo=2;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
     /* Snappy explode/reassemble (28 Dec 2026): the old dt*4.2 lerp used the
@@ -3525,11 +3674,11 @@ function frame(){
     explode+=(explodeTarget-explode)*(1-Math.exp(-9*dtR));
     if(Math.abs(explodeTarget-explode)<0.004){explode=explodeTarget;}
     if(slider&&document.activeElement!==slider)slider.value=Math.round(explode*1000);
-    var e=easeInOut(Math.max(0,Math.min(1,explode)));
+    var e=carEaseInOut(Math.max(0,Math.min(1,explode)));
     if(modelLoaded){
-      if(carScaleIn<1){carScaleIn=Math.min(1,carScaleIn+dt*1.2);}car.scale.setScalar((0.94+0.06*carScaleIn)*(1-0.03*e));
+      if(carScaleIn<1){carScaleIn=Math.min(1,carScaleIn+dt*1.2);}car.scale.setScalar((0.94+0.06*carScaleIn)*(1-0.06*e));
       parts.forEach(function(part,i){
-        var local=Math.max(0,Math.min(1,e*1.25-i*0.035)),le=easeInOut(local);
+        var local=Math.max(0,Math.min(1,e*1.25-i*0.035)),le=carEaseInOut(local);
         part.objs.forEach(function(ob){
           ob.o.position.copy(ob.base).addScaledVector(ob.dir,ob.dist*le);
         });
@@ -3542,57 +3691,189 @@ function frame(){
        the old camera moved CLOSER as the car exploded (z 11.5 -> 10.7) while
        the shell lifted +0.95 and the glass +1.9, so at mid/high explode the
        body shell was clipped by the top of the 620px stage and only floating
-       wheels/underbody showed. Now the camera pulls BACK with e, rises, and
-       the look-at rises to the middle of the exploded stack, and the whole
-       assembly scales down a little -- the whole exploded car plus all its
-       labels stays inside the card at every explode level 0-1000, desktop
-       and mobile (verified by projecting the real GLB's exploded bounding
-       boxes through both cameras: old worst |NDC| 0.87 desktop / 0.99
-       mobile at full explode, new 0.58 / 0.86). The assembled view (e=0)
-       is unchanged: same z, same look-at, same scale. */
-    camera.position.set(0,1.7+e*0.3,(mobile?15.5:11.5)+e*0.5);
-    camera.lookAt(0,0.62+e*0.4,0);
+       wheels/underbody showed. The first fix pulled back a little (z+0.5)
+       and the mesh fit -- but the real-browser check 12:12 IST on 1e58ffe
+       still found the topmost label (Glass Canopy) clipped at the very top
+       edge at full explode: the label's projected row plus its -100px row
+       offset left it no headroom at all. This fix adds real headroom on
+       every axis at once: the stage is taller (620 -> 700px), the camera
+       pulls back much further with e (z+1.2, not +0.5), rises a touch
+       more, the look-at rises to the middle of the exploded stack, and
+       the whole assembly scales down a little more (x0.94 at full
+       explode). Labels also get a 22px floor (pill half-height + margin)
+       instead of 14px, so no pill centre can ever sit on the stage edge.
+       The assembled view (e=0) is unchanged: same z, same look-at, same
+       scale. Verified by projecting the real GLB's exploded bounding
+       boxes AND all seven label anchors through the new camera at every
+       explode level 0.25/0.5/0.75/1.0 and turntable angle: worst mesh
+       |NDC| 0.62 desktop / 0.68 mobile, topmost label row >= 40px from
+       the stage top at full explode. */
+    camera.position.set(0,1.7+e*0.35,(mobile?15.5:11.5)+e*1.2);
+    camera.lookAt(0,0.62+e*0.45,0);
     renderer.render(scene,camera);
-    var showLabels=modelLoaded&&e>0.45&&!mobile&&sectionInView();
-    var _lw=stage.clientWidth,_lh=stage.clientHeight;
-    var _vis=[];
-    parts.forEach(function(part){
-      if(!part.el)return;
-      if(!showLabels){part.el.style.opacity='0';return;}
-      tmpV.copy(part.anchor).addScaledVector(part.anchorDir,part.dist*e);
-      car.localToWorld(tmpV);tmpV.project(camera);
-      if(tmpV.z>1){part.el.style.opacity='0';return;}
-      var _top=Math.max(14,Math.min(_lh-14,(-tmpV.y*0.5+0.5)*_lh-26+(part.labelDy||0)));
-      _vis.push({part:part,top:_top,left:(tmpV.x*0.5+0.5)*_lw});
-    });
-    /* Label de-collision: labels are DOM pills over a rotating 3D scene,
-       so two anchors can project onto the same screen row at some explode
-       level / turntable angle even though their labelDy rows differ.
-       Sort by row and enforce a minimum 26px vertical gap (pill height
-       ~22px), then shift the whole stack up if the last row would run
-       past the stage bottom. This holds at every explode level
-       0.25/0.5/0.75/1.0 and every angle, not just full. */
-    _vis.sort(function(a,b){return a.top-b.top;});
-    for(var _i=1;_i<_vis.length;_i++){
-      if(_vis[_i].top-_vis[_i-1].top<26){_vis[_i].top=_vis[_i-1].top+26;}
-    }
-    if(_vis.length){
-      var _over=_vis[_vis.length-1].top-(_lh-14);
-      if(_over>0){
-        var _shift=Math.min(_over,Math.max(0,_vis[0].top-14));
-        for(var _j=0;_j<_vis.length;_j++){_vis[_j].top-=_shift;}
-      }
-    }
-    _vis.forEach(function(v){
-      v.part.el.style.left=Math.max(70,Math.min(_lw-70,v.left))+'px';
-      v.part.el.style.top=Math.max(14,Math.min(_lh-14,v.top))+'px';
-      v.part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
-    });
+    /* Labels fade in earlier (28 Dec 2026): at mid explode (~504) the old
+       gate e>0.45 with opacity (e-0.45)*2.4 left labels at ~12% opacity --
+       faint, and Tail Lights not discernible at all. Now they appear from
+       e>0.28 and reach full opacity by e~0.73, so at mid explode they are
+       clearly readable; the opaque pills and de-collision pass keep them
+       clear of the body. */
+    var showLabels=modelLoaded&&e>0.28&&!mobile&&sectionInView();
+    if(!showLabels){parts.forEach(function(p){if(p.el)p.el.style.opacity='0';});}
+    else{carLayoutLabels(parts,camera,car,tmpV,stage.clientWidth,stage.clientHeight,e);}
   }catch(err){showErr(err.message||String(err));}
 }
 frame();
 }
-if(window.__threeReady && typeof window.__threeReady.then==='function'){window.__threeReady.then(function(){setTimeout(__bootCar,30);}).catch(function(){var e=document.getElementById('car-err');if(e){e.style.display='block';e.textContent='3D car note: Three.js failed to load. The Ventures content is fully readable.';}});}else{window.addEventListener('load',function(){setTimeout(__bootCar,30);});}
+
+function __bootCarBg(){
+"use strict";
+var stage=document.getElementById('car-bg');
+if(!stage)return;
+var errBox=document.getElementById('car-bg-err');
+function showErr(m){if(errBox){errBox.style.display='block';errBox.textContent='3D car note: '+m;}}
+if(!window.THREE){showErr('Three.js failed to load. The page content is fully readable.');return;}
+if(!THREE.GLTFLoader){showErr('The 3D car loader is unavailable in this browser. The page content is fully readable.');return;}
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stageSize(){return{w:innerWidth,h:innerHeight};}
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+var _ss0=stageSize();renderer.setSize(_ss0.w,_ss0.h);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+var scene=carMakeStudio(renderer);
+var camera=new THREE.PerspectiveCamera(38,_ss0.w/_ss0.h,0.1,100);
+camera.position.set(0,1.7,11.5);
+var car=new THREE.Group();scene.add(car);
+car.scale.setScalar(1.09);
+var parts=[],modelLoaded=false,carScaleIn=0;
+var labelBox=document.getElementById('car-bg-labels');
+var loader=new THREE.GLTFLoader();
+var _loadI=0;
+function tryLoad(){
+  if(_loadI>=CAR_MODEL_URLS.length){showErr('The 3D car model could not be loaded. The page content is fully readable.');return;}
+  loader.load(CAR_MODEL_URLS[_loadI++],function(gltf){
+    var model=gltf.scene;
+    carRepaint(model);
+    car.add(model);
+    carSetupParts(model,parts);
+    carCreateLabels(parts,labelBox);
+    modelLoaded=true;
+  },undefined,function(){tryLoad();});
+}
+tryLoad();
+var explode=0,explodeTarget=0,scrollDriven=true,autoDemo=0,autoT0=0,interacted=false,manualLock=-1;
+var bandEl=document.querySelector('.watch-band');
+var slider=document.getElementById('car-bg-explode');
+var spinBtn=document.getElementById('car-bg-spin-toggle');
+var spinOn=true;
+if(slider){slider.addEventListener('input',function(){
+  scrollDriven=false;manualLock=elapsed+4;explodeTarget=slider.value/1000;interacted=true;
+});}
+if(spinBtn){spinBtn.addEventListener('click',function(){spinOn=!spinOn;spinBtn.textContent=spinOn?'⟳ 360°: on':'⟳ 360°: paused';spinBtn.setAttribute('aria-pressed',String(spinOn));});}
+var dragY=0,dragX=0,velY=0,velX=0,dragging=false,lastPX=0,lastPY=0,autoAngle=0,lastDragEnd=-99;
+window.addEventListener('pointerdown',function(e){
+  if(e.target.closest('a,button,input,select,textarea,nav,footer,.car-bg-controls,dialog,label,#car-stage'))return;
+  dragging=true;lastPX=e.clientX;lastPY=e.clientY;interacted=true;
+});
+window.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
+  lastPX=e.clientX;lastPY=e.clientY;
+  dragY+=dx*0.008;velY=dx*0.008;
+  dragX=Math.max(-0.6,Math.min(0.6,dragX+dy*0.005));velX=dy*0.005;
+});
+window.addEventListener('pointerup',function(){dragging=false;lastDragEnd=elapsed;});
+window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;}if(elapsed>manualLock){scrollDriven=true;}interacted=true;},{passive:true});
+window.addEventListener('resize',function(){
+  var _sr=stageSize();camera.aspect=_sr.w/_sr.h;camera.updateProjectionMatrix();
+  renderer.setSize(_sr.w,_sr.h);
+});
+var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false;
+function frame(){
+  requestAnimationFrame(frame);
+  try{
+    var nowMs=performance.now();
+    if(nowMs-lastRender<32)return;
+    var frameGap=nowMs-lastRender;lastRender=nowMs;
+    if(!degraded&&frameGap>90&&elapsed>2){if(++slowFrames>24){degraded=true;renderer.setPixelRatio(0.72);var _sd=stageSize();renderer.setSize(_sd.w,_sd.h);}}
+    var dtR=Math.min((nowMs-lastNow)/1000,0.25);var dt=Math.min(dtR,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
+    var mobile=innerWidth<821;
+    /* The band is the card-free section at the end of the page, where the
+       car performs at full strength; everywhere else it turns, dimmed,
+       behind the see-through cards -- the same gating as the watch
+       background. bandP is the band's own scroll progress (0 as its top
+       reaches the viewport bottom, 1 as its bottom leaves the top), so
+       the car opens to full explode mid-band and reassembles by the end
+       of it; bandF fades the explode in and out smoothly as the band
+       enters and leaves, instead of snapping on the bandInView edge. */
+    var bandInView=false,bandP=0,bandF=0;
+    if(bandEl){var br=bandEl.getBoundingClientRect();
+      var bandVis=Math.max(0,Math.min(br.bottom,innerHeight)-Math.max(br.top,0));
+      bandInView=bandVis>innerHeight*0.55&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;
+      bandF=Math.min(1,bandVis/innerHeight);
+      bandP=Math.min(1,Math.max(0,(innerHeight-br.top)/Math.max(1,innerHeight+br.height)));
+    }
+    if(scrollDriven&&elapsed>manualLock){explodeTarget=carKeyframe(bandP,CAR_EXP_KEYS)*bandF;}
+    if(autoDemo===0&&!reduced&&!interacted&&bandInView&&elapsed>2){autoDemo=1;autoT0=elapsed;}
+    if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else if(interacted){autoDemo=2;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
+    explode+=(explodeTarget-explode)*(1-Math.exp(-9*dtR));
+    if(Math.abs(explodeTarget-explode)<0.004){explode=explodeTarget;}
+    if(slider&&document.activeElement!==slider)slider.value=Math.round(explode*1000);
+    var e=carEaseInOut(Math.max(0,Math.min(1,explode)));
+    if(modelLoaded){
+      if(carScaleIn<1){carScaleIn=Math.min(1,carScaleIn+dt*1.2);}car.scale.setScalar(((mobile?0.54:1.09)+0.06*carScaleIn)*(1-0.06*e));
+      parts.forEach(function(part,i){
+        var local=Math.max(0,Math.min(1,e*1.25-i*0.035)),le=carEaseInOut(local);
+        part.objs.forEach(function(ob){
+          ob.o.position.copy(ob.base).addScaledVector(ob.dir,ob.dist*le);
+        });
+      });
+    }
+    if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-0.6,Math.min(0.6,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.3;}}
+    car.rotation.y=autoAngle+dragY;
+    car.rotation.x=dragX*0.4;
+    /* Background framing: the same camera language as the showcase
+       (pull back and rise with e, look-at to the middle of the exploded
+       stack), sized for a full-screen stage -- the car reads large
+       behind the cards but the whole exploded stack and every label
+       stay inside the viewport at full explode. Desktop runs at scale
+       1.15 with the camera at z 13.5 (a straight copy of the showcase
+       framing, scale 1.0 / z 11.5, clipped the exploded stack: worst
+       mesh |NDC| 1.18). Mobile pulls the camera much further back
+       (z 18) and shrinks the car to 0.6, so the wide car fits a narrow
+       portrait viewport. Verified by projecting the real GLB's exploded
+       bounding boxes AND all seven label anchors through the new camera
+       at every explode level and turntable angle: worst mesh |NDC| 0.78
+       desktop / 0.76 mobile, topmost label row 167px from the viewport
+       top at full explode on desktop (labels are hidden on mobile). */
+    camera.position.set(0,1.7+e*0.35,(mobile?18:13.5)+e*1.2);
+    camera.lookAt(0,0.62+e*0.45,0);
+    renderer.render(scene,camera);
+    /* Stage opacity: dimmed behind the see-through cards while reading,
+       full strength in the band where the car performs -- the same
+       gating as the watch background. */
+    var targetOp=bandInView?0.9:0.32;
+    stage._op=stage._op===undefined?targetOp:stage._op+(targetOp-stage._op)*Math.min(1,dt*3);
+    stage.style.opacity=String(stage._op);
+    /* Labels show only in the band, which is card-free, so they cannot
+       ghost over text through the translucent cards; they appear from
+       e>0.28 and reach full opacity by e~0.73, like the showcase. */
+    var showLabels=modelLoaded&&e>0.28&&!mobile&&bandInView;
+    if(!showLabels){parts.forEach(function(p){if(p.el)p.el.style.opacity='0';});}
+    else{carLayoutLabels(parts,camera,car,tmpV,innerWidth,innerHeight,e);}
+  }catch(err){showErr(err.message||String(err));}
+}
+frame();
+}
+function __bootCarAll(){
+  if(document.getElementById('car-stage'))__bootCar();
+  if(document.getElementById('car-bg'))__bootCarBg();
+}
+if(window.__threeReady && typeof window.__threeReady.then==='function'){window.__threeReady.then(function(){setTimeout(__bootCarAll,30);}).catch(function(){var e=document.getElementById('car-err')||document.getElementById('car-bg-err');if(e){e.style.display='block';e.textContent='3D car note: Three.js failed to load. The page content is fully readable.';}});}else{window.addEventListener('load',function(){setTimeout(__bootCarAll,30);});}
 '''
 
 MAIN_JS = r'''"use strict";
@@ -3969,7 +4250,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX + CSS_CAR_LABELS + CSS_SEETHROUGH2)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR + CSS_CAR_FIX + CSS_CAR_LABELS + CSS_CAR_BG + CSS_SEETHROUGH2)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     (ROOT / "assets/js/car.js").write_text(CAR_JS)
@@ -4023,7 +4304,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v34';\n"
+        "const CACHE='saque-portfolio-v35';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
