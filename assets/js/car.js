@@ -133,7 +133,7 @@ function tryLoad(){
 }
 tryLoad();
 
-var explode=0,explodeTarget=0,scrollDriven=true,autoDemo=0,autoT0=0,interacted=false;
+var explode=0,explodeTarget=0,scrollDriven=true,autoDemo=0,autoT0=0,interacted=false,manualLock=-1;
 var section=document.getElementById('car-showcase');
 function sectionProgress(){
   if(!section)return 0;
@@ -146,11 +146,11 @@ function sectionInView(){
   var r=section.getBoundingClientRect();
   return r.top<innerHeight*0.9&&r.bottom>innerHeight*0.1;
 }
-window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;scrollDriven=true;}interacted=true;},{passive:true});
+window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;}if(elapsed>manualLock){scrollDriven=true;}interacted=true;},{passive:true});
 window.addEventListener('pointerdown',function(){interacted=true;if(autoDemo!==2){autoDemo=2;scrollDriven=true;}});
 var slider=document.getElementById('car-explode');
 if(slider){slider.addEventListener('input',function(){
-  scrollDriven=false;explodeTarget=slider.value/1000;interacted=true;
+  scrollDriven=false;manualLock=elapsed+2.5;explodeTarget=slider.value/1000;interacted=true;
 });}
 var spinBtn=document.getElementById('car-spin-toggle');
 var spinOn=true;
@@ -188,16 +188,22 @@ function frame(){
     var nowMs=performance.now();
     if(nowMs-lastRender<32)return;
     lastRender=nowMs;
-    var dt=Math.min((nowMs-lastNow)/1000,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
+    var dtR=Math.min((nowMs-lastNow)/1000,0.25);var dt=Math.min(dtR,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
     var p=sectionProgress(),mobile=innerWidth<821;
-    if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
+    if(scrollDriven&&elapsed>manualLock){explodeTarget=keyframe(p,EXP_KEYS);}
     if(autoDemo===0&&!reduced&&!interacted&&sectionInView()&&elapsed>2){autoDemo=1;autoT0=elapsed;}
-    if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
-    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
+    if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else if(interacted){autoDemo=2;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
+    /* Snappy explode/reassemble (28 Dec 2026): the old dt*4.2 lerp used the
+       frame dt capped at 0.05s, so on a slow renderer the effective decay
+       fell far below 4.2/s and reassembly took ~4s after the slider hit 0.
+       Exponential decay on the REAL frame gap (dtR, uncapped to 0.25s) at
+       9/s plus a snap settles in ~0.3s at any frame rate. */
+    explode+=(explodeTarget-explode)*(1-Math.exp(-9*dtR));
+    if(Math.abs(explodeTarget-explode)<0.004){explode=explodeTarget;}
     if(slider&&document.activeElement!==slider)slider.value=Math.round(explode*1000);
     var e=easeInOut(Math.max(0,Math.min(1,explode)));
     if(modelLoaded){
-      if(carScaleIn<1){carScaleIn=Math.min(1,carScaleIn+dt*1.2);car.scale.setScalar(0.94+0.06*carScaleIn);}
+      if(carScaleIn<1){carScaleIn=Math.min(1,carScaleIn+dt*1.2);}car.scale.setScalar((0.94+0.06*carScaleIn)*(1-0.03*e));
       parts.forEach(function(part,i){
         var local=Math.max(0,Math.min(1,e*1.25-i*0.035)),le=easeInOut(local);
         part.objs.forEach(function(ob){
@@ -208,8 +214,20 @@ function frame(){
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-0.6,Math.min(0.6,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.3;}}
     car.rotation.y=autoAngle+dragY;
     car.rotation.x=dragX*0.4;
-    camera.position.z=(mobile?15.5:11.5)-e*0.8;
-    camera.lookAt(0,0.62,0);
+    /* Explode framing (28 Dec 2026, real-browser check 11:54 IST on 6a08985):
+       the old camera moved CLOSER as the car exploded (z 11.5 -> 10.7) while
+       the shell lifted +0.95 and the glass +1.9, so at mid/high explode the
+       body shell was clipped by the top of the 620px stage and only floating
+       wheels/underbody showed. Now the camera pulls BACK with e, rises, and
+       the look-at rises to the middle of the exploded stack, and the whole
+       assembly scales down a little -- the whole exploded car plus all its
+       labels stays inside the card at every explode level 0-1000, desktop
+       and mobile (verified by projecting the real GLB's exploded bounding
+       boxes through both cameras: old worst |NDC| 0.87 desktop / 0.99
+       mobile at full explode, new 0.58 / 0.86). The assembled view (e=0)
+       is unchanged: same z, same look-at, same scale. */
+    camera.position.set(0,1.7+e*0.3,(mobile?15.5:11.5)+e*0.5);
+    camera.lookAt(0,0.62+e*0.4,0);
     renderer.render(scene,camera);
     var showLabels=modelLoaded&&e>0.45&&!mobile&&sectionInView();
     var _lw=stage.clientWidth,_lh=stage.clientHeight;

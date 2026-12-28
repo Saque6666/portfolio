@@ -217,7 +217,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v33'), 'service worker cache must be v33 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v34'), 'service worker cache must be v34 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -328,9 +328,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v33'), 'service worker cache must be v33');
+  assert.ok(read('sw.js').includes('saque-portfolio-v34'), 'service worker cache must be v34');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=143'), 'stylesheet must be cache-busted with ?v=138');
+  assert.ok(all.includes('style.css?v=144'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -393,7 +393,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.3.0'), 'footer must say v1.3.0');
   assert.ok(home.includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v33'), 'service worker cache must be v33');
+  assert.ok(read('sw.js').includes('saque-portfolio-v34'), 'service worker cache must be v34');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1279,7 +1279,7 @@ test('Ventures 3D car showcase: real Ferrari only on /ventures', () => {
   assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
   assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
   assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
-  assert.ok(ventures.includes('car.js?v=4'), 'ventures must load car.js cache-busted');
+  assert.ok(ventures.includes('car.js?v=5'), 'ventures must load car.js cache-busted');
   assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
   assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
   // A real production car, named honestly: a Ferrari. Ace rejected the
@@ -1390,7 +1390,7 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
   assert.ok(read('index.html').includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v33'), 'service worker cache must be v33');
+  assert.ok(read('sw.js').includes('saque-portfolio-v34'), 'service worker cache must be v34');
   // Car showcase untouched by this fix.
   assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
 });
@@ -1421,7 +1421,7 @@ test('real car 28 Dec: labels never collide, wheels stay above the disc, car sec
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
   assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
   assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=4'), 'ventures must load the real car.js cache-busted');
+  assert.ok(read('ventures.html').includes('car.js?v=5'), 'ventures must load the real car.js cache-busted');
 });
 
 test('real car model 28 Dec: vendored Ferrari GLB is a valid model the loader can parse', () => {
@@ -1447,7 +1447,7 @@ test('real car model 28 Dec: vendored Ferrari GLB is a valid model the loader ca
   // Nothing else regressed: turntable, slider, toggle, watch untouched.
   assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
   assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider must survive');
-  assert.ok(read('ventures.html').includes('car.js?v=4'), 'ventures must load the real car.js cache-busted');
+  assert.ok(read('ventures.html').includes('car.js?v=5'), 'ventures must load the real car.js cache-busted');
 });
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text, car section stays solid', () => {
   const css = read('assets/css/style.css');
@@ -1489,4 +1489,74 @@ test('see-through cards + flat text 28 Dec: translucent tour-card treatment on A
   assert.ok(watch.includes('contentRight'), 'DOM-aware watch framing must survive');
   assert.ok(watch.includes('slotL'), 'watch gap slot must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
+});
+
+test('Ventures Ferrari framing + snappy reassembly 28 Dec: whole exploded car fits the card at every explode level, slider reassembles fast', () => {
+  const car = read('assets/js/car.js');
+  const gen = read('build.py');
+  // Real-browser check 11:54 IST on 6a08985: at mid/high explode the body
+  // shell was clipped by the top of the 620px stage (only floating
+  // wheels/underbody showed), and after dragging the slider back to 0 the
+  // car took ~4s to reassemble.
+  // (1) Framing: the camera must pull BACK with e (not closer, as before),
+  // rise, and raise its look-at to the middle of the exploded stack; the
+  // assembly scales down a little. The assembled view (e=0) is unchanged.
+  assert.ok(car.includes('camera.position.set(0,1.7+e*0.3,(mobile?15.5:11.5)+e*0.5)'), 'car camera must pull back with explode');
+  assert.ok(car.includes('camera.lookAt(0,0.62+e*0.4,0)'), 'car look-at must rise to the middle of the exploded stack');
+  assert.ok(car.includes('(1-0.03*e)'), 'exploded assembly must scale down a little');
+  assert.ok(!car.includes('camera.position.z=(mobile?15.5:11.5)-e*0.8'), 'old camera that moved closer while exploding must be gone');
+  // (2) Geometry: project the real GLB's exploded bounding boxes through
+  // the new camera. AABBs measured 28 Dec 2026 by parsing ferrari.glb
+  // (KHR_mesh_quantization decoded): assembled [-1.13,0,-2.27]..[1.13,1.24,2.27],
+  // exploded e=1 [-2.07,0.49,-3.16]..[2.07,3.10,3.46]. Worst |NDC| must stay
+  // <= 0.9 at every explode level, desktop (1560x620 stage) and mobile
+  // (343x420 stage), turntable at 0 and 90 degrees. The old camera failed
+  // this (0.87 desktop / 0.99 mobile at full explode).
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const project = (P, C, T, aspect) => {
+    const f = norm(sub(T, C)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+    const v = sub(P, C), zc = dot(v, f), t = Math.tan(19 * Math.PI / 180);
+    return [dot(v, r) / (zc * t * aspect), dot(v, u) / (zc * t)];
+  };
+  const A0 = { mn: [-1.13, 0, -2.27], mx: [1.13, 1.24, 2.27] };
+  const A1 = { mn: [-2.07, 0.49, -3.16], mx: [2.07, 3.10, 3.46] };
+  for (const e of [0, 0.5, 1]) {
+    const mn = A0.mn.map((v, i) => v + (A1.mn[i] - v) * e);
+    const mx = A0.mx.map((v, i) => v + (A1.mx[i] - v) * e);
+    const s = 1 - 0.03 * e;
+    for (const [aspect, mobile, name] of [[1560 / 620, false, 'desktop'], [343 / 420, true, 'mobile']]) {
+      const C = [0, 1.7 + e * 0.3, (mobile ? 15.5 : 11.5) + e * 0.5];
+      const T = [0, 0.62 + e * 0.4, 0];
+      for (const ry of [0, Math.PI / 2]) {
+        for (let k = 0; k < 8; k++) {
+          let P = [((k & 1) ? mx[0] : mn[0]) * s, ((k & 2) ? mx[1] : mn[1]) * s, ((k & 4) ? mx[2] : mn[2]) * s];
+          if (ry) P = [-P[2], P[1], P[0]]; // 90-degree turntable rotation
+          const [nx, ny] = project(P, C, T, aspect);
+          assert.ok(Math.abs(nx) <= 0.9 && Math.abs(ny) <= 0.9,
+            `${name} e=${e} ry=${ry ? 90 : 0}: exploded car corner [${P.map((v) => v.toFixed(2))}] projects to NDC (${nx.toFixed(2)}, ${ny.toFixed(2)}) -- outside the card`);
+        }
+      }
+    }
+  }
+  // (3) Snappy reassembly: exponential decay on the REAL frame gap at 9/s
+  // plus a snap, and the slider locks out scroll-driven explode for 2.5s
+  // so a scroll cannot fight the slider back to exploded.
+  assert.ok(car.includes('Math.exp(-9*dtR)'), 'explode lerp must decay on the real frame gap at 9/s');
+  assert.ok(car.includes('Math.abs(explodeTarget-explode)<0.004'), 'explode must snap to its target when close');
+  assert.ok(car.includes('manualLock'), 'slider must lock out scroll-driven explode');
+  assert.ok(car.includes('manualLock=elapsed+2.5'), 'slider lock must last 2.5s');
+  assert.ok(car.includes('elapsed>manualLock'), 'scroll must not re-enable scroll-driven explode while locked');
+  assert.ok(car.includes('var dtR=Math.min((nowMs-lastNow)/1000,0.25)'), 'real frame gap must be measured uncapped to 0.25s');
+  assert.ok(!car.includes('explode+=(explodeTarget-explode)*Math.min(1,dt*4.2)'), 'old capped-dt lerp must be gone');
+  // (4) The fix lives in the generator so a rebuild cannot revert it.
+  assert.ok(gen.includes('camera.position.set(0,1.7+e*0.3'), 'build.py must carry the explode framing');
+  assert.ok(gen.includes('manualLock'), 'build.py must carry the slider lock');
+  assert.ok(gen.includes('Math.exp(-9*dtR)'), 'build.py must carry the fast lerp');
+  // (5) Nothing else regressed: turntable, slider, toggle, watch untouched.
+  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must survive');
+  assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch framing must survive');
+  assert.ok(read('ventures.html').includes('car.js?v=5'), 'ventures must load the new car.js cache-busted');
 });
