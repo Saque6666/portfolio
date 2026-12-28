@@ -57,7 +57,7 @@ test('resume PDF present and non-empty', () => {
 
 test('no forbidden 3D objects in code', () => {
   const code = PAGES.map((p) => read(`${p}.html`)).join('\n')
-    + read('assets/js/watch.js') + read('assets/js/main.js') + read('assets/css/style.css');
+    + read('assets/js/watch.js') + read('assets/js/car.js') + read('assets/js/main.js') + read('assets/css/style.css');
   for (const word of ['container ship', 'aeroplane', 'airplane', 'lighthouse', 'satellite', 'crane']) {
     assert.ok(!code.toLowerCase().includes(word), `forbidden object mentioned: ${word}`);
   }
@@ -108,7 +108,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   // canvas-only listener never fires -- a mouse drag starting on
   // non-interactive page area must also spin it.
   assert.ok(watch.includes("window.addEventListener('pointerdown'"), 'window-level drag start missing');
-  assert.ok(watch.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label')"), 'drag must exclude interactive elements');
+  assert.ok(watch.includes("e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label,#car-stage')"), 'drag must exclude interactive elements and the car stage');
   assert.ok(!watch.includes("dataset.mode==='mini'"), 'mini mode must be gone');
   assert.ok(!watch.includes('mini?'), 'no mini-mode branches may remain in watch.js');
   for (const part of ['Sapphire Crystal', 'Gold Bezel', 'Movement', 'Dial & Hands', 'balance']) {
@@ -199,7 +199,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,9 +302,9 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=139'), 'stylesheet must be cache-busted with ?v=138');
+  assert.ok(all.includes('style.css?v=140'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -367,7 +367,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
   assert.ok(home.includes('watch.js?v=131'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v25'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1244,4 +1244,58 @@ test('flat secondary cards, final + watch never sliced 28 Dec: FLAT3 !important 
   assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'stage must stay visible outside the band at dim opacity');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
+});
+
+test('Ventures 3D car showcase: sedan only on /ventures', () => {
+  const ventures = read('ventures.html');
+  assert.ok(ventures.includes('id="car-showcase"'), 'ventures must have the car showcase section');
+  assert.ok(ventures.includes('id="car-stage"'), 'ventures must have the car stage');
+  assert.ok(ventures.includes('id="car-explode"'), 'ventures must have the car explode slider');
+  assert.ok(ventures.includes('id="car-spin-toggle"'), 'ventures must have the car 360-degree toggle');
+  assert.ok(ventures.includes('car.js?v=1'), 'ventures must load car.js cache-busted');
+  assert.ok(ventures.includes('The machine, up close'), 'car section heading missing');
+  assert.ok(ventures.includes('Built piece by piece'), 'car section founder tie-in missing');
+  assert.ok(ventures.includes('Mercedes'), 'car must be named as a Mercedes-style sedan');
+  assert.ok(ventures.includes('Wisage AI'), 'ventures must keep Wisage AI');
+  assert.ok(ventures.includes('BUILD-IEN'), 'ventures must keep BUILD-IEN');
+  assert.ok(!/Build-In/.test(ventures), 'Build-In spelling must not appear on Ventures');
+  for (const p of PAGES.filter((x) => x !== 'ventures')) {
+    const html = read(`${p}.html`);
+    assert.ok(!html.includes('car-stage'), `${p} must not reference the car stage`);
+    assert.ok(!html.includes('car-showcase'), `${p} must not carry the car showcase`);
+    assert.ok(!html.includes('car.js'), `${p} must not load car.js`);
+  }
+  assert.ok(exists('assets/js/car.js'), 'car.js must exist');
+  const gen = read('build.py');
+  assert.ok(gen.includes('CAR_JS'), 'build.py must carry the car scene source');
+  assert.ok(gen.includes('CSS_CAR'), 'build.py must carry the car showcase styles');
+  assert.ok(gen.includes("write_text(CAR_JS)"), 'build.py must write car.js');
+});
+
+test('car scene: procedural sedan with watch-like interaction', () => {
+  const car = read('assets/js/car.js');
+  const watch = read('assets/js/watch.js');
+  assert.ok(car.includes('__threeReady'), 'car must boot from the __threeReady promise');
+  assert.ok(car.includes('starEmblem'), 'grille must carry the three-pointed star');
+  assert.ok(car.includes('Panoramic Roof'), 'roof part label missing');
+  assert.ok(car.includes('LED Headlights'), 'headlights part label missing');
+  assert.ok(car.includes('Chrome Grille'), 'grille part label missing');
+  assert.ok(car.includes('Alloy Wheels'), 'wheels part label missing');
+  assert.ok(car.includes('Interior'), 'interior part label missing');
+  assert.ok(car.includes('Chassis'), 'chassis part label missing');
+  assert.ok(car.includes('autoDemo'), 'car auto-demo missing');
+  assert.ok(car.includes('sectionProgress'), 'car explode must be scroll-driven');
+  assert.ok(car.includes('autoAngle+=dt*0.3'), 'car turntable must rotate continuously');
+  assert.ok(car.includes("getElementById('car-explode')"), 'car explode slider wiring missing');
+  assert.ok(car.includes('car-spin-toggle'), 'car 360-degree toggle wiring missing');
+  // A drag on the car stage must spin the car, not the background watch.
+  assert.ok(watch.includes('#car-stage'), 'watch drag handler must exclude the car stage');
+  // Palette: black + gold only -- no blue rim light, no red.
+  assert.ok(!car.includes('0x9db8ff'), 'car must not use the watch blue rim light');
+  assert.ok(!car.includes('0xd3123d'), 'car must not use red');
+  assert.ok(car.includes('0xc9a45c'), 'car must use the portfolio gold');
+  // The car stage is in-flow, never a fixed background like the watch.
+  const css = read('assets/css/style.css');
+  assert.ok(css.includes('#car-stage{position:relative'), 'car stage must be in-flow, not fixed');
+  assert.ok(css.includes('.car-controls'), 'car controls styling missing');
 });

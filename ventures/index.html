@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=139">
+<link rel="stylesheet" href="/assets/css/style.css?v=140">
 </head>
 <body class="subpage" data-motion="ventures">
 <div id="stage" data-mode="bg" title="The 3D luxury watch — Three ventures, one founder — drag to spin 360°" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div id="labels" aria-hidden="true"></div><div id="err" role="alert"></div>
@@ -119,6 +119,26 @@
       <p style="margin-top:12px;line-height:1.7;color:#d8d0bf">BUILD-IEN answers three questions: <b>Who am I?</b> — understand your capabilities, interests and potential. <b>What can I become?</b> — discover opportunities and possibilities. <b>How do I get there?</b> — experiment, choose, and execute. It is built first as a <b>Career Intelligence Platform</b>, with the architecture designed so a wider Human Potential Intelligence Platform remains possible. For school and college students, graduates, professionals considering a transition, and founders exploring new domains.</p>
     </article>
   </div></section>
+
+  <section class="page-section car-showcase" id="car-showcase"><div class="wrap">
+    <div class="col panel reveal car-intro">
+      <p class="eyebrow">The machine, up close</p>
+      <h2>Built piece by piece,<br><em>like the ventures.</em></h2>
+      <p>A luxury sedan is a thousand parts agreeing on one direction — the same way Wisage AI, Quetra and BUILD-IEN are built: one precise piece at a time, until the whole thing moves as one. This car is modelled the way the watch is — every part engineered in code, no stock model — in the style of a Mercedes S-Class: long sleek body, chrome grille with the three-pointed star, LED headlights, alloy wheels and a panoramic roof, in the same black and gold as the rest of this portfolio.</p>
+      <p>Scroll and it comes apart — wheels, doors, hood, roof, headlights, grille, engine, interior, chassis and trunk, each labelled — then it puts itself back together. Drag it to spin it 360°, or open it yourself with the slider below.</p>
+    </div>
+    <div class="car-stage-wrap reveal">
+      <div id="car-stage" aria-label="3D luxury sedan in the style of a Mercedes S-Class — drag to spin 360 degrees"><div id="car-labels" aria-hidden="true"></div></div>
+      <div class="car-controls" role="group" aria-label="Car controls">
+        <span class="ctl-label">Exploded view</span>
+        <input id="car-explode" type="range" min="0" max="1000" value="0" aria-label="Explode the car" title="Drag to take the car apart — scrolling drives it too">
+        <button id="car-spin-toggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the car to spin it yourself">⟳ 360°: on</button>
+        <span class="ctl-hint">Drag the car to spin it 360°</span>
+      </div>
+      <div id="car-err" role="alert"></div>
+      <p class="car-note">Wheels · Doors · Hood · Panoramic Roof · LED Headlights · Chrome Grille · Engine · Interior · Chassis · Trunk — ten parts, one machine.</p>
+    </div>
+  </div></section>
 </main>
 
 <section class="watch-band"><div class="watch-band-inner"><p class="eyebrow">The movement · ventures</p><h2>Slow and wide</h2><p>Sways wide and slow, barely opening — the movement at its most relaxed.</p></div></section>
@@ -145,5 +165,6 @@ window.__threeReady = new Promise(function (resolve, reject) {
 });
 </script>
 <script src="/assets/js/watch.js?v=131" defer></script>
+<script src="/assets/js/car.js?v=1" defer></script>
 </body>
 </html>

@@ -348,7 +348,7 @@ renderer.domElement.addEventListener('pointerdown',function(e){
 });
 window.addEventListener('pointerdown',function(e){
   if(dragging||e.pointerType!=='mouse')return;
-  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label'))return;
+  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label,#car-stage'))return;
   dragging=true;lastPX=e.clientX;lastPY=e.clientY;
 });
 window.addEventListener('pointermove',function(e){

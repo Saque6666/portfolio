@@ -265,6 +265,14 @@ WATCH_JS = WATCH_JS.replace(
     "  dragging=true;lastPX=e.clientX;lastPY=e.clientY;\n"
     "});")
 
+# Ventures car showcase (28 Dec 2026, additive): a drag on the car
+# stage must spin the CAR, not the background watch. The watch's
+# window-level drag handler starts on any non-interactive area, so
+# exclude the car stage (and everything inside it) from it.
+WATCH_JS = WATCH_JS.replace(
+    "  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label'))return;\n",
+    "  if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,nav,footer,.controls,dialog,label,#car-stage'))return;\n")
+
 # Subpage watch stays calm (27 Dec 2026, additive): the scroll-driven
 # explode + auto-demo made the watch fully exploded mid-scroll on every
 # subpage, so scattered parts and part labels ghosted over Ventures and
@@ -1794,6 +1802,43 @@ body[data-motion="ventures"] .wrap{width:min(1560px,100%)}
 .venture{min-width:0;max-width:100%}
 """
 
+CSS_CAR = """/* ---- Ventures 3D car showcase (28 Dec 2026, additive only) ----
+   Ace asked for a second 3D moment, Ventures only: a luxury sedan in
+   the style of a Mercedes S-Class, animated like the watch -- turntable,
+   drag to spin 360 degrees, scroll-driven disassembly with part labels,
+   exploded-view slider, auto-demo. The car lives in its own in-flow
+   section (#car-stage), NOT as a fixed background, so it never fights
+   the watch stage: the watch stays the page background, the car is the
+   showcase moment after the three venture cards. Palette is black +
+   gold only (no blue/green/red): glossy black paint, gold trim and
+   star, chrome grille, warm amber light strips instead of red
+   tail-lights. The section panels use the standard flat secondary
+   treatment; only the stage itself carries the showroom gradient. */
+.car-showcase .car-intro{max-width:880px}
+#car-stage{position:relative;height:620px;border:1px solid rgba(201,164,92,.28);border-radius:18px;background:radial-gradient(900px 500px at 50% 28%,rgba(201,164,92,.12),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(201,164,92,.07),transparent 60%),#0a0a0d;overflow:hidden;margin-top:26px}
+#car-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#car-stage canvas:active{cursor:grabbing}
+#car-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.car-label{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);opacity:0;transition:opacity .3s;text-shadow:0 1px 8px #000}
+.car-label::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:14px;background:linear-gradient(var(--gold),transparent)}
+.car-controls{position:static;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;background:rgba(12,12,15,.86);border:1px solid var(--line);border-radius:999px;padding:9px 10px 9px 20px;margin:16px auto 0;max-width:max-content;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.car-controls .ctl-label{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.car-controls input[type=range]{-webkit-appearance:none;appearance:none;width:min(180px,32vw);height:36px;background:transparent;cursor:pointer}
+.car-controls input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--gold),rgba(201,164,92,.25));border-radius:2px}
+.car-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e3bb,var(--gold) 60%,#8a6d33);border:1px solid #5c4a22;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.car-controls input[type=range]::-moz-range-track{height:2px;background:rgba(201,164,92,.4)}
+.car-controls input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--gold);border:1px solid #5c4a22}
+.car-controls .ctl-hint{font-size:12.5px;color:var(--dim);white-space:nowrap}
+#car-err{display:none;background:#3a1414;color:#ffd9d9;border:1px solid #a33;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.5;margin-top:14px}
+.car-note{color:var(--dim);font-size:13.5px;line-height:1.6;margin-top:14px;text-align:center}
+@media (max-width:820px){
+  #car-stage{height:420px}
+  .car-controls{gap:8px;padding:8px 12px}
+  .car-controls .ctl-label{display:none}
+}
+@media print{.car-showcase{display:none}}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2037,7 +2082,7 @@ NEXT = {
 }
 
 def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
-         watch=False, motion="", watch_mode="full"):
+         watch=False, motion="", watch_mode="full", car=False):
     stage = ""
     if watch:
         # Background mode (subpages, v1.2.0): same fixed-background stage as
@@ -2052,6 +2097,12 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
     scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=131" defer></script>') if watch else ""
+    if car:
+        # Ventures car showcase (28 Dec 2026): the sedan scene loads only
+        # on /ventures -- no other page references car.js or #car-stage.
+        # THREE_LOADER is already on the page via watch=True, so the car
+        # boots from the same window.__threeReady promise as the watch.
+        scripts += '\n<script src="/assets/js/car.js?v=1" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2098,7 +2149,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=139">
+<link rel="stylesheet" href="/assets/css/style.css?v=140">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2526,11 +2577,31 @@ VENTURES_BODY = """
       <p style="margin-top:12px;line-height:1.7;color:#d8d0bf">BUILD-IEN answers three questions: <b>Who am I?</b> — understand your capabilities, interests and potential. <b>What can I become?</b> — discover opportunities and possibilities. <b>How do I get there?</b> — experiment, choose, and execute. It is built first as a <b>Career Intelligence Platform</b>, with the architecture designed so a wider Human Potential Intelligence Platform remains possible. For school and college students, graduates, professionals considering a transition, and founders exploring new domains.</p>
     </article>
   </div></section>
+
+  <section class="page-section car-showcase" id="car-showcase"><div class="wrap">
+    <div class="col panel reveal car-intro">
+      <p class="eyebrow">The machine, up close</p>
+      <h2>Built piece by piece,<br><em>like the ventures.</em></h2>
+      <p>A luxury sedan is a thousand parts agreeing on one direction — the same way Wisage AI, Quetra and BUILD-IEN are built: one precise piece at a time, until the whole thing moves as one. This car is modelled the way the watch is — every part engineered in code, no stock model — in the style of a Mercedes S-Class: long sleek body, chrome grille with the three-pointed star, LED headlights, alloy wheels and a panoramic roof, in the same black and gold as the rest of this portfolio.</p>
+      <p>Scroll and it comes apart — wheels, doors, hood, roof, headlights, grille, engine, interior, chassis and trunk, each labelled — then it puts itself back together. Drag it to spin it 360°, or open it yourself with the slider below.</p>
+    </div>
+    <div class="car-stage-wrap reveal">
+      <div id="car-stage" aria-label="3D luxury sedan in the style of a Mercedes S-Class — drag to spin 360 degrees"><div id="car-labels" aria-hidden="true"></div></div>
+      <div class="car-controls" role="group" aria-label="Car controls">
+        <span class="ctl-label">Exploded view</span>
+        <input id="car-explode" type="range" min="0" max="1000" value="0" aria-label="Explode the car" title="Drag to take the car apart — scrolling drives it too">
+        <button id="car-spin-toggle" type="button" aria-pressed="true" title="Pause or resume the 360° turntable — drag the car to spin it yourself">⟳ 360°: on</button>
+        <span class="ctl-hint">Drag the car to spin it 360°</span>
+      </div>
+      <div id="car-err" role="alert"></div>
+      <p class="car-note">Wheels · Doors · Hood · Panoramic Roof · LED Headlights · Chrome Grille · Engine · Interior · Chassis · Trunk — ten parts, one machine.</p>
+    </div>
+  </div></section>
 </main>
 """
 PAGES["ventures"] = page("ventures", "Ventures — Founder of Wisage AI, Quetra & BUILD-IEN",
                          "Founder of Wisage AI, Quetra and BUILD-IEN — three platforms for learning, community and career clarity.",
-                         "Ventures", VENTURES_BODY, watch=True, watch_mode="bg")
+                         "Ventures", VENTURES_BODY, watch=True, watch_mode="bg", car=True)
 
 # ---------------- Experience ----------------
 EXP_BODY = """
@@ -3026,6 +3097,361 @@ PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)
                        "Contact", RESUME_BODY, watch=True, watch_mode="bg")
 
 # ---------------- shared JS ----------------
+CAR_JS = r'''function __bootCar(){
+"use strict";
+var stage=document.getElementById('car-stage');
+if(!stage)return;
+var errBox=document.getElementById('car-err');
+function showErr(m){if(errBox){errBox.style.display='block';errBox.textContent='3D car note: '+m;}}
+window.addEventListener('error',function(e){if(e.message)showErr(e.message);});
+if(!window.THREE){showErr('Three.js failed to load. The Ventures content is fully readable.');return;}
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stageSize(){return{w:stage.clientWidth||innerWidth,h:stage.clientHeight||620};}
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+var _ss0=stageSize();renderer.setSize(_ss0.w,_ss0.h);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+var scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x08080a,0.02);
+var camera=new THREE.PerspectiveCamera(38,_ss0.w/_ss0.h,0.1,100);
+camera.position.set(0,1.1,11.5);
+try{var pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}
+var key=new THREE.DirectionalLight(0xfff1d6,3.0);key.position.set(6,8,9);scene.add(key);
+var rim=new THREE.DirectionalLight(0xe8cf9a,1.4);rim.position.set(-8,3,-6);scene.add(rim);
+var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);
+var glow=new THREE.PointLight(0xffd98a,26,26,1.6);glow.position.set(4,5,6);scene.add(glow);
+scene.add(new THREE.AmbientLight(0x35322c,0.9));
+
+var M={
+  paint:new THREE.MeshPhysicalMaterial({color:0x0c0c0e,metalness:0.9,roughness:0.24,clearcoat:1,clearcoatRoughness:0.08}),
+  paintGold:new THREE.MeshPhysicalMaterial({color:0x1a160f,metalness:0.9,roughness:0.3,clearcoat:1,clearcoatRoughness:0.12}),
+  gold:new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.22}),
+  goldBright:new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12}),
+  chrome:new THREE.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:0.12}),
+  steelDark:new THREE.MeshStandardMaterial({color:0x55585f,metalness:1,roughness:0.38}),
+  glass:new THREE.MeshPhysicalMaterial({color:0x2a3542,metalness:0.2,roughness:0.05,transparent:true,opacity:0.55,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide}),
+  tire:new THREE.MeshStandardMaterial({color:0x0a0a0a,metalness:0.1,roughness:0.92}),
+  black:new THREE.MeshStandardMaterial({color:0x101014,metalness:0.6,roughness:0.5}),
+  leather:new THREE.MeshStandardMaterial({color:0x17131a,metalness:0.1,roughness:0.72}),
+  led:new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffe9b0,emissiveIntensity:2.2,roughness:0.3}),
+  amber:new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xffb347,emissiveIntensity:1.8,roughness:0.3}),
+  platform:new THREE.MeshStandardMaterial({color:0x0e0e11,metalness:0.4,roughness:0.6})
+};
+function V3(x,y,z){return new THREE.Vector3(x,y,z);}
+function box(w,h,d,mat){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.castShadow=true;return m;}
+function cyl(rt,rb,h,mat,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||32),mat);m.castShadow=true;return m;}
+function extrudeProfile(pts,depth,mat,bevel){
+  var s=new THREE.Shape();
+  pts.forEach(function(p,i){if(i===0)s.moveTo(p[0],p[1]);else s.lineTo(p[0],p[1]);});
+  s.closePath();
+  var g=new THREE.ExtrudeGeometry(s,{depth:depth,bevelEnabled:!!bevel,bevelThickness:0.07,bevelSize:0.07,bevelSegments:2,curveSegments:8});
+  g.translate(0,0,-depth/2);
+  var m=new THREE.Mesh(g,mat);m.castShadow=true;return m;
+}
+function starEmblem(r,mat){
+  var g=new THREE.Group();
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.014,10,48),mat);
+  g.add(ring);
+  for(var i=0;i<3;i++){
+    var arm=box(r*1.7,0.028,0.02,mat);
+    arm.position.set(0,0,0);
+    var holder=new THREE.Group();holder.rotation.z=i*Math.PI*2/3+Math.PI/2;
+    arm.position.y=r*0.42;holder.add(arm);g.add(holder);
+  }
+  var hub=new THREE.Mesh(new THREE.SphereGeometry(0.028,16,12),mat);g.add(hub);
+  return g;
+}
+
+var car=new THREE.Group();scene.add(car);
+var parts=[];
+function part(name,label,anchor,dir,dist){
+  var g=new THREE.Group();car.add(g);
+  var p={name:name,label:label,group:g,base:new THREE.Vector3(),dir:dir,dist:dist,anchor:anchor};
+  parts.push(p);return p;
+}
+
+/* ---- showroom platform (stays put, never explodes) ---- */
+(function(){
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(3.7,72),M.platform);
+  disc.rotation.x=-Math.PI/2;disc.position.y=-0.01;disc.receiveShadow=true;scene.add(disc);
+  var ring1=new THREE.Mesh(new THREE.TorusGeometry(3.15,0.022,10,96),M.gold);
+  ring1.rotation.x=Math.PI/2;ring1.position.y=0.01;scene.add(ring1);
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(3.45,0.012,10,96),M.goldBright);
+  ring2.rotation.x=Math.PI/2;ring2.position.y=0.01;scene.add(ring2);
+})();
+
+/* ---- body shell: the core that stays (lower body, bumpers, skirts, mirrors) ---- */
+var bodyG=new THREE.Group();car.add(bodyG);
+(function(){
+  var profile=[[-2.35,0.30],[-2.42,0.55],[-2.28,0.68],[-1.90,0.76],[-1.20,0.78],[1.05,0.80],[1.80,0.78],[2.32,0.64],[2.42,0.42],[2.38,0.28]];
+  var body=extrudeProfile(profile,1.62,M.paint,true);
+  bodyG.add(body);
+  var skirtF=box(0.06,0.10,1.66,M.gold);skirtF.position.set(2.30,0.30,0);bodyG.add(skirtF);
+  var skirtR=box(0.06,0.10,1.66,M.gold);skirtR.position.set(-2.30,0.30,0);bodyG.add(skirtR);
+  [-0.86,0.86].forEach(function(z){
+    var skirt=box(3.9,0.07,0.05,M.gold);skirt.position.set(0,0.27,z);bodyG.add(skirt);
+    var well=new THREE.Mesh(new THREE.CircleGeometry(0.42,40),M.black);
+    well.position.set(1.55,0.36,z+(z>0?0.03:-0.03));well.rotation.y=z>0?0:Math.PI;bodyG.add(well);
+    var well2=well.clone();well2.position.x=-1.55;bodyG.add(well2);
+    var mirror=new THREE.Group();mirror.position.set(0.98,0.94,z*1.02);
+    var arm=box(0.05,0.04,0.14,M.paint);mirror.add(arm);
+    var housing=box(0.16,0.10,0.07,M.paint);housing.position.set(0,0.03,z>0?0.08:-0.08);mirror.add(housing);
+    var mGlass=box(0.02,0.08,0.05,M.chrome);mGlass.position.set(-0.09,0.03,z>0?0.08:-0.08);mirror.add(mGlass);
+    bodyG.add(mirror);
+  });
+  var belt=box(3.1,0.03,1.66,M.chrome);belt.position.set(-0.05,0.79,0);bodyG.add(belt);
+})();
+
+/* ---- wheels ---- */
+var wheels=[];
+var wheelsP=part('wheels','Alloy Wheels',V3(1.55,0.36,0.95),V3(0,-1,0),0.85);
+[[1.55,0.82],[1.55,-0.82],[-1.55,0.82],[-1.55,-0.82]].forEach(function(pos){
+  var w=new THREE.Group();w.position.set(pos[0],0.36,pos[1]);
+  var tire=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.105,16,40),M.tire);
+  tire.castShadow=true;w.add(tire);
+  var rimC=cyl(0.235,0.235,0.09,M.chrome,32);rimC.rotation.x=Math.PI/2;w.add(rimC);
+  for(var i=0;i<5;i++){
+    var spoke=box(0.05,0.42,0.03,M.gold);
+    var holder=new THREE.Group();holder.rotation.z=i*Math.PI*2/5;
+    spoke.position.y=0.1;holder.add(spoke);spoke.position.z=0.055;w.add(holder);
+  }
+  var cap=cyl(0.06,0.06,0.11,M.goldBright,20);cap.rotation.x=Math.PI/2;w.add(cap);
+  wheelsP.group.add(w);wheels.push(w);
+});
+
+/* ---- doors (left / right) ---- */
+var doorsL=part('doors-left','Doors',V3(-0.55,0.62,-0.95),V3(0,0,-1),1.1);
+var doorsR=part('doors-right','Doors',V3(0.55,0.62,0.95),V3(0,0,1),1.1);
+[[-0.55,-1],[0.55,-1]].forEach(function(d){
+  var door=new THREE.Group();door.position.set(d[0],0.58,-0.86);
+  var panel=box(1.0,0.42,0.05,M.paint);door.add(panel);
+  var glassP=box(0.88,0.26,0.02,M.glass);glassP.position.set(0,0.32,0);door.add(glassP);
+  var handle=box(0.18,0.03,0.03,M.gold);handle.position.set(0.18,0.08,0.035);door.add(handle);
+  var strip=box(0.96,0.03,0.02,M.chrome);strip.position.set(0,-0.18,0.035);door.add(strip);
+  doorsL.group.add(door);
+});
+[[ -0.55,1],[0.55,1]].forEach(function(d){
+  var door=new THREE.Group();door.position.set(d[0],0.58,0.86);
+  var panel=box(1.0,0.42,0.05,M.paint);door.add(panel);
+  var glassP=box(0.88,0.26,0.02,M.glass);glassP.position.set(0,0.32,0);door.add(glassP);
+  var handle=box(0.18,0.03,0.03,M.gold);handle.position.set(0.18,0.08,-0.035);door.add(handle);
+  var strip=box(0.96,0.03,0.02,M.chrome);strip.position.set(0,-0.18,-0.035);door.add(strip);
+  doorsR.group.add(door);
+});
+
+/* ---- hood ---- */
+var hoodP=part('hood','Hood',V3(1.55,0.85,0),V3(0.35,1,0).normalize(),1.15);
+(function(){
+  var hood=box(1.05,0.05,1.5,M.paint);hood.position.set(1.55,0.82,0);hood.rotation.z=-0.06;hoodP.group.add(hood);
+  var crease=box(0.9,0.015,0.04,M.gold);crease.position.set(1.55,0.86,0.55);crease.rotation.z=-0.06;hoodP.group.add(crease);
+  var crease2=crease.clone();crease2.position.z=-0.55;hoodP.group.add(crease2);
+  var ornament=starEmblem(0.07,M.goldBright);ornament.position.set(2.02,0.92,0);ornament.rotation.y=Math.PI/2;hoodP.group.add(ornament);
+})();
+
+/* ---- panoramic roof + glasshouse: the whole glass canopy lifts off ---- */
+var roofP=part('roof','Panoramic Roof',V3(0,1.28,0),V3(0,1,0),1.6);
+(function(){
+  var glassProfile=[[-1.35,0.78],[-1.15,1.02],[-0.65,1.22],[0.40,1.24],[0.95,1.02],[1.05,0.80],[1.0,0.76],[-1.3,0.74]];
+  var glass=extrudeProfile(glassProfile,1.5,M.glass,false);
+  roofP.group.add(glass);
+  var roofPanel=box(1.75,0.05,1.32,M.glass);roofPanel.position.set(-0.12,1.26,0);roofP.group.add(roofPanel);
+  [-0.68,0.68].forEach(function(z){
+    var rail=box(1.9,0.04,0.05,M.gold);rail.position.set(-0.12,1.29,z);roofP.group.add(rail);
+  });
+  var pillarF=box(0.06,0.5,0.06,M.paint);pillarF.position.set(0.98,1.0,0.72);pillarF.rotation.z=0.5;roofP.group.add(pillarF);
+  var pillarF2=pillarF.clone();pillarF2.position.z=-0.72;roofP.group.add(pillarF2);
+  var pillarR=box(0.06,0.5,0.06,M.paint);pillarR.position.set(-1.18,1.0,0.72);pillarR.rotation.z=-0.45;roofP.group.add(pillarR);
+  var pillarR2=pillarR.clone();pillarR2.position.z=-0.72;roofP.group.add(pillarR2);
+})();
+
+/* ---- headlights ---- */
+var lightsP=part('headlights','LED Headlights',V3(2.4,0.66,0.55),V3(1,0.15,0).normalize(),1.25);
+[0.55,-0.55].forEach(function(z){
+  var lamp=new THREE.Group();lamp.position.set(2.36,0.66,z);
+  var housing=box(0.10,0.10,0.42,M.black);lamp.add(housing);
+  var strip=box(0.03,0.035,0.38,M.led);strip.position.set(0.06,0.01,0);lamp.add(strip);
+  var dot=cyl(0.028,0.028,0.03,M.led,20);dot.rotation.z=Math.PI/2;dot.position.set(0.06,-0.02,0.12);lamp.add(dot);
+  var dot2=dot.clone();dot2.position.z=-0.12;lamp.add(dot2);
+  lightsP.group.add(lamp);
+  var beam=new THREE.PointLight(0xffe9b0,6,5,1.8);beam.position.set(2.6,0.66,z);lightsP.group.add(beam);
+});
+
+/* ---- chrome grille + three-pointed star ---- */
+var grilleP=part('grille','Chrome Grille',V3(2.48,0.55,0),V3(1,0,0),1.65);
+(function(){
+  var panel=box(0.08,0.44,1.05,M.chrome);panel.position.set(2.42,0.52,0);grilleP.group.add(panel);
+  for(var i=0;i<6;i++){
+    var slat=box(0.03,0.38,0.035,M.gold);
+    slat.position.set(2.47,0.52,-0.42+i*0.168);grilleP.group.add(slat);
+  }
+  var star=starEmblem(0.11,M.goldBright);star.position.set(2.48,0.55,0);star.rotation.y=Math.PI/2;grilleP.group.add(star);
+  var surround=new THREE.Mesh(new THREE.TorusGeometry(0.30,0.018,10,48),M.gold);
+  surround.position.set(2.47,0.52,0);surround.rotation.y=Math.PI/2;surround.scale.set(1,1.45,1);grilleP.group.add(surround);
+})();
+
+/* ---- engine ---- */
+var engineP=part('engine','Engine',V3(1.45,0.62,0),V3(0,1,0),0.95);
+(function(){
+  var block=box(0.75,0.32,0.85,M.steelDark);block.position.set(1.45,0.55,0);engineP.group.add(block);
+  var cover=box(0.6,0.06,0.7,M.gold);cover.position.set(1.45,0.74,0);engineP.group.add(cover);
+  var pipe=cyl(0.07,0.07,0.8,M.chrome,20);pipe.rotation.z=Math.PI/2;pipe.position.set(1.45,0.68,0.42);engineP.group.add(pipe);
+  var pipe2=pipe.clone();pipe2.position.z=-0.42;engineP.group.add(pipe2);
+  for(var i=0;i<4;i++){
+    var head=cyl(0.06,0.06,0.1,M.black,16);head.position.set(1.2+i*0.17,0.78,0);engineP.group.add(head);
+  }
+})();
+
+/* ---- interior: seats, dashboard, steering ---- */
+var interiorP=part('interior','Interior',V3(0,0.95,0.42),V3(0,1,0),0.75);
+(function(){
+  var floor=box(3.4,0.06,1.35,M.black);floor.position.set(0,0.42,0);interiorP.group.add(floor);
+  [[0.55,0.42],[0.55,-0.42],[-0.55,0.42],[-0.55,-0.42]].forEach(function(pos){
+    var seat=new THREE.Group();seat.position.set(pos[0],0.45,pos[1]);
+    var base=box(0.45,0.12,0.45,M.leather);seat.add(base);
+    var back=box(0.12,0.52,0.45,M.leather);back.position.set(-0.2,0.28,0);back.rotation.z=0.18;seat.add(back);
+    var piping=box(0.46,0.02,0.46,M.gold);piping.position.set(0,0.07,0);seat.add(piping);
+    var headrest=box(0.1,0.12,0.3,M.leather);headrest.position.set(-0.28,0.58,0);seat.add(headrest);
+    interiorP.group.add(seat);
+  });
+  var dash=box(0.25,0.18,1.3,M.black);dash.position.set(0.98,0.86,0);interiorP.group.add(dash);
+  var screen=box(0.03,0.22,0.5,M.glass);screen.position.set(0.86,0.98,0);interiorP.group.add(screen);
+  var wheel=new THREE.Group();wheel.position.set(0.72,0.92,0.42);wheel.rotation.z=-0.5;wheel.rotation.y=0.15;
+  var rimT=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.018,10,48),M.leather);wheel.add(rimT);
+  var spoke=box(0.02,0.3,0.02,M.gold);wheel.add(spoke);
+  var spoke2=box(0.28,0.02,0.02,M.gold);wheel.add(spoke2);
+  var hubC=cyl(0.04,0.04,0.04,M.goldBright,16);hubC.rotation.x=Math.PI/2;wheel.add(hubC);
+  interiorP.group.add(wheel);
+  var consoleB=box(0.9,0.12,0.3,M.black);consoleB.position.set(0.1,0.55,0);interiorP.group.add(consoleB);
+})();
+
+/* ---- chassis ---- */
+var chassisP=part('chassis','Chassis',V3(0,0.3,0.55),V3(0,-1,0),0.7);
+(function(){
+  [-0.55,0.55].forEach(function(z){
+    var rail=box(4.4,0.12,0.12,M.steelDark);rail.position.set(0,0.30,z);chassisP.group.add(rail);
+  });
+  [-1.5,0,1.5].forEach(function(x){
+    var cross=box(0.12,0.1,1.3,M.steelDark);cross.position.set(x,0.30,0);chassisP.group.add(cross);
+  });
+  var pan=box(3.6,0.06,1.4,M.black);pan.position.set(0,0.36,0);chassisP.group.add(pan);
+})();
+
+/* ---- trunk ---- */
+var trunkP=part('trunk','Trunk',V3(-1.95,0.8,0),V3(-0.6,0.7,0).normalize(),1.0);
+(function(){
+  var deck=box(0.75,0.05,1.45,M.paint);deck.position.set(-1.95,0.78,0);trunkP.group.add(deck);
+  var spoiler=box(0.12,0.04,1.4,M.gold);spoiler.position.set(-2.3,0.82,0);trunkP.group.add(spoiler);
+  [0.55,-0.55].forEach(function(z){
+    var tail=box(0.04,0.05,0.42,M.amber);tail.position.set(-2.42,0.66,z);trunkP.group.add(tail);
+  });
+})();
+
+var labelBox=document.getElementById('car-labels');
+parts.forEach(function(p){
+  var el=document.createElement('div');el.className='car-label';el.textContent=p.label;
+  labelBox.appendChild(el);p.el=el;
+});
+
+var explode=0,explodeTarget=0,scrollDriven=true,autoDemo=0,autoT0=0,interacted=false;
+var section=document.getElementById('car-showcase');
+function sectionProgress(){
+  if(!section)return 0;
+  var r=section.getBoundingClientRect();
+  var total=innerHeight+r.height;
+  return Math.min(1,Math.max(0,(innerHeight-r.top)/Math.max(1,total)));
+}
+function sectionInView(){
+  if(!section)return false;
+  var r=section.getBoundingClientRect();
+  return r.top<innerHeight*0.9&&r.bottom>innerHeight*0.1;
+}
+window.addEventListener('scroll',function(){if(autoDemo!==2){autoDemo=2;scrollDriven=true;}interacted=true;},{passive:true});
+window.addEventListener('pointerdown',function(){interacted=true;if(autoDemo!==2){autoDemo=2;scrollDriven=true;}});
+var slider=document.getElementById('car-explode');
+if(slider){slider.addEventListener('input',function(){
+  scrollDriven=false;explodeTarget=slider.value/1000;interacted=true;
+});}
+var spinBtn=document.getElementById('car-spin-toggle');
+var spinOn=true;
+if(spinBtn){spinBtn.addEventListener('click',function(){spinOn=!spinOn;spinBtn.textContent=spinOn?'⟳ 360°: on':'⟳ 360°: paused';spinBtn.setAttribute('aria-pressed',String(spinOn));});}
+var dragY=0,dragX=0,velY=0,velX=0,dragging=false,lastPX=0,lastPY=0,autoAngle=0,lastDragEnd=-99;
+renderer.domElement.addEventListener('pointerdown',function(e){
+  dragging=true;lastPX=e.clientX;lastPY=e.clientY;interacted=true;
+});
+window.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var dx=e.clientX-lastPX,dy=e.clientY-lastPY;
+  lastPX=e.clientX;lastPY=e.clientY;
+  dragY+=dx*0.008;velY=dx*0.008;
+  dragX=Math.max(-0.6,Math.min(0.6,dragX+dy*0.005));velX=dy*0.005;
+});
+window.addEventListener('pointerup',function(){dragging=false;lastDragEnd=elapsed;});
+function keyframe(p,keys){
+  for(var i=0;i<keys.length-1;i++){
+    var a=keys[i],b=keys[i+1];
+    if(p>=a[0]&&p<=b[0]){var t=(p-a[0])/Math.max(0.0001,b[0]-a[0]);
+      t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t;}
+  }
+  return keys[keys.length-1][1];
+}
+var EXP_KEYS=[[0,0],[0.14,0.45],[0.34,1],[0.6,1],[0.8,0.4],[0.94,0],[1,0]];
+function easeInOut(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+window.addEventListener('resize',function(){
+  var _sr=stageSize();camera.aspect=_sr.w/_sr.h;camera.updateProjectionMatrix();
+  renderer.setSize(_sr.w,_sr.h);
+});
+var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0;
+function frame(){
+  requestAnimationFrame(frame);
+  try{
+    var nowMs=performance.now();
+    if(nowMs-lastRender<32)return;
+    lastRender=nowMs;
+    var dt=Math.min((nowMs-lastNow)/1000,0.05);lastNow=nowMs;elapsed+=dt;var t=elapsed;
+    var p=sectionProgress(),mobile=innerWidth<821;
+    if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
+    if(autoDemo===0&&!reduced&&!interacted&&sectionInView()&&elapsed>2){autoDemo=1;autoT0=elapsed;}
+    if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
+    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
+    if(slider&&document.activeElement!==slider)slider.value=Math.round(explode*1000);
+    var e=easeInOut(Math.max(0,Math.min(1,explode)));
+    parts.forEach(function(part,i){
+      var local=Math.max(0,Math.min(1,e*1.25-i*0.035)),le=easeInOut(local);
+      part.group.position.copy(part.base).addScaledVector(part.dir,part.dist*le);
+    });
+    wheels.forEach(function(w){w.rotation.z-=dt*1.2*(reduced?0:1);});
+    if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-0.6,Math.min(0.6,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.3;}}
+    car.rotation.y=autoAngle+dragY;
+    car.rotation.x=dragX*0.4;
+    car.position.y=Math.sin(t*1.1)*0.015;
+    camera.position.z=(mobile?15.5:11.5)-e*0.8;
+    camera.lookAt(0,0.62,0);
+    renderer.render(scene,camera);
+    var showLabels=e>0.45&&!mobile&&sectionInView();
+    var _lw=stage.clientWidth,_lh=stage.clientHeight;
+    parts.forEach(function(part){
+      if(!part.el)return;
+      if(!showLabels){part.el.style.opacity='0';return;}
+      tmpV.copy(part.anchor).add(part.group.position);
+      car.localToWorld(tmpV);tmpV.project(camera);
+      if(tmpV.z>1){part.el.style.opacity='0';return;}
+      var rect=stage.getBoundingClientRect();
+      part.el.style.left=((tmpV.x*0.5+0.5)*_lw)+'px';
+      part.el.style.top=((-tmpV.y*0.5+0.5)*_lh-26)+'px';
+      part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));
+      void rect;
+    });
+  }catch(err){showErr(err.message||String(err));}
+}
+frame();
+}
+if(window.__threeReady && typeof window.__threeReady.then==='function'){window.__threeReady.then(function(){setTimeout(__bootCar,30);}).catch(function(){var e=document.getElementById('car-err');if(e){e.style.display='block';e.textContent='3D car note: Three.js failed to load. The Ventures content is fully readable.';}});}else{window.addEventListener('load',function(){setTimeout(__bootCar,30);});}
+'''
+
 MAIN_JS = r'''"use strict";
 /* Shared behaviour for every portfolio page. No backend, no tracking. */
 window.__resumeScrollDrive = function () {};
@@ -3400,9 +3826,10 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_CAR)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
+    (ROOT / "assets/js/car.js").write_text(CAR_JS)
     for slug, html in PAGES.items():
         (ROOT / f"{slug}.html").write_text(html)
 
@@ -3453,7 +3880,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v25';\n"
+        "const CACHE='saque-portfolio-v26';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
