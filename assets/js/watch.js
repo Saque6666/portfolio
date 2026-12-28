@@ -9,7 +9,7 @@ var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var stage=document.getElementById('stage');
 var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';
 var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';
-var PAGE_WATCH={home:{x:5.8,y:0,scale:0.62,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:1.2,y:-0.4,scale:0.86,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.9},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};
+var PAGE_WATCH={home:{x:5.8,y:0,scale:0.62,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};
 var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;
 function stageSize(){return{w:innerWidth,h:innerHeight};}
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -403,7 +403,6 @@ function frame(){
     if(bg){explodeTarget=!bandInView?0:pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(0.5,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*Math.max(pageWatch.explodeCap,0.35);}
     if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
-    if(bg&&bandInView&&(pageMotion==='skills'||pageMotion==='about'||pageMotion==='ventures'))explodeTarget=Math.max(explodeTarget,0.55);
     explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);
     if(document.activeElement!==slider)slider.value=Math.round(explode*1000);
     var e=easeInOut(Math.max(0,Math.min(1,explode)));
@@ -439,13 +438,12 @@ function frame(){
       for(var si=0;si<surfList.length;si++){
         var sR=surfList[si].getBoundingClientRect();
         if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;
-        if(sR.top>innerHeight*0.5||sR.bottom<innerHeight*0.5)continue;
         if(sR.right>contentRight)contentRight=sR.right;
       }
       var slotL=contentRight+14,slotR=innerWidth-14;
       if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}
       var slotW=Math.max(0,slotR-slotL);
-      var radW=Math.max(2.7,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;
+      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;
       var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));
       frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));
       var halfPx=radW*frameS*pxPerUnitNow;
@@ -458,7 +456,7 @@ function frame(){
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
     if(firstFrame){watch.position.x=targetX;watch.position.y=targetY;firstFrame=false;}
     else{watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);}
-    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+28,Math.min(innerWidth-28-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}
+    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
     watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
@@ -466,19 +464,10 @@ function frame(){
     watch.rotation.y+=pageWatch.yaw;
     watch.rotation.x+=pageWatch.pitch;
     watch.rotation.z=Math.sin(t*0.3)*0.015;
-    var bandBlend=(typeof stage._band==='number')?stage._band:0;
-    stage._band=bandBlend+((bg&&bandInView?1:0)-bandBlend)*Math.min(1,dt*3);
-    if(stage._band>0.001){var twoPi=Math.PI*2,dialBase=pageWatch.yaw-0.38+0.42+dragY;
-    var dialK=Math.round((watch.rotation.y-dialBase)/twoPi);
-    watch.rotation.y+=(dialBase+dialK*twoPi-watch.rotation.y)*stage._band;}
-    backP.group.scale.setScalar(stage._band>0.001?Math.max(0.001,1-stage._band):1);
-    var backF=(1-Math.cos(watch.rotation.y+0.38-pageWatch.yaw))/2;
-    watch.scale.multiplyScalar(1-0.12*backF);
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.position.z+=pageWatch.camZ;
     camera.lookAt(0,mobile?0.2:watch.position.y*0.6,0);
     var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);
-    targetOp*=(1-0.55*backF);
     var curOp=(typeof stage._op==='number')?stage._op:targetOp;
     stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*8);
     stage.style.visibility='visible';

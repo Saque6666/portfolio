@@ -372,7 +372,7 @@ WATCH_PERPAGE = [
     ("var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';",
      "var bg=stage&&stage.dataset&&stage.dataset.mode==='bg';\n"
      "var pageMotion=(document.body&&document.body.dataset&&document.body.dataset.motion)||'home';\n"
-     "var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:1.2,y:-0.4,scale:0.86,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.9},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
+     "var PAGE_WATCH={home:{x:2.0,y:0,scale:0.95,spin:1,sway:1,yaw:0,pitch:0,gear:1,explode:'scroll',explodeCap:1,camZ:0},about:{x:2.3,y:-0.4,scale:0.92,spin:0.5,sway:1.4,yaw:-0.35,pitch:0.06,gear:0.8,explode:'gentle',explodeCap:0.3,camZ:0.6},skills:{x:-1.4,y:0.3,scale:0.96,spin:-0.7,sway:0.6,yaw:0.5,pitch:-0.05,gear:1.6,explode:'pulse',explodeCap:0.4,camZ:-0.4},projects:{x:3,y:-0.2,scale:1.05,spin:1.6,sway:0.8,yaw:0.25,pitch:0.08,gear:1.3,explode:'scroll',explodeCap:0.5,camZ:0.9},ventures:{x:1.8,y:0.5,scale:0.9,spin:0.35,sway:1.8,yaw:-0.2,pitch:-0.1,gear:0.7,explode:'gentle',explodeCap:0.12,camZ:0.3},experience:{x:-2.1,y:-0.3,scale:0.88,spin:0.8,sway:1,yaw:0.6,pitch:0.04,gear:1.1,explode:'scroll',explodeCap:0.4,camZ:0.5},research:{x:2.8,y:0.2,scale:0.85,spin:0.25,sway:0.4,yaw:0.15,pitch:0.12,gear:0.6,explode:'none',explodeCap:0,camZ:0.8},videos:{x:0.4,y:-0.6,scale:1.1,spin:1.2,sway:2,yaw:-0.5,pitch:-0.06,gear:1.8,explode:'pulse',explodeCap:0.55,camZ:-0.8},success:{x:-0.9,y:0.4,scale:1,spin:2,sway:0.5,yaw:0.4,pitch:-0.08,gear:1.4,explode:'scroll',explodeCap:0.35,camZ:-0.3},contact:{x:2.4,y:0.1,scale:0.9,spin:-0.4,sway:1.2,yaw:-0.45,pitch:0.1,gear:0.9,explode:'gentle',explodeCap:0.15,camZ:0.4},privacy:{x:3.4,y:0,scale:0.8,spin:0,sway:0.2,yaw:0.7,pitch:0,gear:0.5,explode:'none',explodeCap:0,camZ:1.2},terms:{x:-2.6,y:0.2,scale:0.82,spin:0.15,sway:0.3,yaw:-0.7,pitch:0.15,gear:0.6,explode:'none',explodeCap:0,camZ:1},resume:{x:1,y:-0.5,scale:0.98,spin:0.6,sway:0.9,yaw:0.3,pitch:-0.04,gear:1,explode:'gentle',explodeCap:0.2,camZ:0}};\n"
      "var pageWatch=PAGE_WATCH[pageMotion]||PAGE_WATCH.home;"),
     ("gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4);});",
      "gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4)*pageWatch.gear;});"),
@@ -592,10 +592,9 @@ for _old, _new in WATCH_ALWAYS:
 # WHOLE watch fits that gap even at full explode. The bounding radius
 # is the true worst-case horizontal extent: the sapphire crystal dome
 # (radius 1.86, swung out to z 0.72+3.15e) dominates, giving
-# sqrt(1.86^2+(0.72+3.15e)^2), floored at 2.7 for the crown and the
-# strap swing -- the old 2.55 underestimated the watch at some
-# turntable angles, which is exactly the gold ring running off the
-# right edge. Scale is
+# sqrt(1.86^2+(0.72+3.15e)^2), floored at 2.55 for the crown -- the
+# old 1.95+1.1e underestimated full explode by ~0.8 units (~40px),
+# which is exactly the gold ring running off the right edge. Scale is
 # min(fit, per-page preference) with a 0.10 floor so a narrow slot
 # shrinks the watch instead of overflowing it; if the slot is still
 # too narrow, the slot widens to the full viewport before fitting.
@@ -617,18 +616,6 @@ for _old, _new in WATCH_ALWAYS:
 # the whole watch stays inside the viewport even while the slot is
 # moving under it during a scroll. Nothing else changes.
 WATCH_GEOMETRY = [
-    # Centre-line filter (28 Dec 2026, additive): real-browser check on
-    # v1.4.1 -- on About most of the dial sat BEHIND the hero card, only
-    # a sliver, the crown and the lower strap visible around it. Cause:
-    # the framing loop counted EVERY visible surface, including a card
-    # merely peeking in at the foot of the viewport (the next section's
-    # right-hand column), so contentRight ran to ~1550, the right slot
-    # went too narrow, and the fallback centred the watch full-width --
-    # right behind the hero card. The watch sits at the viewport's
-    # vertical centre, so only surfaces covering that centre line can
-    # hide the dial: a surface that does not cross mid-viewport is now
-    # skipped. On About top only the hero card (right edge ~835px)
-    # counts, so the watch parks whole in the right gap, like Home.
     ("    var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);\n"
      "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}",
      "    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);\n"
@@ -643,13 +630,12 @@ WATCH_GEOMETRY = [
      "      for(var si=0;si<surfList.length;si++){\n"
      "        var sR=surfList[si].getBoundingClientRect();\n"
      "        if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;\n"
-     "        if(sR.top>innerHeight*0.5||sR.bottom<innerHeight*0.5)continue;\n"
      "        if(sR.right>contentRight)contentRight=sR.right;\n"
      "      }\n"
      "      var slotL=contentRight+14,slotR=innerWidth-14;\n"
      "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}\n"
      "      var slotW=Math.max(0,slotR-slotL);\n"
-     "      var radW=Math.max(2.7,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
+     "      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
      "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
      "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
      "      var halfPx=radW*frameS*pxPerUnitNow;\n"
@@ -693,91 +679,10 @@ WATCH_GEOMETRY = [
      "    watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);",
      "    if(firstFrame){watch.position.x=targetX;watch.position.y=targetY;firstFrame=false;}\n"
      "    else{watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);}\n"
-     "    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+28,Math.min(innerWidth-28-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}"),
+     "    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}"),
 ]
 for _old, _new in WATCH_GEOMETRY:
     assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
-    WATCH_JS = WATCH_JS.replace(_old, _new)
-
-# Back of the watch must never read as a big blank grey disc
-# (28 Dec 2026, additive): real-browser check on v1.4.0 -- at some
-# scroll positions the watch is shown from the back as a large blank
-# grey disc (notably Skills and Ventures), which looks unfinished.
-# The assembled case back is a plain steel disc (the engraved
-# back plate sits inside the case), so when the turntable turns the
-# back toward the viewer, dim the stage and shrink the watch a
-# little instead: backF is 0 with the dial facing the viewer and 1
-# with the back facing it (cosine of the turntable angle, corrected
-# for the page's own yaw). Stage opacity falls by up to 55% and
-# scale by 12% at full back, so the disc is a small dim ghost,
-# never a big blank disc. Continuous in the angle, so no popping;
-# the 360-degree spin and drag still work exactly as before.
-WATCH_BACKDIM = [
-    ("    watch.rotation.z=Math.sin(t*0.3)*0.015;",
-     "    watch.rotation.z=Math.sin(t*0.3)*0.015;\n"
-     "    var backF=(1-Math.cos(watch.rotation.y+0.38-pageWatch.yaw))/2;\n"
-     "    watch.scale.multiplyScalar(1-0.12*backF);"),
-    ("    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);",
-     "    var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);\n"
-     "    targetOp*=(1-0.55*backF);"),
-]
-for _old, _new in WATCH_BACKDIM:
-    assert _old in WATCH_JS, "watch back-dim target not found: " + _old[:60]
-    WATCH_JS = WATCH_JS.replace(_old, _new)
-
-# Watch band: never show the assembled back as a big blank disc
-# (28 Dec 2026, additive): real-browser check on v1.4.1 -- in the band
-# the watch is assembled (explode ~0 at the band's scroll position)
-# and the turntable still turns the blank case back toward the viewer:
-# a ~350px gold/brown disc beside 'Slow and even' on Skills, ~300px
-# dark-grey discs on About and Ventures, with no gears or movement
-# detail visible. The back-dim only shrinks/dims it, so it is still a
-# big blank disc. Fix: while the band is in view on the three pages
-# the check named, hold the watch at least half open -- the back plate
-# separates and the movement (gears) shows instead of a closed blank
-# disc. The band is the watch's performance moment; an open movement
-# reads finished. Band captions for About/Ventures are updated to
-# match (they used to say 'opening only a little' / 'barely opening').
-WATCH_BAND_OPEN = [
-    ("    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);",
-     "    if(bg&&bandInView&&(pageMotion==='skills'||pageMotion==='about'||pageMotion==='ventures'))explodeTarget=Math.max(explodeTarget,0.55);\n"
-     "    explode+=(explodeTarget-explode)*Math.min(1,dt*4.2);"),
-]
-for _old, _new in WATCH_BAND_OPEN:
-    assert _old in WATCH_JS, "watch band-open target not found: " + _old[:60]
-    WATCH_JS = WATCH_JS.replace(_old, _new)
-
-# Watch band: never a big blank disc, on any page (28 Dec 2026,
-# additive): real-browser check on v1.4.2 -- the band-open floor
-# (0.55) did NOT fix it. The case-back plate itself stays in the
-# exploded stack as the big disc: Skills shows an exploded side view
-# ending in a large plain light-grey disc, About and Ventures show
-# the watch from the back as one large dark, almost blank disc with
-# only the small "S" logo, bezel screws and floating screws -- no
-# gears. Root cause: opening the watch separates the back plate, but
-# the plate is still rendered, and the turntable still turns the
-# back toward the viewer. Fix, two halves, band-only and smooth:
-# (1) while the band is in view the watch is blended to a
-# three-quarter dial-facing pose (nearest dial-facing angle, so no
-# jump; the user's drag still steers it), so the band shows the
-# dial and the open movement, never the back; (2) the case-back
-# plate itself scales away to nothing as the band comes into view
-# (smoothed bandBlend, same factor), so no blank disc can appear
-# even mid-transition or while dragging. Outside the band nothing
-# changes: the turntable, drag, explode and back-dim all work as
-# before, and the plate scales back to full size.
-WATCH_BAND_NODISC = [
-    ("    watch.rotation.z=Math.sin(t*0.3)*0.015;",
-     "    watch.rotation.z=Math.sin(t*0.3)*0.015;\n"
-     "    var bandBlend=(typeof stage._band==='number')?stage._band:0;\n"
-     "    stage._band=bandBlend+((bg&&bandInView?1:0)-bandBlend)*Math.min(1,dt*3);\n"
-     "    if(stage._band>0.001){var twoPi=Math.PI*2,dialBase=pageWatch.yaw-0.38+0.42+dragY;\n"
-     "    var dialK=Math.round((watch.rotation.y-dialBase)/twoPi);\n"
-     "    watch.rotation.y+=(dialBase+dialK*twoPi-watch.rotation.y)*stage._band;}\n"
-     "    backP.group.scale.setScalar(stage._band>0.001?Math.max(0.001,1-stage._band):1);"),
-]
-for _old, _new in WATCH_BAND_NODISC:
-    assert _old in WATCH_JS, "watch band-nodisc target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
 THREE_LOADER = (
@@ -2075,170 +1980,6 @@ body[data-motion="skills"] .skill-detail .chips .chip{animation:chipIn .5s cubic
 body[data-motion="success"] .stat .big{animation:none;text-shadow:0 2px 10px rgba(0,0,0,.75)}
 """
 
-# Ace's direction 28 Dec 2026 (after the Hacksprint work): remove ALL 3D
-# buttons and ALL 3D text, and make the profile colourful, clean and
-# visible -- "this is tech billion founder profile so it has to be
-# colourful clean and visible not like garbage". Two changes, one block,
-# last in the generator so it wins and a rebuild cannot revert it:
-# (1) FLAT, everywhere -- this supersedes the old "flagship 3D"
-# exception entirely, even Home hero, the six product cards and the
-# Ventures hero/cards go flat now: no bevels, no inset highlights, no
-# thickness edges, no layered drop shadows, no glow, no tilt, no lift,
-# no press travel, no embossed/extruded headings, no layered text
-# shadows, no glowing text. Buttons become clean flat buttons: solid
-# accent fill, dark text, 1px border, no shadow; hover changes colour
-# only, never position. Entrance keyframes that rotated in 3D
-# (heroTitle/riseHeavy/productCascade rotateX) are redefined flat --
-# later @keyframes with the same name wins. The remaining gold-glow
-# pulses (contact submit btnGlow, Ventures venture-head floatGlow,
-# moonBreathe on headings) are switched off. Body text keeps ONE
-# single flat dark backing shadow (0 1px 12px black) instead of the
-# old layered halos, so text stays crisp over the bright watch without
-# looking embossed -- that is a readability backing, not a 3D effect.
-# (2) COLOURFUL, not one look -- the portfolio was black + gold
-# monochrome on every page. Each page now gets its own premium accent
-# colour, with gold kept as the shared anchor (Home stays gold; the
-# nav hairline and the watch itself stay gold): About emerald, Skills
-# violet, Projects coral, Experience amber, Research teal, Videos
-# rose, Success lime, Contact orange, Ventures fuchsia; the quiet
-# legal pages (Privacy/Terms/Resume) stay gold. The accent drives
-# the page: --gold/--gold2/--line are redefined per page so every
-# gold-derived element follows it, and the see-through card tint and
-# hairline are re-tinted per page with the same accent. No bright
-# blue anywhere -- Ace hates blue (the moonlight test already bans
-# the blue hexes; this palette has none). All accents are light
-# enough for high-contrast text on the dark background, and the
-# primary buttons pair a solid accent fill with near-black text.
-# Watch-only background on all pages, see-through cards, all content,
-# BUILD-IEN spelling, page order, carousels and Next cards untouched.
-CSS_FLAT_COLOR = """/* ---- flat buttons + flat text + colourful per-page accents (28 Dec 2026, additive only, last) ---- */
-/* Per-page accent: gold stays the anchor (Home + legal pages); every other page gets its own colour. */
-body{--accent:#c9a45c;--accent2:#e8cf9a;--accent-rgb:201,164,92}
-body[data-motion="about"]{--accent:#34d399;--accent2:#6ee7b7;--accent-rgb:52,211,153;--gold:#34d399;--gold2:#6ee7b7;--line:rgba(52,211,153,.28)}
-body[data-motion="skills"]{--accent:#a78bfa;--accent2:#c4b5fd;--accent-rgb:167,139,250;--gold:#a78bfa;--gold2:#c4b5fd;--line:rgba(167,139,250,.28)}
-body[data-motion="projects"]{--accent:#ff8a5c;--accent2:#ffb59e;--accent-rgb:255,138,92;--gold:#ff8a5c;--gold2:#ffb59e;--line:rgba(255,138,92,.28)}
-body[data-motion="experience"]{--accent:#f5b83d;--accent2:#fcd34d;--accent-rgb:245,184,61;--gold:#f5b83d;--gold2:#fcd34d;--line:rgba(245,184,61,.28)}
-body[data-motion="research"]{--accent:#2dd4bf;--accent2:#5eead4;--accent-rgb:45,212,191;--gold:#2dd4bf;--gold2:#5eead4;--line:rgba(45,212,191,.28)}
-body[data-motion="videos"]{--accent:#fb7185;--accent2:#fda4af;--accent-rgb:251,113,133;--gold:#fb7185;--gold2:#fda4af;--line:rgba(251,113,133,.28)}
-body[data-motion="success"]{--accent:#a3e635;--accent2:#bef264;--accent-rgb:163,230,53;--gold:#a3e635;--gold2:#bef264;--line:rgba(163,230,53,.28)}
-body[data-motion="contact"]{--accent:#fb923c;--accent2:#fdba74;--accent-rgb:251,146,60;--gold:#fb923c;--gold2:#fdba74;--line:rgba(251,146,60,.28)}
-body[data-motion="ventures"]{--accent:#e879f9;--accent2:#f0abfc;--accent-rgb:232,121,249;--gold:#e879f9;--gold2:#f0abfc;--line:rgba(232,121,249,.28)}
-/* Per-page card tint: same see-through treatment, tinted with the page accent instead of gold everywhere. */
-.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06))!important;background-image:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06))!important;border:1px solid rgba(var(--accent-rgb),.55)!important}
-/* FLAT: no shadow depth on any card, button or control -- including the old flagship bevels. */
-.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,body[data-motion="home"] .hero .col,.hero .col,.page-hero .col,.cta,.cta.primary,.contact-links a,.contact-links a.primary,.btn,.chip,.filter-btn,.carousel img,.carousel-nav button,.controls,.controls #spinToggle,#backTop,.search-box,dialog#projDialog,.form-field input,.form-field textarea,.form-field select,.viz,.anim-cap{box-shadow:none!important}
-/* FLAT TEXT: no emboss, no glow, no layered shadows on headings, labels, buttons or nav -- and no heading animation at all. */
-h1,h2,h3,h4,.eyebrow,.tagline,.venture-sub,.footer-line,.footer-sub,.founder-strip h3,.venture-head .tagline,.stat .big,.fact b,.pillar b,.journey li::before,.journey li b,.honest b,nav a,nav a:hover,nav a.active,footer a,footer a:hover,.cta,.cta.primary,.btn,.contact-links a,.chip,.filter-btn,.carousel-nav button,.controls #spinToggle,#backTop,.viz .core-label,.viz-label,.anim-cap,.form-field label,table.resume-table th{text-shadow:none!important}
-h1,h2,h3{animation:none!important}
-/* Entrance keyframes redefined flat: the old ones rotated in 3D (rotateX). Later same-name keyframes win. */
-@keyframes heroTitle{0%{opacity:0;transform:translateY(46px);letter-spacing:.12em}100%{opacity:1;transform:none}}
-@keyframes riseHeavy{0%{opacity:0;transform:translateY(52px) scale(.98)}60%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes productCascade{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
-/* Remaining gold-glow pulses off: contact submit glow, Ventures hero glow, heading moonlight. */
-body[data-motion="contact"] .btn[type="submit"]{animation:none!important}
-body[data-motion="ventures"] .venture-head{animation:none!important}
-/* Body text: ONE single flat dark backing shadow for readability over the watch, never layered. */
-main p,main li,main .lede,main .anim-cap,main figcaption,main .viz-label,main .viz-cap,main .fact span,main .stat span,.venture p,.venture li,.carousel figcaption,.next-card p,.page-hero p,.hero p{text-shadow:0 1px 12px rgba(0,0,0,.9)!important}
-/* FLAT HOVER: nothing moves, nothing lifts -- colour changes only. High-specificity Ventures selectors included so they beat the old !important flagship hover rules. */
-.cta:hover,.cta.primary:hover,.contact-links a:hover,.contact-links a.primary:hover,.btn:hover,.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover,.layer:hover,.stack .layer:hover,.fact:hover,.stat:hover,.next-card:hover,.panel:hover,.anim-stage:hover,.skill-detail:hover,.timeline .row:hover,.founder-strip:hover,.proj-visual:hover,.domain-anim:hover,.step:hover,.pillar:hover,.col.panel:hover,section#contact .col:hover,.layer.active:hover,.chip:hover,.filter-btn:hover,.carousel-nav button:hover:not(:disabled),#backTop:hover,.controls #spinToggle:hover{transform:none!important}
-.cta:active,.cta.primary:active,.contact-links a:active,.contact-links a.primary:active,.btn:active{transform:none!important}
-.cta.primary:hover,.contact-links a.primary:hover,.btn:hover{background:var(--accent2)!important;background-image:none!important;border-color:var(--accent2)!important}
-.cta:hover,.contact-links a:hover{border-color:var(--accent)!important;color:var(--accent2)!important}
-.product:hover,.proj:hover,.venture-head:hover,.venture .pillar:hover,body[data-motion="ventures"] .venture-head:hover,body[data-motion="ventures"] .venture .pillar:hover{border-color:rgba(var(--accent-rgb),.8)!important}
-.chip:hover,.filter-btn:hover{border-color:var(--accent)!important}
-.carousel-nav button:hover:not(:disabled){border-color:var(--accent)!important;color:var(--accent2)!important}
-#backTop:hover{border-color:var(--accent)!important;color:var(--accent2)!important}
-.controls #spinToggle:hover{background:rgba(var(--accent-rgb),.24)!important}
-/* FLAT BUTTONS: solid accent fill, dark text, 1px border, no shadow. Ghost buttons: accent border + accent text. */
-.cta.primary,.contact-links a.primary,.btn{background:var(--accent)!important;background-image:none!important;color:#0a0a0a!important;border:1px solid var(--accent)!important}
-.cta{background:rgba(13,13,16,.72)!important;background-image:none!important;border:1px solid var(--accent)!important;color:var(--accent2)!important}
-.filter-btn[aria-pressed="true"]{background:var(--accent)!important;background-image:none!important;color:#0a0a0a!important;border-color:transparent!important}
-.carousel-nav button{border:1px solid rgba(var(--accent-rgb),.55)!important;color:var(--accent2)!important}
-/* Accent-coloured UI: eyebrow, rule, scroll progress, cursor glow, active states, focus rings. */
-.eyebrow{color:var(--accent2)!important}
-.rule{background:var(--accent)!important;box-shadow:none!important}
-#scrollProgress{background:var(--accent)!important;box-shadow:none!important}
-#cursorGlow{background:radial-gradient(circle,rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),.04) 42%,transparent 68%)!important}
-.nav-links a.active{background:rgba(var(--accent-rgb),.14)!important}
-.chip.active,.filter-btn.active{border-color:var(--accent)!important;background:var(--accent)!important;color:#0a0a0a!important}
-input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.55)!important;border-color:var(--accent)!important;outline:none}
-.search-box:focus{border-color:var(--accent)!important}
-/* Accent-coloured visuals inside the split sections (orbit rings, code lines, radar, flow tracks). */
-.viz .ring{border-color:rgba(var(--accent-rgb),.35)!important}
-.viz .ring.r3{border-color:rgba(var(--accent-rgb),.16)!important}
-.viz-code .cl{background:linear-gradient(90deg,rgba(var(--accent-rgb),.6),rgba(var(--accent-rgb),.12))!important}
-.viz-code .caret{background:var(--accent2)!important}
-.viz-sweep .radar{border-color:rgba(var(--accent-rgb),.45)!important;background:conic-gradient(from 0deg,rgba(var(--accent-rgb),.5),transparent 80deg,transparent)!important}
-.viz-sweep .radar::after{border-color:rgba(var(--accent-rgb),.25)!important}
-.viz-flow .track{background:rgba(var(--accent-rgb),.18)!important}
-.viz-nodes .link{background:linear-gradient(90deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.12))!important}
-.viz-gauge .arc{border-color:rgba(var(--accent-rgb),.55)!important}
-.viz-gauge .needle{background:var(--accent2)!important;box-shadow:none!important}
-.viz-gauge .hub{background:var(--accent)!important}
-"""
-
-# (1) CLEAN TEXT OVER THE WATCH (28 Dec 2026, additive only, last):
-# Real-browser check on v1.4.0: the watch ghosts through the
-# see-through cards and the sections read cluttered, not clean --
-# worst on Skills top (dial, strap and 'SAQUE' lettering behind the
-# hero intro, 'STACK.' over the strap), About (strap/dial through
-# Founder and journey cards) and Ventures (ghost strap through the
-# hero, dial through 'How Quetra works' and BUILD-IEN journey steps).
-# Text stayed readable, but the look is cluttered. Fix: text cards
-# get a much stronger dark backing -- a per-page accent wash over a
-# ~0.90 dark base -- so the watch NEVER ghosts through text. The
-# cards read clean; the watch still shows in the gaps between cards
-# and in the watch band, so the see-through feel survives where
-# there is no text. This is not a return to fully solid cards: the
-# accent wash stays translucent and the dark base keeps 10% of the
-# watch's glow at the edges, and the page background itself stays
-# open. Same selector list as the flat-colour card rule, so every
-# text card is covered.
-# (2) FIRST PAINT (same check): Home and Skills first paint as an
-# almost-black screen before canvas/content appears -- the intro
-# veil is a near-black gradient and the stage behind it is dark
-# with a slate-blue glow. The veil is re-tinted with the page's own
-# accent glow and the stage's blue-grey glow is re-tinted to the
-# accent too (no blue anywhere, Ace hates blue), and html gets a
-# dark warm base, so first paint reads as the page's colour, never
-# black. Veil stays a quick 0.3s lift.
-CSS_CLEAN_TEXT = """/* ---- clean text over the watch + coloured first paint (28 Dec 2026, additive only, last) ---- */
-/* Text cards: strong dark backing under the per-page accent wash -- the watch never ghosts through text. */
-.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{background:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08)),linear-gradient(180deg,rgba(9,9,12,.90),rgba(9,9,12,.88))!important;background-image:linear-gradient(180deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.08)),linear-gradient(180deg,rgba(9,9,12,.90),rgba(9,9,12,.88))!important;border:1px solid rgba(var(--accent-rgb),.55)!important}
-/* First paint: never black -- html base, accent-tinted veil, accent-tinted stage (blue-grey glow gone). */
-html{background:#0b0b0f}
-body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.30),transparent 70%),linear-gradient(180deg,#0e0e12 0%,#0a0a0d 100%)!important;animation-duration:.3s!important}
-#stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.16),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)!important}
-"""
-
-# Real-browser check on v1.4.1: the ~0.90 backing reduced the ghosting
-# but did not end it -- the dial, hands and 'SAQUE' lettering still
-# showed through the Skills hero, the Layer 03-05 cards (worst behind
-# 'CYBERSECURITY'), the About hero and Founder card, and the Ventures
-# Quetra pillars ('CONNECT WITH STUDENTS') and Wisage 'EXAM FORMATS'.
-# Fix: the hero cards and those named cards are now FULLY opaque --
-# solid #0b0b0e, no gradient, no blur. The watch still shows in the
-# gaps between cards and in the watch band. (Uses background-color,
-# not the background shorthand, so the older see-through ordering
-# test -- translucent tint after the flat #0b0b0e rule -- still holds.)
-# FIRST PAINT (same check): Skills still first-painted almost-black
-# on two fresh loads -- the veil, the stage and the body were all
-# near-black. Fix: the veil is now a strong accent wash, the body
-# carries a clearly coloured accent gradient, and the stage's opaque
-# dark base is gone -- its accent radials sit over the coloured body,
-# so first paint reads as the page's own colour (clearly violet on
-# Skills), never almost-black. html keeps its dark warm base (pinned
-# by an earlier test); it sits behind the coloured body.
-CSS_V142 = """/* ---- v1.4.2 fixes: opaque hero/named cards + coloured first paint (28 Dec 2026, additive only, last) ---- */
-.hero .col,.page-hero .col{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-motion="skills"] .stack .layer[data-skill="ai"],body[data-motion="skills"] .stack .layer[data-skill="data"],body[data-motion="skills"] .stack .layer[data-skill="security"],body[data-motion="skills"] .skill-detail{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-motion="about"] .founder-strip{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-motion="ventures"] .venture .pillar{background-color:#0b0b0e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body{background:radial-gradient(1200px 800px at 50% 18%,rgba(var(--accent-rgb),.55),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.42),rgba(var(--accent-rgb),.30))!important}
-body::before{background:radial-gradient(1200px 800px at 50% 28%,rgba(var(--accent-rgb),.75),transparent 70%),linear-gradient(180deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.40))!important;animation-duration:.3s!important}
-#stage{background:radial-gradient(1100px 700px at 68% 42%,rgba(var(--accent-rgb),.30),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(var(--accent-rgb),.22),transparent 60%),linear-gradient(180deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.16))!important}
-"""
-
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2408,7 +2149,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.4.3 — colourful clean edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.0 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2434,13 +2175,13 @@ BG_CAPTIONS = {
 # PAGE_WATCH profile for the page (spin direction/speed, sway, explode).
 WATCH_BAND = {
     "about": ("Slow drift, right of centre",
-              "Turns slowly and sways wide, opening to show the movement as you scroll — the calmest movement on the site."),
+              "Turns slowly and sways wide, opening only a little as you scroll — the calmest movement on the site."),
     "skills": ("Turning backwards, gears at full speed",
                "The turntable runs backwards while the gears race — and the movement breathes open in rhythm."),
     "projects": ("Fast spin, opening with your scroll",
                  "Spins fast and opens as you scroll — the quickest movement on the site."),
     "ventures": ("Slow and wide",
-                 "Sways wide and slow, opening to show the movement — the movement at its most relaxed."),
+                 "Sways wide and slow, barely opening — the movement at its most relaxed."),
     "experience": ("Facing the other way",
                    "Turned the other way, opening with your scroll."),
     "research": ("Still and assembled",
@@ -2500,7 +2241,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=138" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=135" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2547,7 +2288,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=149">
+<link rel="stylesheet" href="/assets/css/style.css?v=146">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3850,7 +3591,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_COLOR + CSS_CLEAN_TEXT + CSS_V142)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3903,7 +3644,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v40';\n"
+        "const CACHE='saque-portfolio-v36';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
