@@ -576,6 +576,83 @@ for _old, _new in WATCH_ALWAYS:
     assert _old in WATCH_JS, "watch always-visible target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch geometry, DOM-aware framing (28 Dec 2026): real-browser check
+# 11:02 IST on 2e8d0eb found the watch STILL disappears at some scroll
+# positions even though opacity is 0.85+/0.45 and visibility is always
+# visible -- so the root cause is NOT opacity, it is geometry:
+# (1) Home, one screen down (The Maker): the watch is completely absent
+# -- the Maker panel is .col.right, i.e. it sits on the RIGHT side of
+# the centred 1180px wrap, exactly where the watch was parked (x 5.8
+# puts the dial centre at ~64% of the viewport, the panel spans
+# ~45-81%), so the solid opaque card hides it whole. (2) Home, two
+# screens down: explode is 999, fly screws fly to radius 1.95+2.6 =
+# 4.55 local units, so the exploded watch is wider than the gap and
+# only a strap fragment shows at the far right edge. (3) Skills top:
+# the watch (x -1.4) sits at ~46% of the viewport, i.e. behind the
+# opaque 720px hero card, only a sliver peeking out. The previous fix
+# only raised opacity and did not move it.
+# Fix, JS only: every frame the watch is framed from the live DOM --
+# measure the right edge of the actual opaque card surfaces in view
+# (.col/.panel/.product/... -- NOT the .wrap layout container, whose
+# right edge can sit far past the card inside it: the Ventures hero
+# wrap is 1760px wide while its card is only 880px) and park the
+# watch in the open gap to the right of the widest card, sized so the
+# WHOLE watch fits that gap even at full explode (bounding radius
+# grows with e, fly-screw spread capped 2.6 -> 1.1, scale = min(fit,
+# per-page preference) so it can never overflow the slot; if a slot
+# is narrower than the watch at minimum scale, centre the watch on
+# the slot instead of shoving it off the right edge). The camera now
+# looks straight ahead (lookAt x 0) instead of chasing the watch at
+# 0.55x, so the watch's screen position is exactly the computed slot
+# centre. Inside the watch-band the slot is the right half of the
+# viewport, so the band moment stays big. Mobile is untouched (watch
+# above the full-width hero panel, as before). Per-page profiles keep
+# driving spin/sway/yaw/pitch/gear/explode; x survives as a small
+# nudge inside the slot and scale as a size preference capped by the
+# fit, so every page still feels distinct. Nothing else changes.
+WATCH_GEOMETRY = [
+    ("    var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);\n"
+     "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}",
+     "    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);\n"
+     "    var camZNow=(mobile?16:13.4)-e*1.1+(1-introE)*3.2+pageWatch.camZ;\n"
+     "    var halfHNow=Math.tan(19*Math.PI/180)*camZNow;\n"
+     "    var halfWNow=halfHNow*camera.aspect;\n"
+     "    var pxPerUnitNow=innerHeight/(2*halfHNow);\n"
+     "    var targetX=0,targetY=0,frameS=0.5;\n"
+     "    if(mobile){targetX=0;targetY=3.2;frameS=0.46;}\n"
+     "    else{\n"
+     "      var contentRight=innerWidth*0.5,surfList=document.querySelectorAll('main .col,main .panel,main .product,main .proj,main .layer,main .skill-detail,main .timeline .row,main .stat,main .next-card,main .anim-stage,main .venture-head,main .pillar,main .step,main .journey,main .carousel,main .car-stage,main .founder-strip,main .play-disc,main .feature-demo,main .search-box,main .venture>p,main .domain-anim,main .proj-visual,main .form-field');\n"
+     "      for(var si=0;si<surfList.length;si++){\n"
+     "        var sR=surfList[si].getBoundingClientRect();\n"
+     "        if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;\n"
+     "        if(sR.right>contentRight)contentRight=sR.right;\n"
+     "      }\n"
+     "      var slotL=contentRight+14,slotR=innerWidth-14;\n"
+     "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}\n"
+     "      var slotW=Math.max(0,slotR-slotL);\n"
+     "      var radW=Math.max(2.6,1.95+1.1*e)*1.15;\n"
+     "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
+     "      frameS=Math.max(0.16,Math.min(0.85*pageWatch.scale,fitS));\n"
+     "      var halfPx=radW*frameS*pxPerUnitNow;\n"
+     "      var slotC=(slotL+slotR)/2+pageWatch.x*6;\n"
+     "      if(slotW>=2*halfPx-1){slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));}\n"
+     "      targetX=((slotC/innerWidth)*2-1)*halfWNow;\n"
+     "      targetY=0;\n"
+     "    }"),
+    ("    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);",
+     "    /* intro/introE are computed up in the framing block, so the camera maths agrees */"),
+    ("    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.2)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));\n"
+     "    watch.scale.multiplyScalar(pageWatch.scale);",
+     "    watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));"),
+    ("    camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);",
+     "    camera.lookAt(0,mobile?0.2:watch.position.y*0.6,0);"),
+    ("      s.mesh.position.copy(s.base).addScaledVector(s.dir,2.6*e);",
+     "      s.mesh.position.copy(s.base).addScaledVector(s.dir,1.1*e);"),
+]
+for _old, _new in WATCH_GEOMETRY:
+    assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -2096,7 +2173,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=131" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=132" defer></script>') if watch else ""
     if car:
         # Ventures car showcase (28 Dec 2026): the sedan scene loads only
         # on /ventures -- no other page references car.js or #car-stage.
@@ -3880,7 +3957,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v26';\n"
+        "const CACHE='saque-portfolio-v27';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

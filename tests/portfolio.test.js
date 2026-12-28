@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=131'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=132'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -102,8 +102,9 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   assert.ok(watch.includes('__threeReady'), 'watch must boot from the __threeReady promise, with no arbitrary retry timeout');
   assert.ok(!watch.includes('__tries'), 'old 10-second retry window must be gone');
   assert.ok(watch.includes("dataset.mode==='bg'"), 'watch.js must detect bg mode');
-  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch must park further right, not side-travel with scroll');
-  assert.ok(watch.includes('bg?(mobile?0.30:0.48)'), 'bg watch must be smaller and subtler than Home');
+  assert.ok(watch.includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
+  assert.ok(watch.includes('slotL'), 'watch must park in the open gap beside the content column');
+  assert.ok(watch.includes('frameS'), 'watch scale must be fit to the gap so the whole exploded watch stays in frame');
   // Drag must reach the watch: main sits above the fixed stage, so a
   // canvas-only listener never fires -- a mouse drag starting on
   // non-interactive page area must also spin it.
@@ -199,7 +200,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -302,7 +303,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
   assert.ok(all.includes('style.css?v=140'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
@@ -366,8 +367,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=131'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v26'), 'service worker cache must be v24');
+  assert.ok(home.includes('watch.js?v=132'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -478,8 +479,8 @@ test('subpage watch stays calm: never exploded, no labels, no controls pill over
   assert.ok(watch.includes('!bg&&autoDemo===0'), 'auto-demo must be off on bg pages');
   assert.ok(watch.includes('if(bg)return;scrollDriven=false'), 'explode slider must be inert on bg pages');
   assert.ok(watch.includes('!bg&&e>0.45'), 'part labels must be off on bg pages');
-  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch must park further right than before');
-  assert.ok(watch.includes('bg?(mobile?0.30:0.48)'), 'bg watch must be smaller than before');
+  assert.ok(watch.includes('contentRight'), 'bg watch must frame itself from the live content column');
+  assert.ok(watch.includes('frameS'), 'bg watch scale must be fit to the gap');
   // Home keeps the full experience: scroll explode, auto-demo, labels.
   assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
   assert.ok(watch.includes('autoDemo===1'), 'home auto-demo must survive');
@@ -754,7 +755,7 @@ test('transparent cards 28 Dec: no solid blocks, watch shows through, hero + Rea
   // now set by the watch-behind-cards fix (targetX 1.1, scale 0.86).
   assert.ok(watch.includes('var side=1;'), 'home watch must be parked, not travelling side to side');
   assert.ok(!watch.includes('var side=keyframe(p,X_KEYS);'), 'home watch must not use the side-travel keyframes');
-  assert.ok(watch.includes('(mobile?0.46:0.86)'), 'home watch must be bigger and centred behind the cards (was 0.72 parked right)');
+  assert.ok(watch.includes('frameS'), 'watch scale must be fit to the measured gap beside the content column (was fixed 0.86 behind the cards)');
   assert.ok(watch.includes('keyframe(p,EXP_KEYS)'), 'home scroll explode must survive');
   // The fix lives in the generator, so regenerating cannot revert it.
   assert.ok(gen.includes('CSS_TRANSPARENT'), 'build.py must carry the transparent-cards block');
@@ -772,10 +773,10 @@ test('watch behind cards + real viz content 28 Dec: watch centred behind Home ca
   // column (targetX 1.1, not 3.0 in the right margin) and bigger
   // (0.86, not 0.72), so it shows through the cards instead of only
   // in the black space beside them. Subpages (bg mode, 3.4) untouched.
-  assert.ok(watch.includes('(mobile?0:1.1)'), 'home watch must sit at targetX 1.1, centred behind the content column');
-  assert.ok(!watch.includes('(mobile?0:side*3.0)'), 'home watch must not sit at targetX 3.0 in the right margin');
-  assert.ok(watch.includes('(mobile?0.46:0.86)'), 'home watch must be 0.86 scale so it reads through the cards');
-  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'subpage bg watch must stay parked at 3.4');
+  assert.ok(watch.includes('contentRight'), 'watch must sit in the open gap beside the content column, measured from the live DOM');
+  assert.ok(watch.includes('slotC'), 'watch centre must be the centre of the measured gap, never behind a card');
+  assert.ok(!watch.includes('(mobile?0:side*3.0)'), 'watch must not sit at a fixed targetX in the right margin');
+  assert.ok(watch.includes('frameS'), 'watch scale must be fit to the measured gap');
   // (2) Layering pinned: stage below, labels above stage, main above
   // both -- no exploded part can sit in front of or straddle a border.
   assert.ok(css.includes('body[data-motion="home"] #stage{z-index:0;opacity:1}'), 'home stage must be z-index 0');
@@ -888,7 +889,7 @@ test('watch pinned behind content at every scroll depth + Layer 01 code types in
   assert.ok(css.includes('.viz-code .cl:nth-child(5){animation-delay:-7.2s}'), 'last code line must be staggered too');
   assert.ok(read('skills.html').includes('def score_invoice(doc):'), 'Layer 01 real code lines must stay');
   // Nothing else changed: watch geometry untouched, BUILD-IEN exact.
-  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
 });
 
@@ -917,7 +918,7 @@ test('small body text stays high-contrast over the bright watch 28 Dec: dimmed c
   assert.ok(gen.indexOf('CSS_READABILITY') > gen.indexOf('CSS_LAYERPIN'), 'readability block must be defined after the layer-pin block');
   assert.ok(css.lastIndexOf('rgba(217,184,119,.20)') > css.lastIndexOf('rgba(217,184,119,.14),rgba(178,140,70,.06)'), 'stronger home tint must come after the layer-pin tint so it wins');
   // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
-  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
   assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
@@ -1006,9 +1007,9 @@ test('visible watch moment per subpage + no debris in gaps 28 Dec: every subpage
   assert.ok(watch.includes('bandInView'), 'watch must gate its motion on the band being in view');
   assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
   assert.ok(watch.includes('Math.max(pageWatch.explodeCap,0.35)'), 'gentle profiles must open enough to be seen inside the band');
-  assert.ok(watch.includes("if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"), 'watch must use its per-page profile position for the whole scroll, not park in the right margin outside the band');
+  assert.ok(watch.includes('contentRight'), 'watch must frame itself from the live content column for the whole scroll, not a fixed parked x');
   assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'stage must stay visible outside the band at dim opacity and go full inside it');
-  assert.ok(watch.includes('*(1-e*0.2)*'), 'Home watch must shrink more as it opens so exploded parts stay coherent');
+  assert.ok(watch.includes('1.95+1.1*e'), 'fly-screw spread must be capped so the fully exploded watch still fits its gap');
   assert.ok(css.includes('.watch-band{min-height:92svh'), 'watch band must be a tall card-free section');
   assert.ok(css.includes('.watch-band-inner{position:absolute'), 'band caption must sit over the empty band');
   assert.ok(gen.includes('CSS_WATCHBAND'), 'build.py must carry the watch-band CSS block');
@@ -1063,7 +1064,7 @@ test('content visibility audit 28 Dec: every text type crisp over the watch, not
   assert.ok(gen.includes('CSS_AUDIT'), 'build.py must carry the content-visibility audit block');
   assert.ok(gen.indexOf('CSS_AUDIT') > gen.indexOf('CSS_READABILITY'), 'audit block must be defined after the readability block');
   // Nothing else changed: watch geometry untouched, typing loop intact, BUILD-IEN exact.
-  assert.ok(read('assets/js/watch.js').includes('(mobile?0:1.1)'), 'Home watch must stay parked at targetX 1.1 behind the content');
+  assert.ok(read('assets/js/watch.js').includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
   assert.ok(css.includes('@keyframes vizType'), 'typing keyframes must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
@@ -1125,8 +1126,8 @@ test('clean background behind text + deeper 3D cards + distinct watch motion per
   // buttons, watch parking, layer pin, typing loop, BUILD-IEN exact.
   assert.ok(css.includes('rgba(217,184,119,.20),rgba(178,140,70,.09)'), 'stronger home tint must survive');
   assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{text-shadow:none!important}'), 'gold buttons must stay shadow-free');
-  assert.ok(watch.includes('bg?(mobile?0:3.4)'), 'bg watch parking must survive');
-  assert.ok(watch.includes('(mobile?0:1.1)'), 'home watch parking must survive');
+  assert.ok(watch.includes('contentRight'), 'DOM-aware watch framing must survive');
+  assert.ok(watch.includes('slotL'), 'watch gap slot must survive');
   assert.ok(watch.includes('autoAngle+=dt*0.35'), 'continuous turntable must survive');
   assert.ok(css.includes('@keyframes vizType'), 'typing loop must survive');
   assert.ok(!css.includes('preserve-3d'), 'preserve-3d must stay gone from CSS');
@@ -1186,7 +1187,8 @@ test('truly flat secondary cards + watch containment 28 Dec: 3D only on flagship
   // Earlier pinned fixes survive.
   assert.ok(watch.includes('bandInView'), 'band motion gating must survive');
   assert.ok(watch.includes("explodeTarget=!bandInView?0:"), 'watch must stay assembled outside the band');
-  assert.ok(watch.includes("if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}"), 'watch must use its per-page profile position for the whole scroll');
+  assert.ok(watch.includes('contentRight'), 'watch must frame itself from the live content column for the whole scroll');
+  assert.ok(watch.includes('pageWatch.x*6'), 'per-page profile x must survive as a small nudge inside the measured gap');
   assert.ok(css.includes('backdrop-filter:blur(28px)'), 'clean 28px card blur must survive');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Build-In/.test(read('ventures.html')), 'Build-In spelling must not appear on Ventures');
@@ -1298,4 +1300,47 @@ test('car scene: procedural sedan with watch-like interaction', () => {
   const css = read('assets/css/style.css');
   assert.ok(css.includes('#car-stage{position:relative'), 'car stage must be in-flow, not fixed');
   assert.ok(css.includes('.car-controls'), 'car controls styling missing');
+});
+
+test('watch geometry 28 Dec: whole watch stays in the open gap beside the content column at every scroll position', () => {
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // Real-browser check 11:02 IST on 2e8d0eb: the watch still disappeared
+  // at some scroll positions even though opacity was 0.85+/0.45 and
+  // visibility was always visible -- root cause is geometry, not opacity:
+  // Home Maker panel is .col.right (right side of the centred wrap,
+  // exactly where x 5.8 parked the watch), explode 999 flew screws to
+  // radius 4.55 so only a strap fragment showed at the far right edge,
+  // and Skills x -1.4 sat behind the opaque 720px hero card.
+  assert.ok(gen.includes('WATCH_GEOMETRY'), 'build.py must carry the watch-geometry patch');
+  assert.ok(gen.indexOf('WATCH_GEOMETRY') > gen.indexOf('WATCH_ALWAYS'), 'geometry patch must be applied after the always-visible patch');
+  // The framing is measured from the live DOM, not a fixed parked x.
+  assert.ok(watch.includes('contentRight'), 'watch must measure the content column right edge from the live DOM');
+  assert.ok(watch.includes("document.querySelectorAll('main .col,main .panel,main .product"), 'watch must measure the actual card surfaces in view, not the .wrap container');
+  assert.ok(watch.includes('slotL'), 'watch must park in the gap to the right of the content column');
+  assert.ok(watch.includes('bandInView'), 'watch band must widen the slot to the right half of the viewport');
+  // Scale is fit to the gap at the current explode level, so the whole
+  // watch fits even fully exploded; fly-screw spread is capped.
+  assert.ok(watch.includes('1.95+1.1*e'), 'exploded bounding radius must use the capped fly-screw spread');
+  assert.ok(!watch.includes('addScaledVector(s.dir,2.6*e)'), 'old 2.6 fly-screw spread must be gone');
+  assert.ok(watch.includes('frameS'), 'watch scale must be the gap fit, capped by the per-page size preference');
+  assert.ok(watch.includes('pageWatch.scale'), 'per-page scale preference must survive as the fit cap');
+  assert.ok(watch.includes('pageWatch.x*6'), 'per-page x must survive as a small nudge inside the slot');
+  // Camera looks straight ahead so the computed slot centre is the
+  // screen centre of the watch -- no 0.55x lookAt chase.
+  assert.ok(watch.includes('camera.lookAt(0,'), 'camera must look straight ahead, not chase the watch');
+  assert.ok(!watch.includes('camera.lookAt(watch.position.x*0.55'), 'old lookAt chase must be gone');
+  // No fixed parking may remain: no hard-coded targetX per mode.
+  assert.ok(!watch.includes('bg?(mobile?0:3.4)'), 'fixed bg parking must be gone');
+  assert.ok(!watch.includes('(mobile?0:1.1)'), 'fixed home parking must be gone');
+  // Per-page distinct motion survives: spin/sway/yaw/gear/explode.
+  assert.ok(watch.includes('PAGE_WATCH'), 'per-page watch profiles must survive');
+  assert.ok(watch.includes('pageWatch.spin'), 'turntable speed must vary per page');
+  assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
+  assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
+  // Version + cache bump so returning visitors get the new framing.
+  assert.ok(read('index.html').includes('watch.js?v=132'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v27'), 'service worker cache must be v27');
+  // Car showcase untouched by this fix.
+  assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
 });

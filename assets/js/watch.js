@@ -412,7 +412,7 @@ function frame(){
       part.group.rotation.z=part.spin*le;
     });
     flyScrews.forEach(function(s){
-      s.mesh.position.copy(s.base).addScaledVector(s.dir,2.6*e);
+      s.mesh.position.copy(s.base).addScaledVector(s.dir,1.1*e);
       s.mesh.rotation.z=s.spin*e;s.mesh.rotation.x=e*2.2;
     });
     gears.forEach(function(g){g.mesh.rotation.z+=g.speed*dt*(reduced?0.3:1)*(1+e*1.4)*pageWatch.gear;});
@@ -426,14 +426,37 @@ function frame(){
     clockEl.innerHTML='Your time <b>'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'</b>';
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35*pageWatch.spin;}}
     var side=1;/* parked right on Home: no side travel, never straddles a card border */
-    var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);
-    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}
+    /* intro/introE are computed up in the framing block, so the camera maths agrees */
+    var camZNow=(mobile?16:13.4)-e*1.1+(1-introE)*3.2+pageWatch.camZ;
+    var halfHNow=Math.tan(19*Math.PI/180)*camZNow;
+    var halfWNow=halfHNow*camera.aspect;
+    var pxPerUnitNow=innerHeight/(2*halfHNow);
+    var targetX=0,targetY=0,frameS=0.5;
+    if(mobile){targetX=0;targetY=3.2;frameS=0.46;}
+    else{
+      var contentRight=innerWidth*0.5,surfList=document.querySelectorAll('main .col,main .panel,main .product,main .proj,main .layer,main .skill-detail,main .timeline .row,main .stat,main .next-card,main .anim-stage,main .venture-head,main .pillar,main .step,main .journey,main .carousel,main .car-stage,main .founder-strip,main .play-disc,main .feature-demo,main .search-box,main .venture>p,main .domain-anim,main .proj-visual,main .form-field');
+      for(var si=0;si<surfList.length;si++){
+        var sR=surfList[si].getBoundingClientRect();
+        if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;
+        if(sR.right>contentRight)contentRight=sR.right;
+      }
+      var slotL=contentRight+14,slotR=innerWidth-14;
+      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}
+      var slotW=Math.max(0,slotR-slotL);
+      var radW=Math.max(2.6,1.95+1.1*e)*1.15;
+      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));
+      frameS=Math.max(0.16,Math.min(0.85*pageWatch.scale,fitS));
+      var halfPx=radW*frameS*pxPerUnitNow;
+      var slotC=(slotL+slotR)/2+pageWatch.x*6;
+      if(slotW>=2*halfPx-1){slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));}
+      targetX=((slotC/innerWidth)*2-1)*halfWNow;
+      targetY=0;
+    }
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
-    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
-    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.2)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
-    watch.scale.multiplyScalar(pageWatch.scale);
+    /* intro/introE are computed up in the framing block, so the camera maths agrees */
+    watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;
     watch.rotation.y+=pageWatch.yaw;
@@ -441,7 +464,7 @@ function frame(){
     watch.rotation.z=Math.sin(t*0.3)*0.015;
     camera.position.z=(mobile?16:13.4)-e*1.1+(1-introE)*3.2;
     camera.position.z+=pageWatch.camZ;
-    camera.lookAt(watch.position.x*0.55,mobile?0.2:watch.position.y*0.6,0);
+    camera.lookAt(0,mobile?0.2:watch.position.y*0.6,0);
     var targetOp=bg?(bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)):Math.max(0.85,1-0.15*e);
     var curOp=(typeof stage._op==='number')?stage._op:targetOp;
     stage._op=curOp+(targetOp-curOp)*Math.min(1,dt*8);
