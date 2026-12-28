@@ -426,7 +426,7 @@ function frame(){
     clockEl.innerHTML='Your time <b>'+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds())+'</b>';
     if(!dragging){dragY+=velY;velY*=0.94;dragX+=velX;velX*=0.94;dragX=Math.max(-1.15,Math.min(1.15,dragX));if(spinOn&&!reduced&&elapsed-lastDragEnd>1.5){autoAngle+=dt*0.35*pageWatch.spin;}}
     var side=1;/* parked right on Home: no side travel, never straddles a card border */
-    /* intro/introE are computed up in the framing block, so the camera maths agrees */
+    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
     var camZNow=(mobile?16:13.4)-e*1.1+(1-introE)*3.2+pageWatch.camZ;
     var halfHNow=Math.tan(19*Math.PI/180)*camZNow;
     var halfWNow=halfHNow*camera.aspect;
@@ -455,7 +455,7 @@ function frame(){
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
     watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
     watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
-    /* intro/introE are computed up in the framing block, so the camera maths agrees */
+    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
     watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;
     watch.rotation.x=0.14-e*0.22+dragX+mouseY*0.08;

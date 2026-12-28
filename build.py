@@ -639,8 +639,17 @@ WATCH_GEOMETRY = [
      "      targetX=((slotC/innerWidth)*2-1)*halfWNow;\n"
      "      targetY=0;\n"
      "    }"),
-    ("    var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);",
-     "    /* intro/introE are computed up in the framing block, so the camera maths agrees */"),
+    # NOTE (28 Dec 2026 regression fix): there used to be a second tuple here
+    # replacing the original intro line with a comment ("intro/introE are
+    # computed up in the framing block"). It had to go: the loop below uses
+    # str.replace with NO count, so it replaced ALL occurrences -- including
+    # the identical intro line the first tuple had just inserted into the
+    # framing block. Result: introE was used at 4 places with no definition
+    # anywhere, frame() threw "introE is not defined" on the first frame,
+    # and the watch vanished on every page. The original intro line now
+    # stays where it was (it re-defines the same values, harmless), and
+    # the framing-block copy stays too. Never re-add a global replace of
+    # a line that also occurs in the framing block.
     ("    watch.scale.setScalar((bg?(mobile?0.30:0.48):(mobile?0.46:0.86))*(1-e*0.2)*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));\n"
      "    watch.scale.multiplyScalar(pageWatch.scale);",
      "    watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));"),
@@ -2190,7 +2199,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=132" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=133" defer></script>') if watch else ""
     if car:
         # Ventures car showcase (28 Dec 2026): the sedan scene loads only
         # on /ventures -- no other page references car.js or #car-stage.
@@ -3978,7 +3987,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v28';\n"
+        "const CACHE='saque-portfolio-v29';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
