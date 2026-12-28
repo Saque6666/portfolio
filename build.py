@@ -1996,6 +1996,23 @@ main p,main li,main .lede,main figcaption,main .meta-row span,main .fact span,ma
 body[data-motion="contact"] .btn[type="submit"]{animation:none!important}
 """
 
+CSS_FLAT_H = """/* ---- flat headings too (28 Dec 2026) ----
+   Ace reversed his earlier call: flatten the headings as well.
+   All headings (h1/h2/h3/h4) and the small letter-spaced eyebrow labels:
+   no text-shadow, no drop shadow, no halo, no glow, no emboss -- flat
+   and clean like the paragraph text already is. The moonBreathe glow
+   animation on headings is redefined to a no-op so it cannot put a
+   glow back. Readability without any 3D effect: headings inside cards
+   keep their existing dark card panel as the backing; the watch-band
+   headings sit directly over the watch with no panel at all, so they
+   get a flat solid dark backing (solid fill, no shadow, no gradient,
+   no bevel). Background, watch, colours, buttons, paragraph text,
+   cards, layout, content untouched. */
+h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.venture-sub,.watch-band h2{text-shadow:none!important}
+@keyframes moonBreathe{0%,100%{text-shadow:none}50%{text-shadow:none}}
+.watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2165,7 +2182,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.1 — gold luxury-watch edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.2 — gold luxury-watch edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2304,7 +2321,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=147">
+<link rel="stylesheet" href="/assets/css/style.css?v=148">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3607,7 +3624,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT)
+    (ROOT / "assets/css/style.css").write_text(CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H)
     (ROOT / "assets/js/main.js").write_text(MAIN_JS)
     (ROOT / "assets/js/watch.js").write_text(WATCH_JS)
     for slug, html in PAGES.items():
@@ -3660,7 +3677,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v37';\n"
+        "const CACHE='saque-portfolio-v38';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

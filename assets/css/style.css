@@ -1558,3 +1558,18 @@ main p,main li,main .lede,main figcaption,main .meta-row span,main .fact span,ma
 .cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}
 #backTop:hover{box-shadow:none!important}
 body[data-motion="contact"] .btn[type="submit"]{animation:none!important}
+/* ---- flat headings too (28 Dec 2026) ----
+   Ace reversed his earlier call: flatten the headings as well.
+   All headings (h1/h2/h3/h4) and the small letter-spaced eyebrow labels:
+   no text-shadow, no drop shadow, no halo, no glow, no emboss -- flat
+   and clean like the paragraph text already is. The moonBreathe glow
+   animation on headings is redefined to a no-op so it cannot put a
+   glow back. Readability without any 3D effect: headings inside cards
+   keep their existing dark card panel as the backing; the watch-band
+   headings sit directly over the watch with no panel at all, so they
+   get a flat solid dark backing (solid fill, no shadow, no gradient,
+   no bevel). Background, watch, colours, buttons, paragraph text,
+   cards, layout, content untouched. */
+h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.venture-sub,.watch-band h2{text-shadow:none!important}
+@keyframes moonBreathe{0%,100%{text-shadow:none}50%{text-shadow:none}}
+.watch-band h2,.watch-band .eyebrow{display:inline-block;background:#0b0b0e;padding:10px 18px;border-radius:10px}
