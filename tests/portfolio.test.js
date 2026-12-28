@@ -84,7 +84,7 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=133'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=134'), `${p} must load watch.js cache-busted`);
     // No top banner anywhere: the watch must not be a block in the flow.
     assert.ok(!html.includes('class="mini-watch"'), `${p} must not carry the old mini-watch banner`);
     assert.ok(!html.includes('data-mode="mini"'), `${p} must not be in mini mode`);
@@ -105,6 +105,23 @@ test('watch as background on every page v1.2.0: same 3D watch, fixed behind the 
   assert.ok(watch.includes('contentRight'), 'watch must frame itself from the live content column, not a fixed parked x');
   assert.ok(watch.includes('slotL'), 'watch must park in the open gap beside the content column');
   assert.ok(watch.includes('frameS'), 'watch scale must be fit to the gap so the whole exploded watch stays in frame');
+  // Watch framing niggles, 28 Dec 2026 (real-browser check on e13eef1):
+  // (1) the watch must snap to its framed slot on the first frame -- it
+  // used to start at x=0 (viewport centre, behind the hero card) and
+  // lerp out over ~2s, so on Skills top it read as hidden, then swinging
+  // out; (2) the bounding radius must be the true worst-case horizontal
+  // extent -- the sapphire crystal dome (radius 1.86, swung to
+  // z 0.72+3.15e) dominates, and the old 1.95+1.1e underestimated full
+  // explode by ~0.8 units, clipping the gold ring off the right edge;
+  // (3) the slot centre must be clamped unconditionally, and the
+  // rendered centre clamped in screen space every frame, so the whole
+  // watch stays inside the viewport at every scroll position and every
+  // explode level -- no conditional clamp, no lerp lag off-screen.
+  assert.ok(watch.includes('firstFrame'), 'watch must snap to its framed slot on the first frame, not lerp in from behind the hero card');
+  assert.ok(watch.includes('Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2))'), 'watch bounding radius must be the true crystal-dome extent, not the old 1.95+1.1e underestimate');
+  assert.ok(!watch.includes('if(slotW>=2*halfPx-1)'), 'old conditional slot clamp must be gone -- the centre must be clamped unconditionally');
+  assert.ok(watch.includes('slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC))'), 'slot centre must be clamped unconditionally into the framed slot');
+  assert.ok(watch.includes('_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx))'), 'rendered watch centre must be clamped in screen space every frame so it never leaves the viewport mid-scroll');
   // Drag must reach the watch: main sits above the fixed stage, so a
   // canvas-only listener never fires -- a mouse drag starting on
   // non-interactive page area must also spin it.
@@ -200,7 +217,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.7'), 'gold must be clearcoat-polished');
   assert.ok(watch.includes('glow=new THREE.PointLight'), 'luxury glow light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24 so stale pages are purged');
 });
 
 test('heavy cinematic animation v1.0.5 present, content preserved', () => {
@@ -311,7 +328,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24');
+  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
   assert.ok(all.includes('style.css?v=142'), 'stylesheet must be cache-busted with ?v=138');
   assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
@@ -375,8 +392,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
   assert.ok(home.includes('v1.2.0'), 'footer must say v1.2.0');
-  assert.ok(home.includes('watch.js?v=133'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v24');
+  assert.ok(home.includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v24');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1017,7 +1034,7 @@ test('visible watch moment per subpage + no debris in gaps 28 Dec: every subpage
   assert.ok(watch.includes('Math.max(pageWatch.explodeCap,0.35)'), 'gentle profiles must open enough to be seen inside the band');
   assert.ok(watch.includes('contentRight'), 'watch must frame itself from the live content column for the whole scroll, not a fixed parked x');
   assert.ok(watch.includes("bandInView?0.95:(pageMotion==='ventures'?0.30:0.45)"), 'stage must stay visible outside the band at dim opacity and go full inside it');
-  assert.ok(watch.includes('1.95+1.1*e'), 'fly-screw spread must be capped so the fully exploded watch still fits its gap');
+  assert.ok(watch.includes('Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2))'), 'fly-screw spread must be capped so the fully exploded watch still fits its gap (bounding radius is the true crystal-dome extent, which dominates the capped fly-screw spread)');
   assert.ok(css.includes('.watch-band{min-height:92svh'), 'watch band must be a tall card-free section');
   assert.ok(css.includes('.watch-band-inner{position:absolute'), 'band caption must sit over the empty band');
   assert.ok(gen.includes('CSS_WATCHBAND'), 'build.py must carry the watch-band CSS block');
@@ -1328,8 +1345,12 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('slotL'), 'watch must park in the gap to the right of the content column');
   assert.ok(watch.includes('bandInView'), 'watch band must widen the slot to the right half of the viewport');
   // Scale is fit to the gap at the current explode level, so the whole
-  // watch fits even fully exploded; fly-screw spread is capped.
-  assert.ok(watch.includes('1.95+1.1*e'), 'exploded bounding radius must use the capped fly-screw spread');
+  // watch fits even fully exploded; fly-screw spread is capped. The
+  // bounding radius is the true crystal-dome extent (28 Dec 2026: the
+  // old 1.95+1.1e underestimated full explode by ~0.8 units and clipped
+  // the gold ring off the right edge); the dome extent dominates the
+  // capped fly-screw spread, so it covers that too.
+  assert.ok(watch.includes('Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2))'), 'exploded bounding radius must be the true crystal-dome extent, which dominates the capped fly-screw spread');
   assert.ok(!watch.includes('addScaledVector(s.dir,2.6*e)'), 'old 2.6 fly-screw spread must be gone');
   assert.ok(watch.includes('frameS'), 'watch scale must be the gap fit, capped by the per-page size preference');
   assert.ok(watch.includes('pageWatch.scale'), 'per-page scale preference must survive as the fit cap');
@@ -1347,8 +1368,8 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=133'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v30'), 'service worker cache must be v27');
+  assert.ok(read('index.html').includes('watch.js?v=134'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v31'), 'service worker cache must be v27');
   // Car showcase untouched by this fix.
   assert.ok(read('assets/js/car.js').includes('autoAngle+=dt*0.3'), 'car turntable must survive');
 });

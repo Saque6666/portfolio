@@ -385,7 +385,7 @@ window.addEventListener('resize',function(){
   var _sr=stageSize();camera.aspect=_sr.w/_sr.h;camera.updateProjectionMatrix();
   renderer.setSize(_sr.w,_sr.h);
 });
-var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;
+var firstFrame=true,lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;
 function pad(n){return (n<10?'0':'')+n;}
 function frame(){
   requestAnimationFrame(frame);
@@ -443,18 +443,20 @@ function frame(){
       var slotL=contentRight+14,slotR=innerWidth-14;
       if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}
       var slotW=Math.max(0,slotR-slotL);
-      var radW=Math.max(2.6,1.95+1.1*e)*1.15;
+      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;
       var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));
-      frameS=Math.max(0.16,Math.min(0.85*pageWatch.scale,fitS));
+      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));
       var halfPx=radW*frameS*pxPerUnitNow;
+      if(2*halfPx>slotW-4){slotL=14;slotR=innerWidth-14;slotW=slotR-slotL;fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));halfPx=radW*frameS*pxPerUnitNow;}
       var slotC=(slotL+slotR)/2+pageWatch.x*6;
-      if(slotW>=2*halfPx-1){slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));}
+      slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));
       targetX=((slotC/innerWidth)*2-1)*halfWNow;
       targetY=0;
     }
     var sway=reduced?0:Math.sin(t*0.45)*0.22*pageWatch.sway;
-    watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);
-    watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);
+    if(firstFrame){watch.position.x=targetX;watch.position.y=targetY;firstFrame=false;}
+    else{watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);}
+    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}
     var intro=reduced?1:Math.min(1,elapsed/3.0),introE=1-Math.pow(1-intro,3);
     watch.scale.setScalar(frameS*(0.62+0.38*introE)*(1+Math.sin(t*1.1)*0.03));
     watch.rotation.y=-0.38+e*0.55+autoAngle+dragY+sway+(1-introE)*-1.1+mouseX*0.14;

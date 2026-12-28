@@ -597,11 +597,17 @@ for _old, _new in WATCH_ALWAYS:
 # right edge can sit far past the card inside it: the Ventures hero
 # wrap is 1760px wide while its card is only 880px) and park the
 # watch in the open gap to the right of the widest card, sized so the
-# WHOLE watch fits that gap even at full explode (bounding radius
-# grows with e, fly-screw spread capped 2.6 -> 1.1, scale = min(fit,
-# per-page preference) so it can never overflow the slot; if a slot
-# is narrower than the watch at minimum scale, centre the watch on
-# the slot instead of shoving it off the right edge). The camera now
+# WHOLE watch fits that gap even at full explode. The bounding radius
+# is the true worst-case horizontal extent: the sapphire crystal dome
+# (radius 1.86, swung out to z 0.72+3.15e) dominates, giving
+# sqrt(1.86^2+(0.72+3.15e)^2), floored at 2.55 for the crown -- the
+# old 1.95+1.1e underestimated full explode by ~0.8 units (~40px),
+# which is exactly the gold ring running off the right edge. Scale is
+# min(fit, per-page preference) with a 0.10 floor so a narrow slot
+# shrinks the watch instead of overflowing it; if the slot is still
+# too narrow, the slot widens to the full viewport before fitting.
+# The slot centre is clamped unconditionally (the old code only
+# clamped when the slot was already wide enough). The camera now
 # looks straight ahead (lookAt x 0) instead of chasing the watch at
 # 0.55x, so the watch's screen position is exactly the computed slot
 # centre. Inside the watch-band the slot is the right half of the
@@ -609,7 +615,14 @@ for _old, _new in WATCH_ALWAYS:
 # above the full-width hero panel, as before). Per-page profiles keep
 # driving spin/sway/yaw/pitch/gear/explode; x survives as a small
 # nudge inside the slot and scale as a size preference capped by the
-# fit, so every page still feels distinct. Nothing else changes.
+# fit, so every page still feels distinct. Two more guarantees, added
+# 28 Dec 2026 after a real-browser check on e13eef1: (1) the watch
+# snaps to its framed slot on the very first frame -- it used to start
+# at x=0 (viewport centre, behind the hero card) and lerp out over
+# ~2s, which on Skills top read as "hidden, then swings out"; (2)
+# after the lerp, the rendered centre is clamped in screen space so
+# the whole watch stays inside the viewport even while the slot is
+# moving under it during a scroll. Nothing else changes.
 WATCH_GEOMETRY = [
     ("    var targetX=bg?(mobile?0:3.4):(mobile?0:1.1),targetY=bg?0:(mobile?3.2:0);\n"
      "    if(!mobile){targetX=pageWatch.x;targetY=pageWatch.y;}",
@@ -630,12 +643,13 @@ WATCH_GEOMETRY = [
      "      var slotL=contentRight+14,slotR=innerWidth-14;\n"
      "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}\n"
      "      var slotW=Math.max(0,slotR-slotL);\n"
-     "      var radW=Math.max(2.6,1.95+1.1*e)*1.15;\n"
+     "      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
      "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
-     "      frameS=Math.max(0.16,Math.min(0.85*pageWatch.scale,fitS));\n"
+     "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
      "      var halfPx=radW*frameS*pxPerUnitNow;\n"
+     "      if(2*halfPx>slotW-4){slotL=14;slotR=innerWidth-14;slotW=slotR-slotL;fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));halfPx=radW*frameS*pxPerUnitNow;}\n"
      "      var slotC=(slotL+slotR)/2+pageWatch.x*6;\n"
-     "      if(slotW>=2*halfPx-1){slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));}\n"
+     "      slotC=Math.max(slotL+halfPx,Math.min(slotR-halfPx,slotC));\n"
      "      targetX=((slotC/innerWidth)*2-1)*halfWNow;\n"
      "      targetY=0;\n"
      "    }"),
@@ -657,6 +671,23 @@ WATCH_GEOMETRY = [
      "    camera.lookAt(0,mobile?0.2:watch.position.y*0.6,0);"),
     ("      s.mesh.position.copy(s.base).addScaledVector(s.dir,2.6*e);",
      "      s.mesh.position.copy(s.base).addScaledVector(s.dir,1.1*e);"),
+    # First frame: the watch group starts at x=0 (viewport centre, behind
+    # the hero card) and lerps to its slot over ~2s -- on Skills top that
+    # reads as "hidden behind the card, then swings out". Snap to the
+    # framed slot on the very first frame so it is fully visible at first
+    # paint; lerp only on later frames.
+    ("var lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;",
+     "var firstFrame=true,lastNow=performance.now(),elapsed=0,tmpV=new THREE.Vector3(),lastRender=0,slowFrames=0,degraded=false,mouseX=0,mouseY=0;"),
+    # Rendered-position clamp: the target slot is clamped, but the lerped
+    # position lags behind it while the slot moves under a scroll, so the
+    # watch could still sit off the right edge mid-scroll. Clamp the
+    # rendered centre in screen space every frame (desktop only: on
+    # mobile halfPx is undefined, the watch parks above the hero panel).
+    ("    watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);\n"
+     "    watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);",
+     "    if(firstFrame){watch.position.x=targetX;watch.position.y=targetY;firstFrame=false;}\n"
+     "    else{watch.position.x+=(targetX-watch.position.x)*Math.min(1,dt*2.4);watch.position.y+=(targetY+Math.sin(t*0.8)*0.07-watch.position.y)*Math.min(1,dt*2.4);}\n"
+     "    if(!mobile){var _cx=(watch.position.x/halfWNow+1)/2*innerWidth;_cx=Math.max(halfPx+8,Math.min(innerWidth-8-halfPx,_cx));watch.position.x=((_cx/innerWidth)*2-1)*halfWNow;}"),
 ]
 for _old, _new in WATCH_GEOMETRY:
     assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
@@ -2217,7 +2248,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
                  '<div class="vignette" aria-hidden="true"></div>'
                  '<div id="labels" aria-hidden="true"></div>'
                  '<div id="err" role="alert"></div>')
-    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=133" defer></script>') if watch else ""
+    scripts = (THREE_LOADER + '\n<script src="/assets/js/watch.js?v=134" defer></script>') if watch else ""
     if car:
         # Ventures car showcase (28 Dec 2026): the sedan scene loads only
         # on /ventures -- no other page references car.js or #car-stage.
@@ -4031,7 +4062,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v30';\n"
+        "const CACHE='saque-portfolio-v31';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
