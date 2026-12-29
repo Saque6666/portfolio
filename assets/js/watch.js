@@ -16,34 +16,48 @@ var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
 var _ss0=stageSize();renderer.setSize(_ss0.w,_ss0.h);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.22;
+renderer.toneMappingExposure=1.18;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=false;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x08080a,0.028);
+scene.fog=new THREE.FogExp2(0x070708,0.02);
 var camera=new THREE.PerspectiveCamera(38,_ss0.w/_ss0.h,0.1,100);
 camera.position.set(0,0.4,13.5);
 try{var pmrem=new THREE.PMREMGenerator(renderer);
-  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}
-var key=new THREE.DirectionalLight(0xfff1d6,3.1);key.position.set(6,8,9);key.castShadow=false;
-key.shadow.mapSize.set(512,512);scene.add(key);
-var rim=new THREE.DirectionalLight(0x9db8ff,1.5);rim.position.set(-8,3,-6);scene.add(rim);
-var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);var glow=new THREE.PointLight(0xffd98a,26,26,1.6);glow.position.set(4,5,6);scene.add(glow);
-scene.add(new THREE.AmbientLight(0x35322c,0.9));
+  var studio=new THREE.Scene();
+  function studioPlane(w,h,r,g,b,x,y,z,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));m.material.color.setRGB(r,g,b);m.position.set(x,y,z);m.rotation.y=ry||0;studio.add(m);return m;}
+  studioPlane(11,6.5,6.2,5.3,4.1,-7,8,7,0.6);
+  studioPlane(2.2,11,3.4,2.9,2.2,9,2,4,-1.2);
+  studioPlane(9,2.4,4.4,3.8,2.9,0,10,2,0);
+  studioPlane(12,5,2.2,1.8,1.2,0,-6,6,0);
+  studioPlane(2.5,9,2.6,2.0,1.0,-8,3,-7,0.9);
+  studioPlane(8,6,1.2,1.0,0.8,0,2,-9,0);
+  studioPlane(13,8,1.6,1.4,1.1,0,0,10,0);
+  scene.environment=pmrem.fromScene(studio,0.04).texture;}catch(e){}
+var key=new THREE.DirectionalLight(0xfff0d8,2.9);key.position.set(4.5,7.5,12);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);key.shadow.radius=5;key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;scene.add(key);
+var rim=new THREE.DirectionalLight(0xe8c98a,1.7);rim.position.set(-9,3,-6);scene.add(rim);
+var fill=new THREE.DirectionalLight(0xffe9c4,0.45);fill.position.set(-6,-2,9);scene.add(fill);
+var warm=new THREE.PointLight(0xc9a45c,42,42,1.9);warm.position.set(-4,-5,7);scene.add(warm);
+scene.add(new THREE.AmbientLight(0x2e2a22,0.85));
+var catcher=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.22}));
+catcher.position.z=-5.6;catcher.receiveShadow=true;scene.add(catcher);
 
+var genevaTex=canvasTex(512,function(ctx,s){ctx.fillStyle='#e8e2d4';ctx.fillRect(0,0,s,s);for(var i=-s;i<s*2;i+=26){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+s,s);ctx.lineTo(i+s+13,s);ctx.lineTo(i+13,0);ctx.closePath();ctx.fillStyle='rgba(120,100,60,.16)';ctx.fill();}for(var i=-s;i<s*2;i+=26){ctx.beginPath();ctx.moveTo(i+13,0);ctx.lineTo(i+s+13,s);ctx.lineTo(i+s+26,s);ctx.lineTo(i+26,0);ctx.closePath();ctx.fillStyle='rgba(255,250,235,.10)';ctx.fill();}});
+var brushedTex=canvasTex(512,function(ctx,s){ctx.fillStyle='#8a8a8a';ctx.fillRect(0,0,s,s);for(var y=0;y<s;y+=2){ctx.fillStyle='rgba(255,255,255,'+(Math.random()*0.07)+')';ctx.fillRect(0,y,s,1);}for(var y=1;y<s;y+=3){ctx.fillStyle='rgba(0,0,0,'+(Math.random()*0.07)+')';ctx.fillRect(0,y,s,1);}});
 var M={
-  steel:new THREE.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:0.16}),
-  steelBrush:new THREE.MeshStandardMaterial({color:0x9fa4ac,metalness:1,roughness:0.36}),
-  steelDark:new THREE.MeshStandardMaterial({color:0x55585f,metalness:1,roughness:0.38}),
-  gold:new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.22}),
-  goldBright:new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12}),
-  brass:new THREE.MeshStandardMaterial({color:0xa87f3f,metalness:1,roughness:0.34}),
-  plate:new THREE.MeshStandardMaterial({color:0x8f8574,metalness:0.95,roughness:0.45}),
-  blued:new THREE.MeshStandardMaterial({color:0x2b4a8f,metalness:1,roughness:0.25}),
-  ruby:new THREE.MeshPhysicalMaterial({color:0xd3123d,metalness:0.1,roughness:0.08,clearcoat:1,clearcoatRoughness:0.05,emissive:0x30000a,emissiveIntensity:0.5}),
+  steel:new THREE.MeshPhysicalMaterial({color:0x17171a,metalness:0.92,roughness:0.2,clearcoat:0.65,clearcoatRoughness:0.25,envMapIntensity:1.05}),
+  steelBrush:new THREE.MeshPhysicalMaterial({color:0x1d1c1a,metalness:1,roughness:0.42,bumpMap:brushedTex,bumpScale:0.015,envMapIntensity:0.95}),
+  steelDark:new THREE.MeshStandardMaterial({color:0x2a2723,metalness:0.9,roughness:0.38,envMapIntensity:0.9}),
+  gold:new THREE.MeshPhysicalMaterial({color:0xd2a856,metalness:1,roughness:0.14,clearcoat:0.35,clearcoatRoughness:0.2,envMapIntensity:1.4}),
+  goldBright:new THREE.MeshPhysicalMaterial({color:0xe8cf9a,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12,envMapIntensity:1.35}),
+  brass:new THREE.MeshStandardMaterial({color:0x9a7434,metalness:1,roughness:0.27,envMapIntensity:1.2}),
+  plate:new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.95,roughness:0.36,map:genevaTex,envMapIntensity:1.1}),
+  screw:new THREE.MeshPhysicalMaterial({color:0xd8b264,metalness:1,roughness:0.16,clearcoat:0.4,clearcoatRoughness:0.2,envMapIntensity:1.45}),
+  jewel:new THREE.MeshPhysicalMaterial({color:0xd98a1f,metalness:0.1,roughness:0.1,clearcoat:1,clearcoatRoughness:0.05,emissive:0x5a3205,emissiveIntensity:0.55}),
   black:new THREE.MeshStandardMaterial({color:0x101014,metalness:0.6,roughness:0.5}),
-  crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,transparent:true,opacity:0.12,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})
+  crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.03,transparent:true,opacity:0.08,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})
 };
 function latheZ(points,mat,seg){
   var pts=points.map(function(p){return new THREE.Vector2(p[0],p[1]);});
@@ -74,7 +88,7 @@ function gear(radius,teeth,depth,mat,toothH){
 }
 function screw(r){
   var g=new THREE.Group();
-  g.add(disc(r,0.05,M.blued,32));
+  g.add(disc(r,0.05,M.screw,32));
   var slot=new THREE.Mesh(new THREE.BoxGeometry(r*1.7,r*0.32,0.02),M.black);
   slot.position.z=0.028;slot.rotation.z=Math.random()*Math.PI;g.add(slot);
   var shaft=disc(r*0.55,0.16,M.steelDark,20);shaft.position.z=-0.1;g.add(shaft);
@@ -88,7 +102,7 @@ function canvasTex(size,draw){
 var dialTex=canvasTex(1024,function(ctx,s){
   var cx=s/2,cy=s/2;
   var grad=ctx.createRadialGradient(cx,cy,60,cx,cy,cx);
-  grad.addColorStop(0,'#1d2129');grad.addColorStop(0.62,'#12151c');grad.addColorStop(1,'#090b10');
+  grad.addColorStop(0,'#171410');grad.addColorStop(0.62,'#0e0c0a');grad.addColorStop(1,'#060505');
   ctx.fillStyle=grad;ctx.fillRect(0,0,s,s);
   for(var r=40;r<cx;r+=4){ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
     ctx.strokeStyle='rgba(201,164,92,'+(r%28<7?0.13:0.05)+')';ctx.lineWidth=1;ctx.stroke();}
@@ -119,7 +133,7 @@ var dialTex=canvasTex(1024,function(ctx,s){
 var backTex=canvasTex(1024,function(ctx,s){
   var cx=s/2;
   var g=ctx.createRadialGradient(cx,cx,80,cx,cx,cx);
-  g.addColorStop(0,'#3a3d44');g.addColorStop(1,'#17181c');
+  g.addColorStop(0,'#2a211a');g.addColorStop(1,'#12100c');
   ctx.fillStyle=g;ctx.fillRect(0,0,s,s);
   for(var r=30;r<cx;r+=5){ctx.beginPath();ctx.arc(cx,cx,r,0,Math.PI*2);
     ctx.strokeStyle='rgba(255,255,255,'+(r%25<5?0.08:0.03)+')';ctx.lineWidth=1;ctx.stroke();}
@@ -202,8 +216,8 @@ var gears=[],balance;
   var ringDeco=ring(1.55,1.8,0.05,M.brass);ringDeco.position.z=-0.05;moveP.group.add(ringDeco);
   function addGear(x,y,z,r,teeth,mat,speed){
     var g=gear(r,teeth,0.1,mat);g.position.set(x,y,z);
-    var hub=disc(Math.max(0.06,r*0.16),0.2,M.blued,24);hub.position.set(x,y,z);
-    var jewel=new THREE.Mesh(new THREE.SphereGeometry(0.055,20,16),M.ruby);
+    var hub=disc(Math.max(0.06,r*0.16),0.2,M.screw,24);hub.position.set(x,y,z);
+    var jewel=new THREE.Mesh(new THREE.SphereGeometry(0.055,20,16),M.jewel);
     jewel.position.set(x,y,z+0.11);jewel.scale.z=0.55;
     moveP.group.add(g);moveP.group.add(hub);moveP.group.add(jewel);
     gears.push({mesh:g,speed:speed});return g;
@@ -218,7 +232,7 @@ var gears=[],balance;
   addGear(0.55,-0.25,0.06,0.36,30,M.gold,-0.4);
   addGear(-0.25,0.1,0.08,0.3,26,M.steel,0.55);
   addGear(-1.05,-0.35,0.04,0.44,34,M.brass,-0.18);
-  addGear(0.08,-0.85,0.08,0.27,20,M.blued,1.4);
+  addGear(0.08,-0.85,0.08,0.27,20,M.screw,1.4);
   function bridge(x,y,w,h,rot){
     var s=new THREE.Shape();
     s.moveTo(-w/2,-h/2);s.quadraticCurveTo(0,-h*0.95,w/2,-h/2);
@@ -229,7 +243,7 @@ var gears=[],balance;
     moveP.group.add(m);
     [-1,1].forEach(function(sg){var sc=screw(0.07);
       sc.position.set(x+Math.cos(rot)*sg*w*0.38,y+Math.sin(rot)*sg*w*0.38,0.26);moveP.group.add(sc);});
-    var j=new THREE.Mesh(new THREE.SphereGeometry(0.07,20,16),M.ruby);
+    var j=new THREE.Mesh(new THREE.SphereGeometry(0.07,20,16),M.jewel);
     j.position.set(x,y,0.26);j.scale.z=0.55;moveP.group.add(j);
   }
   bridge(0.72,0.72,1.5,0.62,-0.5);
@@ -241,14 +255,14 @@ var gears=[],balance;
     var spoke=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.06,0.05),M.gold);
     spoke.rotation.z=a;balance.add(spoke);});
   for(var i=0;i<8;i++){var ba=i/8*Math.PI*2;
-    var weight=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.09,16),M.blued);
+    var weight=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.09,16),M.screw);
     weight.rotation.x=Math.PI/2;weight.position.set(Math.cos(ba)*0.46,Math.sin(ba)*0.46,0);balance.add(weight);}
   balance.add(disc(0.06,0.24,M.steel,20));
-  var hairspring=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.016,8,64),M.blued);
+  var hairspring=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.016,8,64),M.screw);
   hairspring.position.z=0.12;balance.add(hairspring);
   moveP.group.add(balance);
   for(var k=0;k<7;k++){var ja=k/7*Math.PI*2+0.4;
-    var jj=new THREE.Mesh(new THREE.SphereGeometry(0.05,18,14),M.ruby);
+    var jj=new THREE.Mesh(new THREE.SphereGeometry(0.05,18,14),M.jewel);
     jj.position.set(Math.cos(ja)*1.42,Math.sin(ja)*1.42,0);jj.scale.z=0.55;moveP.group.add(jj);}
 })();
 var dialP=part('dial','Dial & Hands',V3(1.8,1.15,0.35),V3(0,0,1),1.15,0.35);
@@ -279,9 +293,9 @@ var hourHand,minHand,secHand;
   hourHand=hand(0.92,0.17,M.goldBright,0.22);hourHand.position.z=0.27;dialP.group.add(hourHand);
   minHand=hand(1.42,0.13,M.goldBright,0.26);minHand.position.z=0.32;dialP.group.add(minHand);
   secHand=new THREE.Group();secHand.position.set(0,-0.81,0.27);
-  var needle=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.42,0.02),M.blued);
+  var needle=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.42,0.02),M.screw);
   needle.position.y=0.1;secHand.add(needle);
-  var counter=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.025,24),M.blued);
+  var counter=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.025,24),M.screw);
   counter.rotation.x=Math.PI/2;counter.position.y=-0.13;secHand.add(counter);
   dialP.group.add(secHand);
   var pin=disc(0.09,0.12,M.gold,32);pin.position.z=0.33;dialP.group.add(pin);

@@ -4,7 +4,7 @@
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--gold);color:#111}
-#stage{position:fixed;inset:0;z-index:0;background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.14),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(70,80,110,.16),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)}
+#stage{position:fixed;inset:0;z-index:0;background:radial-gradient(1100px 700px at 68% 42%,rgba(201,164,92,.14),transparent 60%),radial-gradient(900px 900px at 15% 85%,rgba(201,164,92,.10),transparent 60%),radial-gradient(closest-side at 50% 50%,#17171c,#08080a 78%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #stage canvas:active{cursor:grabbing}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -279,7 +279,7 @@ details.deep .deep-body a{color:var(--gold2)}
 
 /* ---- multi-page additions (v1.0.4) ---- */
 body{background:var(--bg)}
-body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
+body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(201,164,92,.10),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}
 .page-hero{min-height:52svh;display:flex;align-items:flex-end;padding:150px 6vw 40px}
 .page-hero .col{max-width:720px}
@@ -1621,3 +1621,30 @@ h1,h2,h3,h4,.eyebrow,.founder-strip h3,.venture-head .tagline,.venture h3.ventur
 .footer-line{color:#e8cf9a}
 /* Buttons: flat as before, same shape -- primary solid gold. */
 .cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}
+/* ---- design polish (29 Dec 2026, from the approved preview) ---- */
+:root{
+  --gold-deep:#9a7434;--ink-2:#d9d0bd;--hairline:rgba(201,164,92,.24);
+  --fs-display:clamp(2.7rem,4.7vw,4.3rem);--fs-h2:clamp(2.2rem,4.4vw,3.6rem);
+  --fs-h3:1.375rem;--fs-lede:clamp(1.125rem,1.55vw,1.3125rem);
+  --fs-body:1.0625rem;--fs-small:0.9375rem;--fs-caption:0.75rem;--fs-stat:2.5rem;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;--s8:128px;
+  --gutter:clamp(20px,6vw,72px);--radius:20px;--container:1120px;
+}
+/* One type scale: display + headings + prose, preview values. */
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:var(--fs-display);line-height:1.06}
+h2{font-size:var(--fs-h2);line-height:1.08}
+h3{font-size:var(--fs-h3);line-height:1.25}
+.product h3{font-size:var(--fs-h3)}
+.lede{font-size:var(--fs-lede);line-height:1.58;max-width:34em}
+.panel p{font-size:var(--fs-body);line-height:1.65}
+.venture-head p{font-size:var(--fs-body);line-height:1.65}
+.stat .big{font-size:var(--fs-stat)}
+/* One 1120px grid for the base content column (wider Ventures rules
+   still win by specificity, as approved). */
+.wrap{width:min(var(--container),100%)}
+/* Glass refined to the preview's values: softer blur, deeper shadow.
+   Flagship 3D bevels (.product, .venture-head, Ventures pillars and
+   hero panels) are NOT in this list, so their bevels survive. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{backdrop-filter:blur(18px) saturate(1.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15)!important}
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 32px 80px rgba(0,0,0,.45),0 0 30px var(--card-glow,rgba(201,164,92,.18)),inset 0 1px 0 rgba(232,207,154,.10)!important}

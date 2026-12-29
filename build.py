@@ -16,6 +16,12 @@ _PART_LABEL_DOT = (".part-label::after{content:\"\";position:absolute;left:calc(
                    "top:calc(100% + 14px);width:4px;height:4px;border-radius:50%;background:var(--gold)}")
 assert _PART_LABEL_DOT in CSS, "part-label dot rule not found in base CSS"
 CSS = CSS.replace(_PART_LABEL_DOT, "")
+# No blue anywhere (29 Dec 2026, design polish): the base #stage backdrop
+# carries a faint blue radial (rgba(70,80,110,.16)). Black + gold only,
+# so it becomes a warm gold tint at the same strength.
+_STAGE_BLUE = "radial-gradient(900px 900px at 15% 85%,rgba(70,80,110,.16),transparent 60%),"
+assert _STAGE_BLUE in CSS, "stage blue tint not found in base CSS"
+CSS = CSS.replace(_STAGE_BLUE, "radial-gradient(900px 900px at 15% 85%,rgba(201,164,92,.10),transparent 60%),")
 WATCH_JS = re.search(
     r'<script>\nwindow\.addEventListener\("load".*?</script>', v3, re.S).group(0)
 WATCH_JS = WATCH_JS.replace("<script>", "").replace("</script>", "")
@@ -685,6 +691,96 @@ for _old, _new in WATCH_GEOMETRY:
     assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch studio polish (v1.3.6, 29 Dec 2026, from the approved design-polish
+# preview): the watch renders in a warm studio environment -- softbox,
+# strip and bounce lights, soft shadows -- with polished gold, black DLC
+# instead of silver steel, gold screws (this settles the long-open
+# blue-screws question: Ace approved the gold screws by approving the
+# preview), amber jewels instead of ruby, a Geneva-striped movement
+# plate and a warm-black dial. Black + gold only at model level.
+# Same parts, same geometry, same animation -- nothing removed.
+WATCH_STUDIO = [
+    ("renderer.toneMappingExposure=1.22;",
+     "renderer.toneMappingExposure=1.18;"),
+    ("renderer.shadowMap.enabled=false;",
+     "renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;"),
+    ("scene.fog=new THREE.FogExp2(0x08080a,0.028);",
+     "scene.fog=new THREE.FogExp2(0x070708,0.02);"),
+    # Warm studio environment: seven warm planes as the PMREM source,
+    # replacing the neutral RoomEnvironment. (The planes are blurred by
+    # the PMREM pass, so exact orientation barely matters; the colours
+    # and sizes are the preview's.)
+    ("try{var pmrem=new THREE.PMREMGenerator(renderer);\n"
+     "  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;}catch(e){}",
+     "try{var pmrem=new THREE.PMREMGenerator(renderer);\n"
+     "  var studio=new THREE.Scene();\n"
+     "  function studioPlane(w,h,r,g,b,x,y,z,ry){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));m.material.color.setRGB(r,g,b);m.position.set(x,y,z);m.rotation.y=ry||0;studio.add(m);return m;}\n"
+     "  studioPlane(11,6.5,6.2,5.3,4.1,-7,8,7,0.6);\n"
+     "  studioPlane(2.2,11,3.4,2.9,2.2,9,2,4,-1.2);\n"
+     "  studioPlane(9,2.4,4.4,3.8,2.9,0,10,2,0);\n"
+     "  studioPlane(12,5,2.2,1.8,1.2,0,-6,6,0);\n"
+     "  studioPlane(2.5,9,2.6,2.0,1.0,-8,3,-7,0.9);\n"
+     "  studioPlane(8,6,1.2,1.0,0.8,0,2,-9,0);\n"
+     "  studioPlane(13,8,1.6,1.4,1.1,0,0,10,0);\n"
+     "  scene.environment=pmrem.fromScene(studio,0.04).texture;}catch(e){}"),
+    # Studio light rig: warm key with soft shadows, gold rim (never blue),
+    # warm fill, low gold bounce, warm ambient; a shadow catcher plane
+    # behind the watch so the key light casts a soft shadow.
+    ("var key=new THREE.DirectionalLight(0xfff1d6,3.1);key.position.set(6,8,9);key.castShadow=false;\n"
+     "key.shadow.mapSize.set(512,512);scene.add(key);\n"
+     "var rim=new THREE.DirectionalLight(0x9db8ff,1.5);rim.position.set(-8,3,-6);scene.add(rim);\n"
+     "var warm=new THREE.PointLight(0xc9a45c,60,40,1.8);warm.position.set(-5,-4,7);scene.add(warm);var glow=new THREE.PointLight(0xffd98a,26,26,1.6);glow.position.set(4,5,6);scene.add(glow);\n"
+     "scene.add(new THREE.AmbientLight(0x35322c,0.9));",
+     "var key=new THREE.DirectionalLight(0xfff0d8,2.9);key.position.set(4.5,7.5,12);key.castShadow=true;\n"
+     "key.shadow.mapSize.set(2048,2048);key.shadow.radius=5;key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;scene.add(key);\n"
+     "var rim=new THREE.DirectionalLight(0xe8c98a,1.7);rim.position.set(-9,3,-6);scene.add(rim);\n"
+     "var fill=new THREE.DirectionalLight(0xffe9c4,0.45);fill.position.set(-6,-2,9);scene.add(fill);\n"
+     "var warm=new THREE.PointLight(0xc9a45c,42,42,1.9);warm.position.set(-4,-5,7);scene.add(warm);\n"
+     "scene.add(new THREE.AmbientLight(0x2e2a22,0.85));\n"
+     "var catcher=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:0.22}));\n"
+     "catcher.position.z=-5.6;catcher.receiveShadow=true;scene.add(catcher);"),
+    # Geneva stripes + brushed grain, painted by the hoisted canvasTex
+    # helper before the material table, so the materials can reference them.
+    ("var M={",
+     "var genevaTex=canvasTex(512,function(ctx,s){ctx.fillStyle='#e8e2d4';ctx.fillRect(0,0,s,s);for(var i=-s;i<s*2;i+=26){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+s,s);ctx.lineTo(i+s+13,s);ctx.lineTo(i+13,0);ctx.closePath();ctx.fillStyle='rgba(120,100,60,.16)';ctx.fill();}for(var i=-s;i<s*2;i+=26){ctx.beginPath();ctx.moveTo(i+13,0);ctx.lineTo(i+s+13,s);ctx.lineTo(i+s+26,s);ctx.lineTo(i+26,0);ctx.closePath();ctx.fillStyle='rgba(255,250,235,.10)';ctx.fill();}});\n"
+     "var brushedTex=canvasTex(512,function(ctx,s){ctx.fillStyle='#8a8a8a';ctx.fillRect(0,0,s,s);for(var y=0;y<s;y+=2){ctx.fillStyle='rgba(255,255,255,'+(Math.random()*0.07)+')';ctx.fillRect(0,y,s,1);}for(var y=1;y<s;y+=3){ctx.fillStyle='rgba(0,0,0,'+(Math.random()*0.07)+')';ctx.fillRect(0,y,s,1);}});\n"
+     "var M={"),
+    # Materials, one line each: silver steel -> black DLC, blued steel ->
+    # gold screw, ruby -> amber jewel, brass -> deep gold, plate -> Geneva.
+    ("steel:new THREE.MeshStandardMaterial({color:0xe2e5e9,metalness:1,roughness:0.16}),",
+     "steel:new THREE.MeshPhysicalMaterial({color:0x17171a,metalness:0.92,roughness:0.2,clearcoat:0.65,clearcoatRoughness:0.25,envMapIntensity:1.05}),"),
+    ("steelBrush:new THREE.MeshStandardMaterial({color:0x9fa4ac,metalness:1,roughness:0.36}),",
+     "steelBrush:new THREE.MeshPhysicalMaterial({color:0x1d1c1a,metalness:1,roughness:0.42,bumpMap:brushedTex,bumpScale:0.015,envMapIntensity:0.95}),"),
+    ("steelDark:new THREE.MeshStandardMaterial({color:0x55585f,metalness:1,roughness:0.38}),",
+     "steelDark:new THREE.MeshStandardMaterial({color:0x2a2723,metalness:0.9,roughness:0.38,envMapIntensity:0.9}),"),
+    ("gold:new THREE.MeshPhysicalMaterial({color:0xc9a45c,metalness:1,roughness:0.18,clearcoat:0.7,clearcoatRoughness:0.22}),",
+     "gold:new THREE.MeshPhysicalMaterial({color:0xd2a856,metalness:1,roughness:0.14,clearcoat:0.35,clearcoatRoughness:0.2,envMapIntensity:1.4}),"),
+    ("goldBright:new THREE.MeshPhysicalMaterial({color:0xf2ddab,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12}),",
+     "goldBright:new THREE.MeshPhysicalMaterial({color:0xe8cf9a,metalness:1,roughness:0.08,clearcoat:0.8,clearcoatRoughness:0.12,envMapIntensity:1.35}),"),
+    ("brass:new THREE.MeshStandardMaterial({color:0xa87f3f,metalness:1,roughness:0.34}),",
+     "brass:new THREE.MeshStandardMaterial({color:0x9a7434,metalness:1,roughness:0.27,envMapIntensity:1.2}),"),
+    ("plate:new THREE.MeshStandardMaterial({color:0x8f8574,metalness:0.95,roughness:0.45}),",
+     "plate:new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.95,roughness:0.36,map:genevaTex,envMapIntensity:1.1}),"),
+    ("blued:new THREE.MeshStandardMaterial({color:0x2b4a8f,metalness:1,roughness:0.25}),",
+     "screw:new THREE.MeshPhysicalMaterial({color:0xd8b264,metalness:1,roughness:0.16,clearcoat:0.4,clearcoatRoughness:0.2,envMapIntensity:1.45}),"),
+    ("ruby:new THREE.MeshPhysicalMaterial({color:0xd3123d,metalness:0.1,roughness:0.08,clearcoat:1,clearcoatRoughness:0.05,emissive:0x30000a,emissiveIntensity:0.5}),",
+     "jewel:new THREE.MeshPhysicalMaterial({color:0xd98a1f,metalness:0.1,roughness:0.1,clearcoat:1,clearcoatRoughness:0.05,emissive:0x5a3205,emissiveIntensity:0.55}),"),
+    ("crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,transparent:true,opacity:0.12,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})",
+     "crystal:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.03,transparent:true,opacity:0.08,clearcoat:1,clearcoatRoughness:0.06,side:THREE.DoubleSide,depthWrite:false})"),
+    # Every blue-steel use becomes gold: screws, gear hubs, the small gear,
+    # balance weights, hairspring, second hand. Every ruby becomes amber.
+    ("M.blued", "M.screw"),
+    ("M.ruby", "M.jewel"),
+    # Warm-black dial (was cool blue-grey) and warm case-back.
+    ("grad.addColorStop(0,'#1d2129');grad.addColorStop(0.62,'#12151c');grad.addColorStop(1,'#090b10');",
+     "grad.addColorStop(0,'#171410');grad.addColorStop(0.62,'#0e0c0a');grad.addColorStop(1,'#060505');"),
+    ("g.addColorStop(0,'#3a3d44');g.addColorStop(1,'#17181c');",
+     "g.addColorStop(0,'#2a211a');g.addColorStop(1,'#12100c');"),
+]
+for _old, _new in WATCH_STUDIO:
+    assert _old in WATCH_JS, "watch studio target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -709,7 +805,7 @@ THREE_LOADER = (
 CSS_EXTRA = """
 /* ---- multi-page additions (v1.0.4) ---- */
 body{background:var(--bg)}
-body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(70,80,110,.14),transparent 60%),#08080a}
+body.subpage{background:radial-gradient(1100px 700px at 68% 12%,rgba(201,164,92,.12),transparent 60%),radial-gradient(900px 900px at 15% 90%,rgba(201,164,92,.10),transparent 60%),#08080a}
 .subpage main{position:relative;z-index:3}
 .page-hero{min-height:52svh;display:flex;align-items:flex-end;padding:150px 6vw 40px}
 .page-hero .col{max-width:720px}
@@ -2086,6 +2182,51 @@ CSS_BLACK_GOLD = """/* ---- Black + gold (28 Dec 2026) ----
 .cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}
 """
 
+# Design polish (29 Dec 2026, from the approved preview, additive only):
+# one type scale, one 8-point spacing rhythm, one 1120px grid, glass
+# refined to the preview's values. Deliberately NOT ported, and why:
+# - section padding and the per-page container widths stay exactly as
+#   Ace approved them (tightened spacing 28 Dec, Ventures hero 1760px):
+#   the preview's clamp(96px,13vw,160px) section padding would put the
+#   extra space back, and its 1120px grid only narrows the base .wrap --
+#   the wider Ventures rules still win on ties by specificity.
+# - per-card gold tints stay: the preview glass is one uniform gradient,
+#   the live cards carry a different gold shade per card, approved.
+# - main buttons keep their approved 44px metrics (preview: 52px);
+#   buttons stay flat, same shape, same size, same position.
+# - no backdrop blur is added to cards: the watch must stay clearly
+#   visible through the see-through cards, exactly as Ace chose.
+# - the preview's Current/Polished compare toggle is NOT ported: it is
+#   a preview device, not a portfolio feature.
+CSS_POLISH = """/* ---- design polish (29 Dec 2026, from the approved preview) ---- */
+:root{
+  --gold-deep:#9a7434;--ink-2:#d9d0bd;--hairline:rgba(201,164,92,.24);
+  --fs-display:clamp(2.7rem,4.7vw,4.3rem);--fs-h2:clamp(2.2rem,4.4vw,3.6rem);
+  --fs-h3:1.375rem;--fs-lede:clamp(1.125rem,1.55vw,1.3125rem);
+  --fs-body:1.0625rem;--fs-small:0.9375rem;--fs-caption:0.75rem;--fs-stat:2.5rem;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;--s8:128px;
+  --gutter:clamp(20px,6vw,72px);--radius:20px;--container:1120px;
+}
+/* One type scale: display + headings + prose, preview values. */
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:var(--fs-display);line-height:1.06}
+h2{font-size:var(--fs-h2);line-height:1.08}
+h3{font-size:var(--fs-h3);line-height:1.25}
+.product h3{font-size:var(--fs-h3)}
+.lede{font-size:var(--fs-lede);line-height:1.58;max-width:34em}
+.panel p{font-size:var(--fs-body);line-height:1.65}
+.venture-head p{font-size:var(--fs-body);line-height:1.65}
+.stat .big{font-size:var(--fs-stat)}
+/* One 1120px grid for the base content column (wider Ventures rules
+   still win by specificity, as approved). */
+.wrap{width:min(var(--container),100%)}
+/* Glass refined to the preview's values: softer blur, deeper shadow.
+   Flagship 3D bevels (.product, .venture-head, Ventures pillars and
+   hero panels) are NOT in this list, so their bevels survive. */
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{backdrop-filter:blur(18px) saturate(1.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15)!important}
+.panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 32px 80px rgba(0,0,0,.45),0 0 30px var(--card-glow,rgba(201,164,92,.18)),inset 0 1px 0 rgba(232,207,154,.10)!important}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2255,7 +2396,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.5 — Black + Gold edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.6 — Design polish edition</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2347,7 +2488,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=135" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=136" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2394,7 +2535,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=151">
+<link rel="stylesheet" href="/assets/css/style.css?v=152">
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -3697,7 +3838,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)
@@ -3753,7 +3894,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v41';\n"
+        "const CACHE='saque-portfolio-v42';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"
