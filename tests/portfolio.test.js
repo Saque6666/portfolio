@@ -93,7 +93,7 @@ test('watch-only backgrounds 28 Dec: the watch on every page, no car anywhere', 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=137'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=138'), `${p} must load watch.js cache-busted`);
     assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
     // No car anywhere: no background stage, no car script, no car copy.
     assert.ok(!html.includes('id="car-bg"'), `${p} must not carry the car background`);
@@ -280,7 +280,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.8'), 'footer must say v1.3.5');
+  assert.ok(all.includes('v1.3.9'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -340,7 +340,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.8/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.9/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -384,8 +384,8 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=154'), 'stylesheet must be cache-busted with ?v=151');
-  assert.ok(all.includes('main.js?v=128'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=155'), 'stylesheet must be cache-busted with ?v=151');
+  assert.ok(all.includes('main.js?v=129'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -414,7 +414,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.8/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.9/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -445,8 +445,8 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.8'), 'footer must say v1.3.5');
-  assert.ok(home.includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(home.includes('v1.3.9'), 'footer must say v1.3.5');
+  assert.ok(home.includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=131');
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
@@ -1319,7 +1319,11 @@ test('flat secondary cards, final + watch never sliced 28 Dec: FLAT3 !important 
   // viewport; the stage goes visibility:hidden below opacity 0.02.
   assert.ok(gen.includes('WATCH_CONTAIN2'), 'build.py must carry the watch-containment round-2 patch');
   assert.ok(gen.indexOf('WATCH_CONTAIN2') > gen.indexOf('WATCH_CONTAIN'), 'containment-2 must be applied after containment');
-  assert.ok(watch.includes('bandVis>innerHeight*0.55'), 'the band must dominate the viewport before the page-profile motion runs');
+  // v1.3.9 supersedes this: the band is now ~190px tall (it hugs its
+  // caption), so it can never cover 55% of the viewport -- the gate
+  // is a 120px visible band instead. The containment intent (band
+  // moment only when the band is really on screen) is unchanged.
+  assert.ok(watch.includes('bandVis>120'), 'the band must be visibly on screen before the page-profile motion runs');
   assert.ok(!watch.includes('heroVis'), 'Home watch must not be gated on the hero');
   assert.ok(watch.includes("stage.style.visibility='visible'"), 'the stage must stay visible for the whole scroll, never hidden');
   assert.ok(watch.includes('home:{x:5.8,y:0,scale:0.62,'), 'Home watch must be parked whole in the right gap of the hero');
@@ -1370,7 +1374,7 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('index.html').includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=132');
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
 });
 
@@ -1511,7 +1515,10 @@ test('Black + gold (28 Dec): back to black + gold, colours only, glass cards, no
   assert.ok(css.includes('.cta.primary,.contact-links a.primary,.btn{background:#c9a45c!important;background-image:none!important}'), 'gold buttons must stay flat solid gold');
   assert.ok(css.includes('.cta,.cta.primary,.contact-links a,.contact-links a.primary,.btn,.carousel-nav button,.controls #spinToggle{box-shadow:none!important;transform:none!important}'), 'buttons must stay flat');
   // Colours only: this block adds no animation, no transform, no keyframes.
-  const block = css.slice(bgIdx);
+  // (Bounded to the Black + Gold block itself: later blocks -- e.g. the
+  // v1.3.9 live-viz block -- legitimately add animation after it.)
+  const blockEnd = css.indexOf('design polish (29 Dec 2026,', bgIdx);
+  const block = blockEnd > bgIdx ? css.slice(bgIdx, blockEnd) : css.slice(bgIdx);
   assert.ok(!/animation\s*:/.test(block), 'Black + Gold block must not touch animation');
   assert.ok(!/transform\s*:/.test(block), 'Black + Gold block must not move anything');
   assert.ok(!/@keyframes/.test(block), 'Black + Gold block must not add keyframes');
@@ -1523,7 +1530,7 @@ test('Black + gold (28 Dec): back to black + gold, colours only, glass cards, no
   assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
 });
 
-test('label de-collision, perspective-corrected framing, fresh load at top (v1.3.8)', () => {
+test('label de-collision, perspective-corrected framing, fresh load at top (v1.3.9)', () => {
   const watch = read('assets/js/watch.js');
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
@@ -1553,9 +1560,46 @@ test('label de-collision, perspective-corrected framing, fresh load at top (v1.3
   assert.ok(main.includes("history.scrollRestoration='manual'"), 'main.js must set manual scroll restoration');
   assert.ok(main.includes("behavior:'instant'"), 'load-time scroll-to-top must be instant');
   assert.ok(main.includes('if(location.hash)return'), 'scroll-to-top must respect #fragment anchors');
-  assert.ok(all.includes('v1.3.8'), 'footer must say v1.3.8');
+  assert.ok(all.includes('v1.3.9'), 'footer must say v1.3.9');
   // 4. End-of-page empty space: the watch band must be a short watch
   //    moment, not a near-full-viewport void at the end of every page.
   assert.ok(css.includes('.watch-band{min-height:36svh}'), 'watch band must be 36svh, not 92svh');
   assert.ok(css.lastIndexOf('.watch-band{min-height:36svh}') > css.lastIndexOf('.watch-band{min-height:92svh}'), '36svh rule must come after (and override) the old 92svh rule');
+});
+
+test('v1.3.9: watch band hugs its caption, hero fills wide screens, small boxes truly animate', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const watch = read('assets/js/watch.js');
+  const gen = read('build.py');
+  // 1. Watch band: no tall min-height anywhere in the final rule --
+  //    the band is padding-driven and hugs its caption, so no empty
+  //    band sits above the movement heading on any subpage.
+  assert.ok(css.includes('.watch-band{min-height:0!important'), 'watch band must hug its caption (min-height:0)');
+  assert.ok(css.lastIndexOf('.watch-band{min-height:0!important') > css.lastIndexOf('.watch-band{min-height:36svh}'), 'hug rule must come after (and override) the old 36svh rule');
+  assert.ok(css.includes('.watch-band-inner{position:static'), 'band caption must sit in flow, not pinned to the bottom');
+  assert.ok(gen.includes('CSS_LIVE139'), 'v1.3.9 fix must live in build.py');
+  // 2. Hero: wide screens get a wider hero card, so the dead strip
+  //    on the hero's right shrinks; the watch slot keeps a 36px
+  //    margin from the viewport edge, and the short band still
+  //    triggers its brighten/explode moment.
+  assert.ok(css.includes('@media (min-width:1400px){body.subpage .page-hero .col{max-width:880px}}'), 'wide-screen hero must widen to 880px');
+  assert.ok(watch.includes('slotR=innerWidth-36'), 'watch slot must keep a 36px right margin');
+  assert.ok(watch.includes('bandInView=bandVis>120'), 'short band must still trigger the band moment');
+  // 3. Live viz: every small box has a real, fast, continuous
+  //    animation with a period that cannot alias a 10s sample.
+  for (const kf of ['vizBarLive', 'vizNeedleLive', 'vizDashLive', 'vizFlowLive', 'vizPlaneLive', 'vizDocBob', 'vizSealLive', 'vizSpinLive', 'vizSpinRevLive', 'vizTypeLive', 'vizNodeDot']) {
+    assert.ok(css.includes('@keyframes ' + kf), 'missing keyframes ' + kf);
+  }
+  assert.ok(css.includes('.viz-bars .bar{animation:vizBarLive 2.3s'), 'bars must run the 2.3s live loop');
+  assert.ok(css.includes('.viz-gauge .needle{animation:vizNeedleLive 3.1s'), 'gauge needle must run the 3.1s sweep');
+  assert.ok(css.includes('.viz .ring.r2{animation:vizSpinLive 9s'), 'orbit must spin in 9s, not 36s');
+  assert.ok(css.includes('.viz-code .cl{animation:vizTypeLive 6s'), 'code must type in a 6s loop');
+  assert.ok(css.includes('@media (prefers-reduced-motion:reduce){'), 'reduced-motion kill-switch must still exist');
+  assert.ok(css.lastIndexOf('@media (prefers-reduced-motion:reduce)') > css.lastIndexOf('@keyframes vizBarLive'), 'reduced-motion override must come after the live keyframes');
+  // 4. JS-driven motion: bar count-up via live data-v, and a dot
+  //    that travels the reliability curve with getPointAtLength.
+  assert.ok(main.includes('viz-curve') && main.includes('getPointAtLength'), 'curve dot must ride the path via getPointAtLength');
+  assert.ok(main.includes("setAttribute('data-v'"), 'bars must count up by stepping data-v');
+  assert.ok(main.includes("prefers-reduced-motion: reduce"), 'live JS must respect reduced motion');
 });

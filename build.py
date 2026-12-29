@@ -691,6 +691,25 @@ for _old, _new in WATCH_GEOMETRY:
     assert _old in WATCH_JS, "watch geometry target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch slot + band moment (v1.3.9, 29 Dec 2026): (1) the watch slot
+# ran to innerWidth-14, so the watch parked hard against the right
+# edge and read as cut off; give it a 36px breathing margin. (2) The
+# v1.3.9 watch-band is only ~190px tall (it hugs its caption), so the
+# old bandInView test (visible height > 55% of the viewport) could
+# never fire -- the band's explode/brighten moment would be dead.
+# A 120px visible band is enough to count as "in the band".
+WATCH_LIVE139 = [
+    ("      var slotL=contentRight+14,slotR=innerWidth-14;\n"
+     "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}",
+     "      var slotL=contentRight+14,slotR=innerWidth-36;\n"
+     "      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-36;}"),
+    ("bandInView=bandVis>innerHeight*0.55&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;",
+     "bandInView=bandVis>120&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;"),
+]
+for _old, _new in WATCH_LIVE139:
+    assert _old in WATCH_JS, "watch live139 target not found: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 # Watch studio polish (v1.3.6, 29 Dec 2026, from the approved design-polish
 # preview): the watch renders in a warm studio environment -- softbox,
 # strip and bounce lights, soft shadows -- with polished gold, black DLC
@@ -2318,6 +2337,89 @@ CSS_ENDSPACE = """/* ---- end-of-page empty space (29 Dec 2026, v1.3.8, Ace's re
 @media (max-width:820px){.watch-band{min-height:30svh}}
 """
 
+CSS_LIVE139 = """/* ---- v1.3.9 (29 Dec 2026, Ace's report, real-browser audit 15:01 IST) ----
+   PROBLEM 1 -- the empty space moved, it did not leave. The v1.3.8
+   footer fix holds, but every subpage's "THE MOVEMENT" band is still
+   min-height:36svh with its caption pinned to the bottom, so ~200px
+   of empty black sits above the heading, and the hero card (720px in
+   an 1120px wrap) leaves a 500-600px dead strip on its right with the
+   watch parked at the far edge. Fix: the band now HUGS its caption
+   (no min-height at all, padding-driven, caption vertically centred
+   in flow) and, on wide screens only, the subpage hero card widens
+   to 880px so the dead strip shrinks and the watch gets a real slot.
+   No wording, pages, order or palette changes; the watch model is
+   untouched (a small slot-inset + band-threshold tweak in watch.js
+   keeps it fully inside the viewport -- see WATCH_LIVE139).
+   PROBLEM 2 -- the small animation boxes were effectively static.
+   Their keyframes existed but were too small, too slow, and their
+   periods (3.4s, 3.6s, 5s) alias with a 10s sampling window, so a
+   10s idle measurement saw almost no pixel change. Fix: every viz
+   gets BIG, FAST, CONTINUOUS motion with periods that never alias
+   (1.7s, 2.3s, 2.9s, 3.1s, 4.7s, 6.3s, 9s): bars grow/shrink the
+   full height and count up (JS, main.js), the gauge needle sweeps
+   the whole dial and wobbles at the top, the curve redraws and a
+   gold dot travels it (JS, main.js), flow segments race, the plane
+   flies a 6.3s loop, documents bob and the stamp pulses, orbit
+   rings spin 4x faster with a counter-rotating inner ring, network
+   links carry travelling dots, code types in a 6s loop. Everything
+   moves within 3s of being on screen. Reduced-motion users keep the
+   existing kill-switch (re-asserted here at higher specificity,
+   because these selectors outrank the old one). */
+.watch-band{min-height:0!important;padding:26px 6vw 34px;display:flex;align-items:center}
+.watch-band-inner{position:static;bottom:auto;max-width:640px}
+@media (max-width:820px){.watch-band{min-height:0;padding:22px 20px 28px}}
+@media (min-width:1400px){body.subpage .page-hero .col{max-width:880px}}
+@keyframes vizBarLive{0%{transform:scaleY(.12);opacity:.55}55%{transform:scaleY(1.03);opacity:1}100%{transform:scaleY(.12);opacity:.55}}
+.viz-bars .bar{animation:vizBarLive 2.3s ease-in-out infinite}
+.viz-bars .bar:nth-child(2){animation-delay:.45s}
+.viz-bars .bar:nth-child(3){animation-delay:.9s}
+.viz-bars .bar:nth-child(4){animation-delay:1.35s}
+@keyframes vizNeedleLive{0%{transform:rotate(-54deg)}38%{transform:rotate(52deg)}52%{transform:rotate(44deg)}68%{transform:rotate(54deg)}100%{transform:rotate(-54deg)}}
+.viz-gauge .needle{animation:vizNeedleLive 3.1s ease-in-out infinite}
+.viz-gauge .hub{animation:vizPulse 3.1s ease-in-out infinite}
+@keyframes vizDashLive{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}
+.viz-curve .curve{animation:vizDashLive 4.7s ease-in-out infinite alternate}
+.viz-curve .curve-dot{fill:#f2ddab;filter:drop-shadow(0 0 6px rgba(242,221,171,.9))}
+@keyframes vizFlowLive{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:58%;opacity:0}}
+.viz-flow .track::after{width:42%;animation:vizFlowLive 1.7s linear infinite}
+.viz-flow .track:nth-child(2)::after{animation-delay:.55s}
+.viz-flow .track:nth-child(3)::after{animation-delay:1.1s}
+@keyframes vizPlaneLive{0%{transform:translate(0,46px) rotate(38deg);opacity:0}14%{opacity:1}55%{transform:translate(130px,-6px) rotate(12deg)}86%{opacity:1}100%{transform:translate(250px,-52px) rotate(-6deg);opacity:0}}
+.viz-plane .plane{animation:vizPlaneLive 6.3s ease-in-out infinite}
+@keyframes vizDocBob{0%,100%{transform:translateY(5px)}50%{transform:translateY(-6px)}}
+.viz-doc .sheet{animation:vizDocBob 2.9s ease-in-out infinite}
+@keyframes vizSealLive{0%,100%{transform:scale(1) rotate(-4deg);opacity:.8}50%{transform:scale(1.18) rotate(4deg);opacity:1}}
+.viz-doc .stamp{animation:vizSealLive 2.9s ease-in-out infinite}
+.viz-doc .sheet i{animation-duration:2.9s}
+@keyframes vizSpinLive{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes vizSpinRevLive{from{transform:translate(-50%,-50%) rotate(360deg)}to{transform:translate(-50%,-50%) rotate(0)}}
+.viz .ring.r2{animation:vizSpinLive 9s linear infinite}
+.viz .ring.r1{animation:vizSpinRevLive 13s linear infinite}
+.viz .core-label{animation:vizPulse 2.3s ease-in-out infinite}
+@keyframes vizLinkLive{0%,100%{opacity:.35}50%{opacity:1}}
+.viz-nodes .link{animation:vizLinkLive 2.3s ease-in-out infinite}
+.viz-nodes .link:nth-child(2){animation-delay:.55s}
+.viz-nodes .link:nth-child(3){animation-delay:1.1s}
+.viz-nodes .link:nth-child(4){animation-delay:1.65s}
+.viz-nodes .link::before{content:"";position:absolute;top:-3px;left:0;width:7px;height:7px;border-radius:50%;background:#f2ddab;box-shadow:0 0 10px rgba(242,221,171,.9);animation:vizNodeDot 2.3s linear infinite}
+.viz-nodes .link:nth-child(2)::before{animation-delay:.55s}
+.viz-nodes .link:nth-child(3)::before{animation-delay:1.1s}
+.viz-nodes .link:nth-child(4)::before{animation-delay:1.65s}
+@keyframes vizNodeDot{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 7px);opacity:0}}
+@keyframes vizTypeLive{0%{max-width:0}18%{max-width:42ch}70%{max-width:42ch}85%,100%{max-width:0}}
+.viz-code .cl{animation:vizTypeLive 6s steps(26) infinite}
+.viz-code .cl:nth-child(1){animation-delay:0s}
+.viz-code .cl:nth-child(2){animation-delay:-1.2s}
+.viz-code .cl:nth-child(3){animation-delay:-2.4s}
+.viz-code .cl:nth-child(4){animation-delay:-3.6s}
+.viz-code .cl:nth-child(5){animation-delay:-4.8s}
+.viz-film .strip{animation-duration:5s}
+.viz-sweep .radar{animation-duration:3.1s}
+@media (prefers-reduced-motion:reduce){
+  .viz-bars .bar,.viz-gauge .needle,.viz-gauge .hub,.viz-curve .curve,.viz-flow .track::after,.viz-plane .plane,.viz-doc .sheet,.viz-doc .stamp,.viz-doc .sheet i,.viz .ring.r2,.viz .ring.r1,.viz .core-label,.viz-nodes .link,.viz-nodes .link::before,.viz-code .cl,.viz-film .strip,.viz-sweep .radar{animation:none!important}
+}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2487,7 +2589,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.8 — End-of-page empty space fixed</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.9 — Watch-band hugged, small boxes truly animated</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2579,7 +2681,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=137" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=138" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2626,7 +2728,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=154">
+<link rel="stylesheet" href="/assets/css/style.css?v=155">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
@@ -2637,7 +2739,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=128" defer></script>
+<script src="/assets/js/main.js?v=129" defer></script>
 {scripts}
 </body>
 </html>
@@ -3935,6 +4037,64 @@ if ('serviceWorker' in navigator) {
     carousel.addEventListener('dragstart', function (e) { e.preventDefault(); });
   });
 })();
+
+/* Live viz (v1.3.9): bar values count up + the reliability-curve dot
+   travels the curve. The CSS loops (vizBarLive, vizNeedleLive, ...)
+   run on their own; these two need JS because CSS cannot count or
+   walk an SVG path. Both respect prefers-reduced-motion (values are
+   set instantly, dot parked at the end) and both are no-ops when
+   IntersectionObserver is missing. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window)) return;
+  /* Bar count-up: the % label is attr(data-v) in CSS, which reads the
+     live attribute, so stepping data-v 0 -> target counts the label
+     up in sync with the bar's grow loop. */
+  document.querySelectorAll('.viz-bars').forEach(function (viz) {
+    var bars = Array.prototype.slice.call(viz.querySelectorAll('.bar'));
+    if (!bars.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(viz);
+        bars.forEach(function (bar) {
+          var target = parseInt(bar.getAttribute('data-v') || '0', 10);
+          if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
+          var start = null;
+          (function tick(now) {
+            if (start === null) start = now;
+            var p = Math.min(1, (now - start) / 1200);
+            bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
+            if (p < 1) requestAnimationFrame(tick);
+          })(performance.now());
+        });
+      });
+    }, { threshold: 0.4 });
+    io.observe(viz);
+  });
+  /* Curve dot: a gold dot rides the SVG path end to end, forever. */
+  document.querySelectorAll('svg.viz-curve').forEach(function (svg) {
+    var path = svg.querySelector('.curve');
+    if (!path || typeof path.getTotalLength !== 'function') return;
+    var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'curve-dot');
+    dot.setAttribute('r', '5');
+    svg.appendChild(dot);
+    var len = path.getTotalLength();
+    if (reduced) {
+      var end = path.getPointAtLength(len);
+      dot.setAttribute('cx', end.x); dot.setAttribute('cy', end.y);
+      return;
+    }
+    var t0 = performance.now();
+    (function loop(now) {
+      var p = ((now - t0) / 4700) % 1;
+      var pt = path.getPointAtLength(p * len);
+      dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+      requestAnimationFrame(loop);
+    })(t0);
+  });
+})();
 '''
 
 # ---------------- write everything ----------------
@@ -3944,7 +4104,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE + CSS_LIVE139)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)

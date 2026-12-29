@@ -413,7 +413,7 @@ function frame(){
     if(bg){explodeTarget=0;}else if(scrollDriven){explodeTarget=keyframe(p,EXP_KEYS);}
     var bandEl=document.querySelector('.watch-band');
     var bandInView=false;
-    if(bandEl){var br=bandEl.getBoundingClientRect();var bandVis=Math.max(0,Math.min(br.bottom,innerHeight)-Math.max(br.top,0));bandInView=bandVis>innerHeight*0.55&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;}
+    if(bandEl){var br=bandEl.getBoundingClientRect();var bandVis=Math.max(0,Math.min(br.bottom,innerHeight)-Math.max(br.top,0));bandInView=bandVis>120&&br.top<innerHeight*0.5&&br.bottom>innerHeight*0.5;}
     if(bg){explodeTarget=!bandInView?0:pageWatch.explode==='pulse'?(reduced?0:Math.max(0,Math.min(0.5,0.22+0.16*Math.sin(t*0.55)))):pageWatch.explode==='none'?0:keyframe(p,EXP_KEYS)*Math.max(pageWatch.explodeCap,0.35);}
     if(!bg&&autoDemo===0&&!reduced&&scrollDriven&&elapsed>5&&scrollY<10){autoDemo=1;autoT0=elapsed;}
     if(autoDemo===1){var at=elapsed-autoT0;if(at>5.2){autoDemo=2;scrollDriven=true;}else{scrollDriven=false;explodeTarget=at<2.2?at/2.2:(at<3.4?1:Math.max(0,1-(at-3.4)/1.8));}}
@@ -454,8 +454,8 @@ function frame(){
         if(sR.bottom<0||sR.top>innerHeight||sR.width<4||sR.height<4)continue;
         if(sR.right>contentRight)contentRight=sR.right;
       }
-      var slotL=contentRight+14,slotR=innerWidth-14;
-      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-14;}
+      var slotL=contentRight+14,slotR=innerWidth-36;
+      if(bandInView){slotL=innerWidth*0.52;slotR=innerWidth-36;}
       var slotW=Math.max(0,slotR-slotL);
       var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;
       var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));

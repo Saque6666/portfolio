@@ -377,3 +377,61 @@ if ('serviceWorker' in navigator) {
     carousel.addEventListener('dragstart', function (e) { e.preventDefault(); });
   });
 })();
+
+/* Live viz (v1.3.9): bar values count up + the reliability-curve dot
+   travels the curve. The CSS loops (vizBarLive, vizNeedleLive, ...)
+   run on their own; these two need JS because CSS cannot count or
+   walk an SVG path. Both respect prefers-reduced-motion (values are
+   set instantly, dot parked at the end) and both are no-ops when
+   IntersectionObserver is missing. */
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window)) return;
+  /* Bar count-up: the % label is attr(data-v) in CSS, which reads the
+     live attribute, so stepping data-v 0 -> target counts the label
+     up in sync with the bar's grow loop. */
+  document.querySelectorAll('.viz-bars').forEach(function (viz) {
+    var bars = Array.prototype.slice.call(viz.querySelectorAll('.bar'));
+    if (!bars.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(viz);
+        bars.forEach(function (bar) {
+          var target = parseInt(bar.getAttribute('data-v') || '0', 10);
+          if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
+          var start = null;
+          (function tick(now) {
+            if (start === null) start = now;
+            var p = Math.min(1, (now - start) / 1200);
+            bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
+            if (p < 1) requestAnimationFrame(tick);
+          })(performance.now());
+        });
+      });
+    }, { threshold: 0.4 });
+    io.observe(viz);
+  });
+  /* Curve dot: a gold dot rides the SVG path end to end, forever. */
+  document.querySelectorAll('svg.viz-curve').forEach(function (svg) {
+    var path = svg.querySelector('.curve');
+    if (!path || typeof path.getTotalLength !== 'function') return;
+    var dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('class', 'curve-dot');
+    dot.setAttribute('r', '5');
+    svg.appendChild(dot);
+    var len = path.getTotalLength();
+    if (reduced) {
+      var end = path.getPointAtLength(len);
+      dot.setAttribute('cx', end.x); dot.setAttribute('cy', end.y);
+      return;
+    }
+    var t0 = performance.now();
+    (function loop(now) {
+      var p = ((now - t0) / 4700) % 1;
+      var pt = path.getPointAtLength(p * len);
+      dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+      requestAnimationFrame(loop);
+    })(t0);
+  });
+})();
