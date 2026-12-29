@@ -781,6 +781,71 @@ for _old, _new in WATCH_STUDIO:
     assert _old in WATCH_JS, "watch studio target not found: " + _old[:60]
     WATCH_JS = WATCH_JS.replace(_old, _new)
 
+# Watch part-label de-collision + perspective-corrected framing
+# (29 Dec 2026, v1.3.7): a real-browser check of v1.3.6 found two watch
+# defects on Home. (1) At full explode, CASE BACK and MOVEMENT projected
+# 21px apart and ran together into one unreadable line -- the labels
+# were placed at their raw projected positions with no separation. Now
+# they go through a screen-space de-collision pass (same class of fix
+# as the car-label pass): sort by screen y, enforce a 26px centre gap,
+# shift the stack up if it runs past the bottom, clamp every label
+# inside the stage; the CSS pill (CSS_LABEL_FIX) makes each label an
+# opaque dark pill so neighbours stay readable. (2) When scrolled, the
+# watch sat ~60px off the right viewport edge at full explode. Root
+# cause: the framing fit measured the watch's half-width at the z=0
+# plane, but exploded parts sit up to ~3.9 units toward the camera, so
+# their screen extent is magnified by camZ/(camZ-z) -- up to ~1.3x.
+# The fit now uses the perspective-magnified radius, so the watch
+# shrinks to fit its slot instead of overflowing it; halfPx below is
+# the EFFECTIVE half-width, so the slot-centre clamp and the per-frame
+# screen-space clamp downstream both inherit the correction.
+WATCH_LABEL_CLIP = [
+    ("    parts.forEach(function(part){\n"
+     "      if(!part.el)return;\n"
+     "      if(!showLabels){part.el.style.opacity='0';return;}\n"
+     "      tmpV.copy(part.anchor).add(part.group.position);\n"
+     "      watch.localToWorld(tmpV);tmpV.project(camera);\n"
+     "      if(tmpV.z>1){part.el.style.opacity='0';return;}\n"
+     "      part.el.style.left=((tmpV.x*0.5+0.5)*_lw)+'px';\n"
+     "      part.el.style.top=((-tmpV.y*0.5+0.5)*_lh-26)+'px';\n"
+     "      part.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));\n"
+     "    });",
+     "    var _labels=[];\n"
+     "    parts.forEach(function(part){\n"
+     "      if(!part.el)return;\n"
+     "      if(!showLabels){part.el.style.opacity='0';return;}\n"
+     "      tmpV.copy(part.anchor).add(part.group.position);\n"
+     "      watch.localToWorld(tmpV);tmpV.project(camera);\n"
+     "      if(tmpV.z>1){part.el.style.opacity='0';return;}\n"
+     "      _labels.push({el:part.el,x:(tmpV.x*0.5+0.5)*_lw,y:(-tmpV.y*0.5+0.5)*_lh-26});\n"
+     "    });\n"
+     "    _labels.sort(function(a,b){return a.y-b.y;});\n"
+     "    var _li,_minY=19,_maxY=_lh-19;\n"
+     "    for(_li=1;_li<_labels.length;_li++){if(_labels[_li].y-_labels[_li-1].y<26)_labels[_li].y=_labels[_li-1].y+26;}\n"
+     "    if(_labels.length&&_labels[_labels.length-1].y>_maxY){var _sh=_labels[_labels.length-1].y-_maxY;for(_li=0;_li<_labels.length;_li++)_labels[_li].y-=_sh;}\n"
+     "    if(_labels.length&&_labels[0].y<_minY){var _sh2=_minY-_labels[0].y;for(_li=0;_li<_labels.length;_li++)_labels[_li].y+=_sh2;}\n"
+     "    for(_li=0;_li<_labels.length;_li++){var _L=_labels[_li];_L.y=Math.max(_minY,Math.min(_maxY,_L.y));_L.x=Math.max(90,Math.min(_lw-90,_L.x));_L.el.style.left=_L.x+'px';_L.el.style.top=_L.y+'px';_L.el.style.opacity=String(Math.min(1,(e-0.45)*2.4));}"),
+    ("      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
+     "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
+     "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
+     "      var halfPx=radW*frameS*pxPerUnitNow;\n"
+     "      if(2*halfPx>slotW-4){slotL=14;slotR=innerWidth-14;slotW=slotR-slotL;fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));halfPx=radW*frameS*pxPerUnitNow;}",
+     "      var radW=Math.max(2.55,Math.sqrt(1.86*1.86+Math.pow(0.72+3.15*e,2)))*1.06;\n"
+     "      var fitS=Math.min(slotW/(2*radW*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
+     "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
+     "      var _Rw=radW*frameS*1.03;\n"
+     "      var _persp=camZNow/Math.max(4,camZNow-_Rw);\n"
+     "      fitS=Math.min(slotW/(2*radW*_persp*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));\n"
+     "      frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));\n"
+     "      _Rw=radW*frameS*1.03;_persp=camZNow/Math.max(4,camZNow-_Rw);\n"
+     "      var halfPx=radW*frameS*pxPerUnitNow*_persp;\n"
+     "      if(2*halfPx>slotW-4){slotL=14;slotR=innerWidth-14;slotW=slotR-slotL;fitS=Math.min(slotW/(2*radW*_persp*pxPerUnitNow),(innerHeight*0.92)/(8.2*pxPerUnitNow));frameS=Math.max(0.10,Math.min(0.85*pageWatch.scale,fitS));_Rw=radW*frameS*1.03;_persp=camZNow/Math.max(4,camZNow-_Rw);halfPx=radW*frameS*pxPerUnitNow*_persp;}"),
+]
+for _old, _new in WATCH_LABEL_CLIP:
+    assert _old in WATCH_JS, "watch label/clip target not found: " + _old[:60]
+    assert WATCH_JS.count(_old) == 1, "watch label/clip target not unique: " + _old[:60]
+    WATCH_JS = WATCH_JS.replace(_old, _new)
+
 THREE_LOADER = (
     '<script>\n'
     'window.__threeReady = new Promise(function (resolve, reject) {\n'
@@ -2227,6 +2292,15 @@ h3{font-size:var(--fs-h3);line-height:1.25}
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 32px 80px rgba(0,0,0,.45),0 0 30px var(--card-glow,rgba(201,164,92,.18)),inset 0 1px 0 rgba(232,207,154,.10)!important}
 """
 
+CSS_LABEL_FIX = """/* ---- watch part-label pills (29 Dec 2026, v1.3.7) ----
+   Labels were bare gold text with only a text-shadow, so where two
+   labels landed close they ran together into one unreadable line.
+   Opaque dark pills with a gold hairline keep each label readable
+   against the watch; the de-collision pass in watch.js keeps them
+   separated. The leader line below each pill is kept. */
+.part-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.55);border-radius:4px;padding:3px 7px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2396,7 +2470,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.6 — Design polish edition</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.7 — Label, framing and scroll fixes</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2488,7 +2562,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
     if watch:
         scripts = THREE_LOADER
     if watch:
-        scripts += '\n<script src="/assets/js/watch.js?v=136" defer></script>'
+        scripts += '\n<script src="/assets/js/watch.js?v=137" defer></script>'
     controls = ('<div class="controls" role="group" aria-label="Watch controls">'
                 '<span class="ctl-label">Exploded view</span>'
                 '<input id="explode" type="range" min="0" max="1000" value="0" '
@@ -2535,7 +2609,8 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=152">
+<link rel="stylesheet" href="/assets/css/style.css?v=153">
+<script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
 {stage}
@@ -2545,7 +2620,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=127" defer></script>
+<script src="/assets/js/main.js?v=128" defer></script>
 {scripts}
 </body>
 </html>
@@ -3467,6 +3542,20 @@ PAGES["resume"] = page("resume", "Résumé — Mohammed Saque N (print-friendly)
 MAIN_JS = r'''"use strict";
 /* Shared behaviour for every portfolio page. No backend, no tracking. */
 window.__resumeScrollDrive = function () {};
+/* Fresh loads start at the top (29 Dec 2026, v1.3.7): Chrome restores
+   the previous scroll position when a URL is revisited or reloaded in
+   the same tab, so a direct open of /about or /skills could land
+   mid-page with the nav and heading out of view. No in-page code
+   scrolls on load -- no autofocus, no focus(), no scrollTo -- so the
+   cause is browser scroll restoration, and html{scroll-behavior:smooth}
+   makes the restored jump land smoothly mid-page. Manual restoration
+   (also set by the inline head script, which runs first) plus a top
+   scroll on load; skipped when the URL carries a #fragment, so
+   /videos#wisage-film keeps working. */
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+(function(){function topIfNoHash(){if(location.hash)return;try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',topIfNoHash);}else{topIfNoHash();}
+window.addEventListener('load',topIfNoHash);})();
 /* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
    into view, staggered within each section, instead of all at once. */
 (function () {
@@ -3838,7 +3927,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)
@@ -3894,7 +3983,7 @@ def main():
         '    {"src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}\n  ]\n}\n')
     (ROOT / "sw.js").write_text(
         "/* Minimal offline cache for the portfolio shell. */\n"
-        "const CACHE='saque-portfolio-v42';\n"
+        "const CACHE='saque-portfolio-v43';\n"
         "const CORE=['/','/about','/skills','/projects','/experience','/research','/videos','/success','/contact','/resume','/assets/css/style.css','/assets/js/main.js','/manifest.webmanifest'];\n"
         "self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});\n"
         "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});\n"

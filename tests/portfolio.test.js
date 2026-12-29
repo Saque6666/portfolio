@@ -93,7 +93,7 @@ test('watch-only backgrounds 28 Dec: the watch on every page, no car anywhere', 
     assert.ok(html.includes('id="spinToggle"'), `${p} must have the 360-degree spin toggle`);
     assert.ok(html.includes('id="explode"'), `${p} must have the explode slider`);
     assert.ok(html.includes('id="clock"'), `${p} must have the live clock`);
-    assert.ok(html.includes('watch.js?v=136'), `${p} must load watch.js cache-busted`);
+    assert.ok(html.includes('watch.js?v=137'), `${p} must load watch.js cache-busted`);
     assert.ok(html.includes('class="controls"'), `${p} must have the fixed controls pill like Home`);
     // No car anywhere: no background stage, no car script, no car copy.
     assert.ok(!html.includes('id="car-bg"'), `${p} must not carry the car background`);
@@ -233,7 +233,7 @@ test('watch luxury polish present, service worker cache bumped', () => {
   assert.ok(watch.includes('clearcoat:0.35'), 'polished gold must be clearcoat-polished');
   assert.ok(watch.includes('fill=new THREE.DirectionalLight'), 'studio fill light missing');
   assert.ok(watch.includes('r+=4'), 'dial guilloche must be finer');
-  assert.ok(read('sw.js').includes('saque-portfolio-v42'), 'service worker cache must be v42 so stale pages are purged');
+  assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v42 so stale pages are purged');
 });
 
 test('design polish v1.3.6: studio-lit gold watch, no blue, type scale + spacing tokens', () => {
@@ -280,7 +280,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.6'), 'footer must say v1.3.5');
+  assert.ok(all.includes('v1.3.7'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -340,7 +340,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.6/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.7/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -382,10 +382,10 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   assert.ok(watch.includes('Math.sin(t*0.45)*0.22'), 'watch idle sway must be bigger');
   assert.ok(watch.includes('Math.sin(t*1.1)*0.03'), 'watch breathing must be bigger');
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
-  assert.ok(read('sw.js').includes('saque-portfolio-v42'), 'service worker cache must be v41');
+  assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=152'), 'stylesheet must be cache-busted with ?v=151');
-  assert.ok(all.includes('main.js?v=127'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=153'), 'stylesheet must be cache-busted with ?v=151');
+  assert.ok(all.includes('main.js?v=128'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -414,7 +414,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.6/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.7/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -445,9 +445,9 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.6'), 'footer must say v1.3.5');
-  assert.ok(home.includes('watch.js?v=136'), 'watch.js must be cache-busted with ?v=131');
-  assert.ok(read('sw.js').includes('saque-portfolio-v42'), 'service worker cache must be v41');
+  assert.ok(home.includes('v1.3.7'), 'footer must say v1.3.5');
+  assert.ok(home.includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=131');
+  assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
   assert.ok(!/ambur/i.test(home), 'Ambur must stay removed');
   assert.ok(!/cinematic/i.test(home), 'cinematic button/text must not return');
@@ -1370,8 +1370,8 @@ test('watch geometry 28 Dec: whole watch stays in the open gap beside the conten
   assert.ok(watch.includes('pageWatch.sway'), 'sway must vary per page');
   assert.ok(watch.includes('pageWatch.gear'), 'gear speed must vary per page');
   // Version + cache bump so returning visitors get the new framing.
-  assert.ok(read('index.html').includes('watch.js?v=136'), 'watch.js must be cache-busted with ?v=132');
-  assert.ok(read('sw.js').includes('saque-portfolio-v42'), 'service worker cache must be v41');
+  assert.ok(read('index.html').includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=132');
+  assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
 });
 
 test('see-through cards + flat text 28 Dec: translucent tour-card treatment on ALL cards, no glow text', () => {
@@ -1521,4 +1521,37 @@ test('Black + gold (28 Dec): back to black + gold, colours only, glass cards, no
   assert.ok(css.includes('#stage{position:fixed;inset:0;z-index:0'), 'watch stage positioning must be untouched');
   assert.ok(read('ventures.html').includes('BUILD-IEN'), 'Ventures must keep BUILD-IEN');
   assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
+});
+
+test('label de-collision, perspective-corrected framing, fresh load at top (v1.3.7)', () => {
+  const watch = read('assets/js/watch.js');
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
+  // 1. Exploded-view labels: screen-space de-collision + opaque pills.
+  //    At full explode CASE BACK and MOVEMENT projected 21px apart and
+  //    ran together; the pass sorts by screen y, enforces a 26px centre
+  //    gap and clamps every label inside the stage.
+  assert.ok(watch.includes('_labels.sort(function(a,b){return a.y-b.y;})'), 'label de-collision sort missing');
+  assert.ok(watch.includes('_labels[_li].y-_labels[_li-1].y<26'), 'label 26px min-gap enforcement missing');
+  assert.ok(watch.includes('Math.max(90,Math.min(_lw-90,_L.x))'), 'label horizontal clamp missing');
+  assert.ok(css.includes('.part-label{background:rgba(8,8,10,.92)'), 'opaque label pills missing');
+  assert.ok(gen.includes('WATCH_LABEL_CLIP'), 'label fix must live in build.py');
+  assert.ok(gen.includes('CSS_LABEL_FIX'), 'label pill CSS must live in build.py');
+  // 2. Right-edge clipping: the framing fit measured the watch half-width
+  //    at the z=0 plane, but exploded parts sit toward the camera and are
+  //    magnified ~1.3x, so the watch sat ~60px off the right edge. The fit
+  //    now uses the perspective-magnified radius.
+  assert.ok(watch.includes('_persp=camZNow/Math.max(4,camZNow-_Rw)'), 'perspective factor missing from watch framing');
+  assert.ok(watch.includes('2*radW*_persp*pxPerUnitNow'), 'perspective-magnified fit missing');
+  assert.ok(watch.includes('var halfPx=radW*frameS*pxPerUnitNow*_persp'), 'effective half-width must feed the clamps');
+  // 3. Fresh loads start at the top: browser scroll restoration could land
+  //    a direct open of /about or /skills mid-page. Manual restoration in
+  //    the head script (runs first) plus a no-hash top scroll on load.
+  assert.ok(all.includes("if('scrollRestoration' in history)history.scrollRestoration='manual';"), 'head script must set manual scroll restoration on every page');
+  assert.ok(main.includes("history.scrollRestoration='manual'"), 'main.js must set manual scroll restoration');
+  assert.ok(main.includes("behavior:'instant'"), 'load-time scroll-to-top must be instant');
+  assert.ok(main.includes('if(location.hash)return'), 'scroll-to-top must respect #fragment anchors');
+  assert.ok(all.includes('v1.3.7'), 'footer must say v1.3.7');
 });

@@ -1648,3 +1648,10 @@ h3{font-size:var(--fs-h3);line-height:1.25}
    hero panels) are NOT in this list, so their bevels survive. */
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq,.product,.venture-head,body[data-motion="ventures"] .venture .pillar,body[data-motion="ventures"] .page-hero .col,body[data-motion="home"] section.hero .col,.hero .col,.page-hero .col,body[data-motion="about"] .page-hero .col,body[data-motion="skills"] .page-hero .col,body[data-motion="projects"] .page-hero .col,body[data-motion="experience"] .page-hero .col,body[data-motion="research"] .page-hero .col,body[data-motion="videos"] .page-hero .col,body[data-motion="success"] .page-hero .col,body[data-motion="contact"] .page-hero .col,body[data-motion="privacy"] .page-hero .col,body[data-motion="terms"] .page-hero .col,body[data-motion="resume"] .page-hero .col{backdrop-filter:blur(18px) saturate(1.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15)!important}
 .panel,.anim-stage,.stack .layer,.skill-detail,.timeline .row,.stat,.founder-strip,.proj-visual,.fact,.layer,.domain-anim,.next-card,.proj,.step,.pillar,.journey,.venture>p,.venture>.journey,.col.panel,section#contact .col,.layer.active,details.deep,details.faq{box-shadow:0 32px 80px rgba(0,0,0,.45),0 0 30px var(--card-glow,rgba(201,164,92,.18)),inset 0 1px 0 rgba(232,207,154,.10)!important}
+/* ---- watch part-label pills (29 Dec 2026, v1.3.7) ----
+   Labels were bare gold text with only a text-shadow, so where two
+   labels landed close they ran together into one unreadable line.
+   Opaque dark pills with a gold hairline keep each label readable
+   against the watch; the de-collision pass in watch.js keeps them
+   separated. The leader line below each pill is kept. */
+.part-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.55);border-radius:4px;padding:3px 7px;box-shadow:0 4px 14px rgba(0,0,0,.5)}

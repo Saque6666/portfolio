@@ -1,6 +1,20 @@
 "use strict";
 /* Shared behaviour for every portfolio page. No backend, no tracking. */
 window.__resumeScrollDrive = function () {};
+/* Fresh loads start at the top (29 Dec 2026, v1.3.7): Chrome restores
+   the previous scroll position when a URL is revisited or reloaded in
+   the same tab, so a direct open of /about or /skills could land
+   mid-page with the nav and heading out of view. No in-page code
+   scrolls on load -- no autofocus, no focus(), no scrollTo -- so the
+   cause is browser scroll restoration, and html{scroll-behavior:smooth}
+   makes the restored jump land smoothly mid-page. Manual restoration
+   (also set by the inline head script, which runs first) plus a top
+   scroll on load; skipped when the URL carries a #fragment, so
+   /videos#wisage-film keeps working. */
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+(function(){function topIfNoHash(){if(location.hash)return;try{window.scrollTo({top:0,left:0,behavior:'instant'});}catch(e){window.scrollTo(0,0);}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',topIfNoHash);}else{topIfNoHash();}
+window.addEventListener('load',topIfNoHash);})();
 /* Heavy scroll-driven reveals (v1.0.5): elements enter only when scrolled
    into view, staggered within each section, instead of all at once. */
 (function () {
