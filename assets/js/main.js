@@ -378,40 +378,118 @@ if ('serviceWorker' in navigator) {
   });
 })();
 
-/* Live viz (v1.3.9): bar values count up + the reliability-curve dot
-   travels the curve. The CSS loops (vizBarLive, vizNeedleLive, ...)
-   run on their own; these two need JS because CSS cannot count or
-   walk an SVG path. Both respect prefers-reduced-motion (values are
-   set instantly, dot parked at the end) and both are no-ops when
-   IntersectionObserver is missing. */
+/* Live viz (v1.3.9 bar count-up + curve dot; v1.3.10 flow grow +
+   gauge sweep + count-up replay). The CSS loops (vizBarLive, ...)
+   run on their own; these need JS because CSS cannot count, grow a
+   fill to a value, or walk an SVG path. All respect
+   prefers-reduced-motion (values set instantly, dot parked at the
+   end) and fall back to final values when IntersectionObserver is
+   missing. */
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!('IntersectionObserver' in window)) return;
-  /* Bar count-up: the % label is attr(data-v) in CSS, which reads the
-     live attribute, so stepping data-v 0 -> target counts the label
-     up in sync with the bar's grow loop. */
+  /* Gauge helpers: dial maps 0 -> -54deg, 100 -> +54deg. Rest values
+     are the decorative dial's positions, not data claims: Decision
+     Making AI 70 (where the old loop centred), Success 85 (still
+     rising), Terms 50 (balanced). */
+  function gaugeAngle(val) { return -54 + Math.max(0, Math.min(100, val)) * 1.08; }
+  function gaugeFinal(gauge) {
+    var needle = gauge.querySelector('.needle');
+    if (!needle) return;
+    var deg = gaugeAngle(parseInt(gauge.getAttribute('data-val') || '70', 10));
+    needle.style.setProperty('--needle', deg + 'deg');
+    needle.style.transform = 'rotate(' + deg + 'deg)';
+    needle.classList.add('settled');
+  }
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.viz-flow').forEach(function (v) { v.classList.add('in'); });
+    document.querySelectorAll('.viz-bars .bar').forEach(function (b) { b.setAttribute('data-v', b.getAttribute('data-v') || '0'); });
+    document.querySelectorAll('.viz-gauge').forEach(gaugeFinal);
+  } else {
+  /* Bar count-up (v1.3.10): v1.3.9 counted ONCE and unobserved, so
+     anyone scrolling in after the 1.2s count only ever saw fixed
+     percentages. Now every entry into view resets to 0 and counts up
+     again (1.4s), and leaving resets to 0, so the count is always
+     seen. The % label is attr(data-v) in CSS, which reads the live
+     attribute; the target is kept in data-target so resetting
+     data-v to 0 does not lose it. */
   document.querySelectorAll('.viz-bars').forEach(function (viz) {
     var bars = Array.prototype.slice.call(viz.querySelectorAll('.bar'));
     if (!bars.length) return;
+    bars.forEach(function (bar) {
+      if (!bar.hasAttribute('data-target')) bar.setAttribute('data-target', bar.getAttribute('data-v') || '0');
+    });
+    var rafs = [];
+    function run() {
+      rafs.forEach(function (id) { cancelAnimationFrame(id); });
+      rafs = [];
+      bars.forEach(function (bar) {
+        var target = parseInt(bar.getAttribute('data-target') || '0', 10);
+        if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
+        bar.setAttribute('data-v', '0');
+        var start = null;
+        (function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / 1400);
+          bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
+          if (p < 1) rafs.push(requestAnimationFrame(tick));
+        })(performance.now());
+      });
+    }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(viz);
-        bars.forEach(function (bar) {
-          var target = parseInt(bar.getAttribute('data-v') || '0', 10);
-          if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
-          var start = null;
-          (function tick(now) {
-            if (start === null) start = now;
-            var p = Math.min(1, (now - start) / 1200);
-            bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
-            if (p < 1) requestAnimationFrame(tick);
-          })(performance.now());
-        });
+        if (en.isIntersecting) { run(); }
+        else {
+          rafs.forEach(function (id) { cancelAnimationFrame(id); });
+          rafs = [];
+          bars.forEach(function (bar) { bar.setAttribute('data-v', '0'); });
+        }
       });
     }, { threshold: 0.4 });
     io.observe(viz);
   });
+  /* Flow bars grow (v1.3.10): the tracks are pipeline steps with no
+     numeric value, so they carry no numbers -- the track fill itself
+     grows 0 -> full length on entry (staggered by CSS
+     transition-delay) while the gold highlight keeps travelling.
+     Leaving removes .in so the grow replays on re-entry. */
+  document.querySelectorAll('.viz-flow').forEach(function (viz) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { viz.classList.add('in'); }
+        else { viz.classList.remove('in'); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(viz);
+  });
+  /* Gauge sweep (v1.3.10): v1.3.9 looped the needle across the whole
+     dial forever, which read as wobbling around ~70. Now the needle
+     starts at 0, sweeps once to its value on first entry into view,
+     then wobbles gently (+/-3 deg, CSS vizNeedleWobble) at the value. */
+  document.querySelectorAll('.viz-gauge').forEach(function (gauge) {
+    var needle = gauge.querySelector('.needle');
+    if (!needle) return;
+    needle.style.transform = 'rotate(-54deg)';
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(gauge);
+        if (reduced) { gaugeFinal(gauge); return; }
+        var target = gaugeAngle(parseInt(gauge.getAttribute('data-val') || '70', 10));
+        needle.style.setProperty('--needle', target + 'deg');
+        var start = null;
+        (function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / 1400);
+          var e = 1 - Math.pow(1 - p, 3);
+          needle.style.transform = 'rotate(' + (-54 + (target + 54) * e) + 'deg)';
+          if (p < 1) { requestAnimationFrame(tick); }
+          else { needle.style.transform = ''; needle.classList.add('settled'); }
+        })(performance.now());
+      });
+    }, { threshold: 0.4 });
+    io.observe(gauge);
+  });
+  }
   /* Curve dot: a gold dot rides the SVG path end to end, forever. */
   document.querySelectorAll('svg.viz-curve').forEach(function (svg) {
     var path = svg.querySelector('.curve');

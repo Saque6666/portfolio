@@ -2420,6 +2420,71 @@ CSS_LIVE139 = """/* ---- v1.3.9 (29 Dec 2026, Ace's report, real-browser audit 1
 }
 """
 
+CSS_LIVE1310 = """/* ---- v1.3.10 (29 Dec 2026, real-browser audit 15:14-15:23 IST) ----
+   PROBLEM 1 -- the movement band is STILL too tall. Measured
+   1920x959: empty black above the movement label ~227px Skills,
+   ~90px Projects, ~88px Experience/Research; label-to-footer
+   divider ~420px Skills, ~400px Projects, ~357px Experience/
+   Research -- the v1.3.9 "~190px total" claim was wrong. Real
+   causes, all stacked: (a) the last .page-section keeps its 52px
+   bottom padding, then the band adds 26px top padding; (b) the
+   band's own caption is taller than assumed -- eyebrow pill ~33px
+   + h2 at 44px (Skills/Projects titles wrap to 2 lines at 640px)
+   + description wrapping to 2 lines; (c) the Next card (26px
+   padding) + next-page bottom padding 32px + footer top padding
+   34px stack under the band. Fix: last section bottom padding
+   52 -> 6px, band padding 26/34 -> 6/8px, band caption compacted
+   (eyebrow pill 4px padding, h2 capped at 32px so every title fits
+   one line, inner widened 640 -> 780px so every description fits
+   one line), next-page padding 10/32 -> 6/10px, next-card padding
+   26 -> 12px, subpage footer top padding 34 -> 10px. Expected
+   (1920px): empty above the movement label ~12px, above the
+   heading ~39px, label-to-footer-divider ~241px. Skills was ~140px
+   worse than the others and that delta was NOT fully isolated in
+   code (its last section is a two-column split whose shorter column
+   centres, and its title+description both wrapped); every stacked
+   padding above the band is now removed on all subpages, so
+   re-measure Skills specifically. No wording, pages, order or
+   palette changes; the watch is untouched.
+   PROBLEM 2 -- bars and gauge did not do what v1.3.9 promised.
+   (a) Flow bars (.viz-flow tracks) are pipeline steps with NO
+   numeric value, so they get no numbers -- instead the track fill
+   itself now grows 0 -> full length on entry (staggered, CSS
+   transition on background-size, .in class from JS) while the gold
+   highlight keeps travelling; leaving view removes .in so the grow
+   replays. (b) Vertical bars (.viz-bars) counted up ONCE and
+   unobserved, so anyone scrolling in after the 1.2s count only ever
+   saw fixed percentages -- now every entry into view resets to 0
+   and counts up again (1.4s), and leaving resets to 0. (c) The
+   gauge needle looped the whole dial forever (vizNeedleLive), which
+   read as wobbling around ~70 -- now it starts at 0, sweeps once to
+   its value on first entry, then wobbles gently +/-3 deg at the
+   value (CSS var --needle + vizNeedleWobble). Gauge rest values are
+   the decorative dial's positions, not data claims: Decision Making
+   AI 70 (where the old loop centred), Success 85 (still rising),
+   Terms 50 (balanced). Reduced-motion keeps the kill-switch: values
+   set instantly, no sweep, no grow transition. */
+body.subpage main>section:last-child{padding-bottom:6px}
+.watch-band{min-height:0!important;padding:6px 6vw 8px}
+.watch-band-inner{max-width:780px}
+.watch-band .eyebrow{padding:4px 12px;margin-bottom:6px}
+.watch-band h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin-bottom:6px}
+.next-page{padding:6px 6vw 10px}
+.next-card{padding:12px 24px}
+body.subpage footer{padding-top:10px}
+@media (max-width:820px){.watch-band{padding:6px 20px 8px}.next-card{padding:12px 20px}}
+.viz-flow .track{background-image:linear-gradient(90deg,rgba(201,164,92,.9),rgba(242,221,171,.95));background-size:0% 100%;background-repeat:no-repeat;transition:background-size .9s cubic-bezier(.2,.7,.2,1)}
+.viz-flow .track:nth-child(2){transition-delay:.25s}
+.viz-flow .track:nth-child(3){transition-delay:.5s}
+.viz-flow.in .track{background-size:100% 100%}
+.viz-gauge .needle{animation:none;transform:rotate(-54deg)}
+.viz-gauge .needle.settled{animation:vizNeedleWobble 2.6s ease-in-out infinite alternate}
+@keyframes vizNeedleWobble{from{transform:rotate(calc(var(--needle,21deg) - 3deg))}to{transform:rotate(calc(var(--needle,21deg) + 3deg))}}
+@media (prefers-reduced-motion:reduce){
+  .viz-gauge .needle.settled,.viz-flow .track{animation:none!important;transition:none!important}
+}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2589,7 +2654,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.9 — Watch-band hugged, small boxes truly animated</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.10 — Movement band tightened, bars and gauge truly animate</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2728,7 +2793,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=155">
+<link rel="stylesheet" href="/assets/css/style.css?v=156">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
@@ -2739,7 +2804,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 {next_section}
 {FOOTER}
 {controls}
-<script src="/assets/js/main.js?v=129" defer></script>
+<script src="/assets/js/main.js?v=130" defer></script>
 {scripts}
 </body>
 </html>
@@ -3025,7 +3090,7 @@ PROJECTS_BODY = """
       <article class="proj" data-cat="hackathon" data-proj="nightwatch"><div class="proj-visual"><div class="viz viz-code"><span class="cl" style="--w:78%">crew.watch(deps)  # night shift</span><span class="cl" style="--w:58%">fixer.patch(issue)</span><span class="cl" style="--w:70%">auditor.gate()  # SonarQube</span><span class="cl" style="--w:48%">reporter.log(run)</span><span class="cl" style="--w:64%">if debt: refactor()</span><span class="caret"></span></div><p class="viz-cap">Hackathon · Solo · Dec 2026</p></div><div class="proj-body"><span class="num">Hackathon · Solo · Dec 2026</span><h3>Dependency Night Watch + Tech-Debt Crew</h3><p>An autonomous overnight agent crew built for WeMakeDevs Night Shift — submitted solo. While its builder slept, the crew watched dependencies and cleared tech debt: a multi-agent system on Omega with Scout, Fixer, Auditor and Reporter agents, Tirion plus a SonarQube quality gate passed with 0 open issues, checkpoint crash recovery, and a 6-hour autonomous run. Certificate of Participation issued 24 Dec 2026 (ID 7GHPWDKQTVD); winners awaited early Jan 2027.</p><div class="tags"><span class="tag">Agent Crew</span><span class="tag">DevTools</span><span class="tag">Night Shift</span></div><div class="links"><a href="https://www.loom.com/share/62d476a4ab7344498b010a8778a442bd" target="_blank" rel="noopener">Watch demo ↗</a><a href="https://github.com/Saque6666/night-crew_shift" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="nightwatch">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="wisage"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">Learn</span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>Wisage AI</h3><p>AI academic learning assistant built on Gemini 2.5 Flash. Students don't need another chatbot — they need exam formats for 2, 5 and 16-mark questions, KaTeX and Mermaid rendering for maths and diagrams, flashcards and audio for revision. Wisage puts all of it in one place, on Firebase.</p><div class="tags"><span class="tag">Applied AI</span><span class="tag">Education</span><span class="tag">Gemini</span></div><div class="links"><a href="/videos#wisage-film">Watch film ↗</a><a href="#" data-detail-link="wisage">Details →</a></div></div></article>
       <article class="proj" data-cat="earlier" data-proj="buildien"><div class="proj-visual"><div class="viz viz-orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="core-label">138</span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>BUILD-IEN</h3><p>AI career intelligence guided by the Claude-powered agent “Nen”. Choosing a career means comparing 138 countries, 20+ industries and 1000+ roles — too much for a spreadsheet and too personal for a generic list. Nen guides the search conversationally. Built with React, TypeScript, Node.js, Supabase, PostgreSQL and AWS.</p><div class="tags"><span class="tag">Career AI</span><span class="tag">Claude</span><span class="tag">Full-Stack</span></div><div class="links"><a href="https://github.com/zifshaka-source/build-in" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="buildien">Details →</a></div></div></article>
-      <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-visual"><div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
+      <article class="proj" data-cat="earlier" data-proj="decisionai"><div class="proj-visual"><div class="viz viz-gauge" data-val="70"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div><p class="viz-cap">Earlier build</p></div><div class="proj-body"><span class="num">Earlier build</span><h3>Decision Making AI</h3><p>LangChain multi-step prompt chaining that turns a hard decision into structured, reasoned steps. Big decisions stall because the reasoning stays in your head; this breaks the decision into steps an LLM can work through one at a time, and shows its working. Built with OpenAI, React, Node.js and PostgreSQL.</p><div class="tags"><span class="tag">Decision Support</span><span class="tag">LangChain</span><span class="tag">OpenAI</span></div><div class="links"><a href="https://github.com/zifshaka-source/wayin" target="_blank" rel="noopener">GitHub ↗</a><a href="#" data-detail-link="decisionai">Details →</a></div></div></article>
     </div>
     <p class="empty-note" id="noResults">No projects match that search. Try a different word, or clear the search.</p>
     <div class="honest"><b>Honest labels.</b> The family alert in RakshaVaani is a practice simulation. LRLink and ExportDoc Copilot use ephemeral demo storage without real auth or a database. RightsRail uses ephemeral demo storage. BillShield has no real cloud connectors yet.</div>
@@ -3450,7 +3515,7 @@ SUCCESS_BODY = """
         <a href="/projects">All projects</a>
       </div>
     <div class="anim-stage reveal">
-      <div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
+      <div class="viz viz-gauge" data-val="85"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
       <p class="anim-cap">The needle only moves one way — and it has not stopped yet.</p>
     </div>
     </div>
@@ -3576,7 +3641,7 @@ TERMS_BODY = """
       <p><b>Linked products.</b> The six live products are separate applications with their own terms and privacy policies. This portfolio does not govern them.</p>
     </div>
     <div class="anim-stage reveal">
-      <div class="viz viz-gauge"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
+      <div class="viz viz-gauge" data-val="50"><span class="arc"></span><span class="needle"></span><span class="hub"></span></div>
       <p class="anim-cap">Fair terms, kept in balance — claims on one side, evidence on the other.</p>
     </div>
   </div></section>
@@ -4038,40 +4103,118 @@ if ('serviceWorker' in navigator) {
   });
 })();
 
-/* Live viz (v1.3.9): bar values count up + the reliability-curve dot
-   travels the curve. The CSS loops (vizBarLive, vizNeedleLive, ...)
-   run on their own; these two need JS because CSS cannot count or
-   walk an SVG path. Both respect prefers-reduced-motion (values are
-   set instantly, dot parked at the end) and both are no-ops when
-   IntersectionObserver is missing. */
+/* Live viz (v1.3.9 bar count-up + curve dot; v1.3.10 flow grow +
+   gauge sweep + count-up replay). The CSS loops (vizBarLive, ...)
+   run on their own; these need JS because CSS cannot count, grow a
+   fill to a value, or walk an SVG path. All respect
+   prefers-reduced-motion (values set instantly, dot parked at the
+   end) and fall back to final values when IntersectionObserver is
+   missing. */
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!('IntersectionObserver' in window)) return;
-  /* Bar count-up: the % label is attr(data-v) in CSS, which reads the
-     live attribute, so stepping data-v 0 -> target counts the label
-     up in sync with the bar's grow loop. */
+  /* Gauge helpers: dial maps 0 -> -54deg, 100 -> +54deg. Rest values
+     are the decorative dial's positions, not data claims: Decision
+     Making AI 70 (where the old loop centred), Success 85 (still
+     rising), Terms 50 (balanced). */
+  function gaugeAngle(val) { return -54 + Math.max(0, Math.min(100, val)) * 1.08; }
+  function gaugeFinal(gauge) {
+    var needle = gauge.querySelector('.needle');
+    if (!needle) return;
+    var deg = gaugeAngle(parseInt(gauge.getAttribute('data-val') || '70', 10));
+    needle.style.setProperty('--needle', deg + 'deg');
+    needle.style.transform = 'rotate(' + deg + 'deg)';
+    needle.classList.add('settled');
+  }
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.viz-flow').forEach(function (v) { v.classList.add('in'); });
+    document.querySelectorAll('.viz-bars .bar').forEach(function (b) { b.setAttribute('data-v', b.getAttribute('data-v') || '0'); });
+    document.querySelectorAll('.viz-gauge').forEach(gaugeFinal);
+  } else {
+  /* Bar count-up (v1.3.10): v1.3.9 counted ONCE and unobserved, so
+     anyone scrolling in after the 1.2s count only ever saw fixed
+     percentages. Now every entry into view resets to 0 and counts up
+     again (1.4s), and leaving resets to 0, so the count is always
+     seen. The % label is attr(data-v) in CSS, which reads the live
+     attribute; the target is kept in data-target so resetting
+     data-v to 0 does not lose it. */
   document.querySelectorAll('.viz-bars').forEach(function (viz) {
     var bars = Array.prototype.slice.call(viz.querySelectorAll('.bar'));
     if (!bars.length) return;
+    bars.forEach(function (bar) {
+      if (!bar.hasAttribute('data-target')) bar.setAttribute('data-target', bar.getAttribute('data-v') || '0');
+    });
+    var rafs = [];
+    function run() {
+      rafs.forEach(function (id) { cancelAnimationFrame(id); });
+      rafs = [];
+      bars.forEach(function (bar) {
+        var target = parseInt(bar.getAttribute('data-target') || '0', 10);
+        if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
+        bar.setAttribute('data-v', '0');
+        var start = null;
+        (function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / 1400);
+          bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
+          if (p < 1) rafs.push(requestAnimationFrame(tick));
+        })(performance.now());
+      });
+    }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        io.unobserve(viz);
-        bars.forEach(function (bar) {
-          var target = parseInt(bar.getAttribute('data-v') || '0', 10);
-          if (reduced || !target) { bar.setAttribute('data-v', String(target)); return; }
-          var start = null;
-          (function tick(now) {
-            if (start === null) start = now;
-            var p = Math.min(1, (now - start) / 1200);
-            bar.setAttribute('data-v', String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
-            if (p < 1) requestAnimationFrame(tick);
-          })(performance.now());
-        });
+        if (en.isIntersecting) { run(); }
+        else {
+          rafs.forEach(function (id) { cancelAnimationFrame(id); });
+          rafs = [];
+          bars.forEach(function (bar) { bar.setAttribute('data-v', '0'); });
+        }
       });
     }, { threshold: 0.4 });
     io.observe(viz);
   });
+  /* Flow bars grow (v1.3.10): the tracks are pipeline steps with no
+     numeric value, so they carry no numbers -- the track fill itself
+     grows 0 -> full length on entry (staggered by CSS
+     transition-delay) while the gold highlight keeps travelling.
+     Leaving removes .in so the grow replays on re-entry. */
+  document.querySelectorAll('.viz-flow').forEach(function (viz) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { viz.classList.add('in'); }
+        else { viz.classList.remove('in'); }
+      });
+    }, { threshold: 0.3 });
+    io.observe(viz);
+  });
+  /* Gauge sweep (v1.3.10): v1.3.9 looped the needle across the whole
+     dial forever, which read as wobbling around ~70. Now the needle
+     starts at 0, sweeps once to its value on first entry into view,
+     then wobbles gently (+/-3 deg, CSS vizNeedleWobble) at the value. */
+  document.querySelectorAll('.viz-gauge').forEach(function (gauge) {
+    var needle = gauge.querySelector('.needle');
+    if (!needle) return;
+    needle.style.transform = 'rotate(-54deg)';
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(gauge);
+        if (reduced) { gaugeFinal(gauge); return; }
+        var target = gaugeAngle(parseInt(gauge.getAttribute('data-val') || '70', 10));
+        needle.style.setProperty('--needle', target + 'deg');
+        var start = null;
+        (function tick(now) {
+          if (start === null) start = now;
+          var p = Math.min(1, (now - start) / 1400);
+          var e = 1 - Math.pow(1 - p, 3);
+          needle.style.transform = 'rotate(' + (-54 + (target + 54) * e) + 'deg)';
+          if (p < 1) { requestAnimationFrame(tick); }
+          else { needle.style.transform = ''; needle.classList.add('settled'); }
+        })(performance.now());
+      });
+    }, { threshold: 0.4 });
+    io.observe(gauge);
+  });
+  }
   /* Curve dot: a gold dot rides the SVG path end to end, forever. */
   document.querySelectorAll('svg.viz-curve').forEach(function (svg) {
     var path = svg.querySelector('.curve');
@@ -4104,7 +4247,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE + CSS_LIVE139)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE + CSS_LIVE139 + CSS_LIVE1310)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)

@@ -280,7 +280,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.9'), 'footer must say v1.3.5');
+  assert.ok(all.includes('v1.3.10'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -340,7 +340,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.9/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.10/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -384,8 +384,8 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=155'), 'stylesheet must be cache-busted with ?v=151');
-  assert.ok(all.includes('main.js?v=129'), 'main.js must be cache-busted with ?v=123');
+  assert.ok(all.includes('style.css?v=156'), 'stylesheet must be cache-busted with ?v=151');
+  assert.ok(all.includes('main.js?v=130'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
   assert.ok(!/ambur/i.test(all), 'Ambur must stay removed');
@@ -414,7 +414,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.9/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.10/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -445,7 +445,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.9'), 'footer must say v1.3.5');
+  assert.ok(home.includes('v1.3.10'), 'footer must say v1.3.5');
   assert.ok(home.includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=131');
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
@@ -1560,7 +1560,7 @@ test('label de-collision, perspective-corrected framing, fresh load at top (v1.3
   assert.ok(main.includes("history.scrollRestoration='manual'"), 'main.js must set manual scroll restoration');
   assert.ok(main.includes("behavior:'instant'"), 'load-time scroll-to-top must be instant');
   assert.ok(main.includes('if(location.hash)return'), 'scroll-to-top must respect #fragment anchors');
-  assert.ok(all.includes('v1.3.9'), 'footer must say v1.3.9');
+  assert.ok(all.includes('v1.3.10'), 'footer must say v1.3.9');
   // 4. End-of-page empty space: the watch band must be a short watch
   //    moment, not a near-full-viewport void at the end of every page.
   assert.ok(css.includes('.watch-band{min-height:36svh}'), 'watch band must be 36svh, not 92svh');
@@ -1592,7 +1592,11 @@ test('v1.3.9: watch band hugs its caption, hero fills wide screens, small boxes 
     assert.ok(css.includes('@keyframes ' + kf), 'missing keyframes ' + kf);
   }
   assert.ok(css.includes('.viz-bars .bar{animation:vizBarLive 2.3s'), 'bars must run the 2.3s live loop');
-  assert.ok(css.includes('.viz-gauge .needle{animation:vizNeedleLive 3.1s'), 'gauge needle must run the 3.1s sweep');
+  // v1.3.10 supersedes the needle loop: the needle no longer sweeps
+  // the whole dial forever (that read as wobbling around ~70). The
+  // loop rule still exists in the CSS but is overridden later by
+  // animation:none + the settled wobble -- asserted in the v1.3.10 test.
+  assert.ok(css.includes('@keyframes vizNeedleLive'), 'old needle loop keyframes still present (overridden by v1.3.10)');
   assert.ok(css.includes('.viz .ring.r2{animation:vizSpinLive 9s'), 'orbit must spin in 9s, not 36s');
   assert.ok(css.includes('.viz-code .cl{animation:vizTypeLive 6s'), 'code must type in a 6s loop');
   assert.ok(css.includes('@media (prefers-reduced-motion:reduce){'), 'reduced-motion kill-switch must still exist');
@@ -1602,4 +1606,50 @@ test('v1.3.9: watch band hugs its caption, hero fills wide screens, small boxes 
   assert.ok(main.includes('viz-curve') && main.includes('getPointAtLength'), 'curve dot must ride the path via getPointAtLength');
   assert.ok(main.includes("setAttribute('data-v'"), 'bars must count up by stepping data-v');
   assert.ok(main.includes("prefers-reduced-motion: reduce"), 'live JS must respect reduced motion');
+});
+
+test('v1.3.10: movement band tightened, flow bars grow, bars count up on every entry, gauge sweeps once', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  // 1. Band: every stacked padding above the movement label is cut.
+  //    Last section bottom 52 -> 6px, band padding 26/34 -> 6/8px,
+  //    caption compacted (eyebrow pill 4px, h2 capped at 32px so every
+  //    title fits one line, inner widened 640 -> 780px so every
+  //    description fits one line), next-page 10/32 -> 6/10px,
+  //    next-card 26 -> 12px, subpage footer top 34 -> 10px.
+  //    Expected at 1920px: ~12px empty above the label, ~39px above
+  //    the heading, label-to-footer-divider ~241px.
+  assert.ok(css.includes('body.subpage main>section:last-child{padding-bottom:6px}'), 'last section bottom padding must be 6px');
+  assert.ok(css.includes('.watch-band{min-height:0!important;padding:6px 6vw 8px}'), 'band padding must be 6/8px');
+  assert.ok(css.lastIndexOf('.watch-band{min-height:0!important;padding:6px 6vw 8px}') > css.lastIndexOf('.watch-band{min-height:0!important;padding:26px 6vw 34px}'), 'tight band rule must come after (and override) the v1.3.9 26/34px rule');
+  assert.ok(css.includes('.watch-band .eyebrow{padding:4px 12px;margin-bottom:6px}'), 'band eyebrow pill must be slimmed to 4px padding');
+  assert.ok(css.includes('.watch-band h2{font-size:clamp(24px,2.6vw,32px)'), 'band heading must be capped at 32px (one line)');
+  assert.ok(css.includes('.watch-band-inner{max-width:780px}'), 'band caption must widen to 780px (description one line)');
+  assert.ok(css.includes('.next-page{padding:6px 6vw 10px}'), 'next-page padding must be 6/10px');
+  assert.ok(css.includes('.next-card{padding:12px 24px}'), 'next-card padding must be 12px');
+  assert.ok(css.includes('body.subpage footer{padding-top:10px}'), 'subpage footer top padding must be 10px');
+  assert.ok(gen.includes('CSS_LIVE1310'), 'v1.3.10 fix must live in build.py');
+  // 2. Flow bars grow: fill starts at 0% and grows to 100% when .in
+  //    is added on entry; the tracks carry no numeric value, so no
+  //    numbers are shown -- growing length + travelling highlight.
+  assert.ok(css.includes('background-size:0% 100%'), 'flow fill must start at 0% width');
+  assert.ok(css.includes('.viz-flow.in .track{background-size:100% 100%}'), 'flow fill must grow to 100% on entry');
+  assert.ok(main.includes("viz.classList.add('in')") && main.includes("viz.classList.remove('in')"), 'flow grow must replay on every entry (add .in / remove .in)');
+  // 3. Vertical bars count up on EVERY entry, not once: target kept
+  //    in data-target, data-v reset to 0 on exit, no unobserve.
+  assert.ok(main.includes("setAttribute('data-target'"), 'bar target must be kept in data-target so resetting data-v does not lose it');
+  assert.ok(main.includes("setAttribute('data-v', '0')"), 'bars must reset to 0 on exit / at count start');
+  assert.ok(!main.includes('io.unobserve(viz)'), 'bar observer must not unobserve (count-up must replay)');
+  // 4. Gauge sweeps once to its value, then wobbles gently at it.
+  assert.ok(css.includes('.viz-gauge .needle{animation:none'), 'needle loop must be off (sweep is JS-driven)');
+  assert.ok(css.includes('@keyframes vizNeedleWobble'), 'settled needle must wobble via vizNeedleWobble');
+  assert.ok(css.includes('.viz-gauge .needle.settled{animation:vizNeedleWobble'), 'settled needle must run the wobble');
+  assert.ok(main.includes('gaugeAngle') && main.includes("--needle"), 'gauge sweep must compute the value angle and set --needle');
+  assert.ok(main.includes("needle.classList.add('settled')"), 'needle must settle into the wobble after the sweep');
+  assert.ok(read('projects.html').includes('data-val="70"'), 'Decision Making AI gauge must rest at 70 (observed position)');
+  assert.ok(read('success.html').includes('data-val="85"'), 'Success gauge must rest at 85 (still rising)');
+  assert.ok(read('terms.html').includes('data-val="50"'), 'Terms gauge must rest at 50 (balanced)');
+  // 5. Reduced motion still kills the new motion.
+  assert.ok(css.includes('.viz-gauge .needle.settled,.viz-flow .track{animation:none!important'), 'reduced-motion kill-switch must cover the new needle wobble and flow grow');
 });
