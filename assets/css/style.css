@@ -1814,3 +1814,46 @@ body.subpage footer{padding-top:10px}
 @media (prefers-reduced-motion:reduce){
   .viz-gauge .needle.settled,.viz-flow .track{animation:none!important;transition:none!important}
 }
+/* ---- v1.3.11 (29 Dec 2026, real-browser audit 15:28-15:36 IST) ----
+   Two niggles left from the v1.3.10 audit; only these two change.
+   PROBLEM 1 -- /projects movement heading gap 102px, 2px over the
+   100px bar and the only page over it (Skills 55px, Experience/
+   Research ~22px). Root cause, found in code: v1.3.10 cut the last
+   section's bottom padding with `main>section:last-child` -- but on
+   /projects main's LAST CHILD is the <dialog> (projDialog), not a
+   section, so the rule never matched there and the last
+   .page-section kept its 52px bottom padding (52 - 6 = 46px of the
+   gap; the rest is the 6px band top padding + eyebrow). Fix:
+   :last-of-type instead of :last-child -- it matches the same last
+   section on every other subpage (there the last section IS the
+   last child), so nothing else moves; on Projects it removes
+   46px, taking the heading gap 102px -> ~56px. No wording, order,
+   palette or watch changes.
+   PROBLEM 2 -- flow bars (.viz-flow tracks: LRLink INVOICE->POD->
+   SCORE->PAID on /projects, same component on Skills/Experience)
+   were never SEEN growing: in every capture the bright portion was
+   already filled and stable at ~105px of a ~220px track. Two causes
+   in code: (a) the travelling highlight ::after is 42% wide, bright
+   #f2ddab with glow, and animates FOREVER -- even at 0% fill the
+   track shows a ~105px bright segment, so it always looks part
+   filled; (b) the v1.3.10 fill grew in 0.9s the instant 30% of the
+   element was visible, so by the time a human looked it was done.
+   Fix: the fill now grows 0 -> full over 1.4s, staggered .25s /
+   .6s / .95s (sequence completes ~2.35s, so a watcher sees it),
+   still triggered by the existing IntersectionObserver (.in on
+   entry, removed on exit so it replays); and the highlight is
+   gated -- hidden (animation:none, opacity:0) until .in, then it
+   starts only once each track's fill has finished (delays 1.65s /
+   2.0s / 2.35s, fill-mode backwards so it is invisible during the
+   delay) and keeps travelling after that. No numbers on these
+   tracks (they have none); the highlight is kept. Reduced motion:
+   the existing kill-switch (!important) still wins over all of
+   this, so values snap instantly with no grow. */
+body.subpage main>section:last-of-type{padding-bottom:6px}
+.viz-flow .track{transition:background-size 1.4s cubic-bezier(.2,.7,.2,1) .25s}
+.viz-flow .track:nth-child(2){transition-delay:.6s}
+.viz-flow .track:nth-child(3){transition-delay:.95s}
+.viz-flow .track::after{animation:none;opacity:0}
+.viz-flow.in .track::after{animation:vizFlowLive 1.7s linear 1.65s infinite backwards}
+.viz-flow.in .track:nth-child(2)::after{animation-delay:2s}
+.viz-flow.in .track:nth-child(3)::after{animation-delay:2.35s}

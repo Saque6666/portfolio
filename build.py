@@ -2485,6 +2485,51 @@ body.subpage footer{padding-top:10px}
 }
 """
 
+CSS_LIVE1311 = """/* ---- v1.3.11 (29 Dec 2026, real-browser audit 15:28-15:36 IST) ----
+   Two niggles left from the v1.3.10 audit; only these two change.
+   PROBLEM 1 -- /projects movement heading gap 102px, 2px over the
+   100px bar and the only page over it (Skills 55px, Experience/
+   Research ~22px). Root cause, found in code: v1.3.10 cut the last
+   section's bottom padding with `main>section:last-child` -- but on
+   /projects main's LAST CHILD is the <dialog> (projDialog), not a
+   section, so the rule never matched there and the last
+   .page-section kept its 52px bottom padding (52 - 6 = 46px of the
+   gap; the rest is the 6px band top padding + eyebrow). Fix:
+   :last-of-type instead of :last-child -- it matches the same last
+   section on every other subpage (there the last section IS the
+   last child), so nothing else moves; on Projects it removes
+   46px, taking the heading gap 102px -> ~56px. No wording, order,
+   palette or watch changes.
+   PROBLEM 2 -- flow bars (.viz-flow tracks: LRLink INVOICE->POD->
+   SCORE->PAID on /projects, same component on Skills/Experience)
+   were never SEEN growing: in every capture the bright portion was
+   already filled and stable at ~105px of a ~220px track. Two causes
+   in code: (a) the travelling highlight ::after is 42% wide, bright
+   #f2ddab with glow, and animates FOREVER -- even at 0% fill the
+   track shows a ~105px bright segment, so it always looks part
+   filled; (b) the v1.3.10 fill grew in 0.9s the instant 30% of the
+   element was visible, so by the time a human looked it was done.
+   Fix: the fill now grows 0 -> full over 1.4s, staggered .25s /
+   .6s / .95s (sequence completes ~2.35s, so a watcher sees it),
+   still triggered by the existing IntersectionObserver (.in on
+   entry, removed on exit so it replays); and the highlight is
+   gated -- hidden (animation:none, opacity:0) until .in, then it
+   starts only once each track's fill has finished (delays 1.65s /
+   2.0s / 2.35s, fill-mode backwards so it is invisible during the
+   delay) and keeps travelling after that. No numbers on these
+   tracks (they have none); the highlight is kept. Reduced motion:
+   the existing kill-switch (!important) still wins over all of
+   this, so values snap instantly with no grow. */
+body.subpage main>section:last-of-type{padding-bottom:6px}
+.viz-flow .track{transition:background-size 1.4s cubic-bezier(.2,.7,.2,1) .25s}
+.viz-flow .track:nth-child(2){transition-delay:.6s}
+.viz-flow .track:nth-child(3){transition-delay:.95s}
+.viz-flow .track::after{animation:none;opacity:0}
+.viz-flow.in .track::after{animation:vizFlowLive 1.7s linear 1.65s infinite backwards}
+.viz-flow.in .track:nth-child(2)::after{animation-delay:2s}
+.viz-flow.in .track:nth-child(3)::after{animation-delay:2.35s}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2654,7 +2699,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.10 — Movement band tightened, bars and gauge truly animate</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.11 — Projects movement gap fixed, flow bars grow visibly</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2793,7 +2838,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=156">
+<link rel="stylesheet" href="/assets/css/style.css?v=157">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
@@ -4247,7 +4292,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE + CSS_LIVE139 + CSS_LIVE1310)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE + CSS_LIVE139 + CSS_LIVE1310 + CSS_LIVE1311)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)

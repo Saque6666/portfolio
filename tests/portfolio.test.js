@@ -280,7 +280,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.10'), 'footer must say v1.3.5');
+  assert.ok(all.includes('v1.3.11'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -340,7 +340,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.10/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.11/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -384,7 +384,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=156'), 'stylesheet must be cache-busted with ?v=151');
+  assert.ok(all.includes('style.css?v=157'), 'stylesheet must be cache-busted with ?v=151');
   assert.ok(all.includes('main.js?v=130'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -414,7 +414,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.10/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.11/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -445,7 +445,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.10'), 'footer must say v1.3.5');
+  assert.ok(home.includes('v1.3.11'), 'footer must say v1.3.5');
   assert.ok(home.includes('watch.js?v=138'), 'watch.js must be cache-busted with ?v=131');
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
@@ -1560,7 +1560,7 @@ test('label de-collision, perspective-corrected framing, fresh load at top (v1.3
   assert.ok(main.includes("history.scrollRestoration='manual'"), 'main.js must set manual scroll restoration');
   assert.ok(main.includes("behavior:'instant'"), 'load-time scroll-to-top must be instant');
   assert.ok(main.includes('if(location.hash)return'), 'scroll-to-top must respect #fragment anchors');
-  assert.ok(all.includes('v1.3.10'), 'footer must say v1.3.9');
+  assert.ok(all.includes('v1.3.11'), 'footer must say v1.3.9');
   // 4. End-of-page empty space: the watch band must be a short watch
   //    moment, not a near-full-viewport void at the end of every page.
   assert.ok(css.includes('.watch-band{min-height:36svh}'), 'watch band must be 36svh, not 92svh');
@@ -1652,4 +1652,48 @@ test('v1.3.10: movement band tightened, flow bars grow, bars count up on every e
   assert.ok(read('terms.html').includes('data-val="50"'), 'Terms gauge must rest at 50 (balanced)');
   // 5. Reduced motion still kills the new motion.
   assert.ok(css.includes('.viz-gauge .needle.settled,.viz-flow .track{animation:none!important'), 'reduced-motion kill-switch must cover the new needle wobble and flow grow');
+});
+
+test('v1.3.11: Projects movement gap fixed, flow bars grow visibly', () => {
+  const css = read('assets/css/style.css');
+  const main = read('assets/js/main.js');
+  const gen = read('build.py');
+  // 1. Projects gap: v1.3.10 used main>section:last-child, but on
+  //    /projects main's last child is the <dialog> (projDialog), so
+  //    the rule never matched and the last .page-section kept 52px
+  //    bottom padding (heading gap 102px). :last-of-type matches the
+  //    same last section on every other subpage (there it IS the last
+  //    child), so only Projects moves -- 46px less, gap ~56px.
+  const proj = read('projects.html');
+  const projMain = proj.slice(proj.indexOf('<main'), proj.indexOf('</main>'));
+  assert.ok(projMain.includes('<dialog'), 'projects main must contain the dialog (root-cause guard)');
+  assert.ok(projMain.trimEnd().endsWith('</dialog>'), 'projects dialog must be main\'s last child (why :last-child missed)');
+  assert.ok(gen.includes('CSS_LIVE1311'), 'v1.3.11 fix must live in build.py');
+  assert.ok(css.includes('body.subpage main>section:last-of-type{padding-bottom:6px}'), 'last section must use :last-of-type so the dialog does not break it');
+  assert.ok(css.lastIndexOf('body.subpage main>section:last-of-type{padding-bottom:6px}') > css.lastIndexOf('body.subpage main>section:last-child{padding-bottom:6px}'), ':last-of-type rule must come after (and win over) the :last-child rule');
+  // No other subpage gains the rule's effect: on every other page the
+  // last section is also the last child, so :last-of-type = same element.
+  for (const p of ['about', 'skills', 'experience', 'research', 'videos', 'success', 'contact']) {
+    const h = read(`${p}.html`);
+    const m = h.slice(h.indexOf('<main'), h.indexOf('</main>'));
+    assert.ok(!m.includes('<dialog'), `${p} must have no dialog in main (only projects does)`);
+  }
+  // 2. Flow bars grow VISIBLE: 1.4s grow, staggered .25s/.6s/.95s
+  //    (sequence ~2.35s, so a watcher sees it), still driven by the
+  //    existing IntersectionObserver (.in on entry, removed on exit).
+  assert.ok(css.includes('.viz-flow .track{transition:background-size 1.4s'), 'flow fill must grow over 1.4s, not 0.9s');
+  assert.ok(css.includes('.viz-flow .track:nth-child(2){transition-delay:.6s}'), 'track 2 must start at .6s');
+  assert.ok(css.includes('.viz-flow .track:nth-child(3){transition-delay:.95s}'), 'track 3 must start at .95s');
+  assert.ok(css.lastIndexOf('.viz-flow .track{transition:background-size 1.4s') > css.lastIndexOf('.viz-flow .track{background-image:'), '1.4s grow rule must come after the v1.3.10 0.9s rule');
+  assert.ok(main.includes("viz.classList.add('in')") && main.includes("viz.classList.remove('in')"), 'flow grow must still replay on every entry via the observer');
+  // 3. Travelling highlight gated: hidden until .in, then starts only
+  //    once each track's fill has finished (1.65s/2.0s/2.35s), so the
+  //    ~105px bright segment can no longer masquerade as a part-filled
+  //    track; after that it keeps travelling.
+  assert.ok(css.includes('.viz-flow .track::after{animation:none;opacity:0}'), 'highlight must be hidden before entry');
+  assert.ok(css.includes('.viz-flow.in .track::after{animation:vizFlowLive 1.7s linear 1.65s infinite backwards}'), 'highlight must start at 1.65s (after track 1 fill) with backwards fill');
+  assert.ok(css.includes('.viz-flow.in .track:nth-child(2)::after{animation-delay:2s}'), 'track 2 highlight must start at 2.0s');
+  assert.ok(css.includes('.viz-flow.in .track:nth-child(3)::after{animation-delay:2.35s}'), 'track 3 highlight must start at 2.35s');
+  // 4. Version pins.
+  assert.ok(read('index.html').includes('Portfolio v1.3.11'), 'footer must say v1.3.11');
 });
