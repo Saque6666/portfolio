@@ -1655,3 +1655,18 @@ h3{font-size:var(--fs-h3);line-height:1.25}
    against the watch; the de-collision pass in watch.js keeps them
    separated. The leader line below each pill is kept. */
 .part-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.55);border-radius:4px;padding:3px 7px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* ---- end-of-page empty space (29 Dec 2026, v1.3.8, Ace's report) ----
+   Ace: every page ends with a lot of empty space. Root cause: the
+   .watch-band added 28 Dec was min-height:92svh -- a near-full
+   viewport of empty black at the end of every subpage, before the
+   Next card. The watch is a fixed background, so it is still fully
+   visible in a short band; the band only needs to be tall enough
+   for the watch + its caption to be seen, not a whole screen.
+   92svh -> 36svh desktop, 78svh -> 30svh mobile, caption sits
+   24px above the band's bottom instead of 9vh up. Also trims the
+   Next card's bottom padding 64px -> 32px. No content, wording,
+   pages, order or palette changes; the watch itself is untouched. */
+.watch-band{min-height:36svh}
+.watch-band-inner{bottom:24px}
+.next-page{padding-bottom:32px}
+@media (max-width:820px){.watch-band{min-height:30svh}}

@@ -2301,6 +2301,23 @@ CSS_LABEL_FIX = """/* ---- watch part-label pills (29 Dec 2026, v1.3.7) ----
 .part-label{background:rgba(8,8,10,.92);border:1px solid rgba(201,164,92,.55);border-radius:4px;padding:3px 7px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 """
 
+CSS_ENDSPACE = """/* ---- end-of-page empty space (29 Dec 2026, v1.3.8, Ace's report) ----
+   Ace: every page ends with a lot of empty space. Root cause: the
+   .watch-band added 28 Dec was min-height:92svh -- a near-full
+   viewport of empty black at the end of every subpage, before the
+   Next card. The watch is a fixed background, so it is still fully
+   visible in a short band; the band only needs to be tall enough
+   for the watch + its caption to be seen, not a whole screen.
+   92svh -> 36svh desktop, 78svh -> 30svh mobile, caption sits
+   24px above the band's bottom instead of 9vh up. Also trims the
+   Next card's bottom padding 64px -> 32px. No content, wording,
+   pages, order or palette changes; the watch itself is untouched. */
+.watch-band{min-height:36svh}
+.watch-band-inner{bottom:24px}
+.next-page{padding-bottom:32px}
+@media (max-width:820px){.watch-band{min-height:30svh}}
+"""
+
 CSS_FIXES = """/* ---- carousel reachability + solid header (28 Dec 2026, additive only) ----
    Two defects, one block. (1) Carousel: the third image could not be
    reached. The .wrap flex item would not shrink below its content, so
@@ -2470,7 +2487,7 @@ FOOTER = ('<footer><div class="footer-links">'
           '<a href="/success">Success</a><a href="/contact">Contact</a>'
           '<a href="/resume">Résumé</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>'
           '<p class="footer-line">© 2026 Mohammed Saque N · SAQUE</p>'
-          '<p class="footer-sub">Portfolio v1.3.7 — Label, framing and scroll fixes</p></footer>')
+          '<p class="footer-sub">Portfolio v1.3.8 — End-of-page empty space fixed</p></footer>')
 
 BASE_DESC = ("Mohammed Saque N — B.Tech Information Technology, builder of six "
              "live AI products, Springer-accepted researcher, hackathon winner.")
@@ -2609,7 +2626,7 @@ def page(slug, title, desc, active, body, extra_head="", body_class="subpage",
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=153">
+<link rel="stylesheet" href="/assets/css/style.css?v=154">
 <script>if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
 {extra_head}</head>
 <body class="{body_class}" data-motion="{motion or slug}">
@@ -3927,7 +3944,7 @@ def main():
     (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
     (ROOT / "tests").mkdir(parents=True, exist_ok=True)
 
-    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX)
+    _css = (CSS + CSS_EXTRA + CSS_HEAVY + CSS_ALIVE + CSS_FOOTER + CSS_360 + CSS_BG + CSS_EXPAND + CSS_GLOW + CSS_CALM + CSS_MOONLIGHT + CSS_FIXES + CSS_CLEAN + CSS_LAYOUT_FIX + CSS_LAYOUT_FIX2 + CSS_FINAL + CSS_FINAL_FIX + CSS_TRANSPARENT + CSS_WATCH_BEHIND + CSS_REALVIZ + CSS_SEETHROUGH + CSS_LAYERPIN + CSS_TYPING + CSS_READABILITY + CSS_AUDIT + CSS_WASHOUT + CSS_3D + CSS_CLEANBG + CSS_WATCHBAND + CSS_RESTRAINT + CSS_FLAT2 + CSS_FLAT3 + CSS_CAROUSEL_OVERFLOW + CSS_SEETHROUGH2 + CSS_FLAT_PT + CSS_FLAT_H + CSS_BLACK_GOLD + CSS_POLISH + CSS_LABEL_FIX + CSS_ENDSPACE)
     for _old, _new in _BLACKGOLD_REMAP:
         _css = _css.replace(_old, _new)
     (ROOT / "assets/css/style.css").write_text(_css)

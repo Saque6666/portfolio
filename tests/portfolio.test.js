@@ -280,7 +280,7 @@ test('heavy cinematic animation v1.0.5 present, content preserved', () => {
   const watch = read('assets/js/watch.js');
   const all = PAGES.map((p) => read(`${p}.html`)).join('\n');
   // Version + cache bump
-  assert.ok(all.includes('v1.3.7'), 'footer must say v1.3.5');
+  assert.ok(all.includes('v1.3.8'), 'footer must say v1.3.5');
   assert.ok(!all.includes('v1.2.0'), 'no stale v1.2.0 version text');
   // Entrance veil, scroll progress, cursor glow, back-to-top chrome
   assert.ok(css.includes('@keyframes veilOut'), 'entrance veil keyframes missing');
@@ -340,7 +340,7 @@ test('footer is clean: one copyright line, no roman numerals, no duplicate versi
   }
   for (const p of PAGES) {
     const html = read(`${p}.html`);
-    assert.equal((html.match(/Portfolio v1\.3\.7/g) || []).length, 1, `${p}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.8/g) || []).length, 1, `${p}.html must mention the version exactly once`);
   }
 });
 
@@ -384,7 +384,7 @@ test('living motion v1.2.0: continuous, unmistakable animation on every page', (
   // Cache can no longer serve stale animation: network-first SW v6 + versioned assets
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   assert.ok(read('sw.js').includes('network-first'), 'service worker must be network-first');
-  assert.ok(all.includes('style.css?v=153'), 'stylesheet must be cache-busted with ?v=151');
+  assert.ok(all.includes('style.css?v=154'), 'stylesheet must be cache-busted with ?v=151');
   assert.ok(all.includes('main.js?v=128'), 'main.js must be cache-busted with ?v=123');
   // Nothing forbidden added
   assert.ok(!/cinematic/i.test(all), 'cinematic button/text must not return');
@@ -414,7 +414,7 @@ test('sticky footer v1.2.0: footer pinned to the viewport bottom on short pages'
   for (const pg of PAGES) {
     const html = read(`${pg}.html`);
     assert.ok(/<footer>[\s\S]*?<\/footer>/.test(html), `${pg}.html missing footer`);
-    assert.equal((html.match(/Portfolio v1\.3\.7/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
+    assert.equal((html.match(/Portfolio v1\.3\.8/g) || []).length, 1, `${pg}.html must mention the version exactly once`);
   }
   assert.ok(!/ambur/i.test(PAGES.map((pg) => read(`${pg}.html`)).join('\n')), 'Ambur must stay removed');
 });
@@ -445,7 +445,7 @@ test('full 360-degree watch rotation v1.2.0: continuous turntable, drag persists
   // Reduced-motion visitors still get drag, but no auto-turntable.
   assert.ok(watch.includes('spinOn&&!reduced'), 'auto-turntable must respect reduced motion');
   // Version + cache bump so returning visitors get the new viewer.
-  assert.ok(home.includes('v1.3.7'), 'footer must say v1.3.5');
+  assert.ok(home.includes('v1.3.8'), 'footer must say v1.3.5');
   assert.ok(home.includes('watch.js?v=137'), 'watch.js must be cache-busted with ?v=131');
   assert.ok(read('sw.js').includes('saque-portfolio-v43'), 'service worker cache must be v41');
   // Nothing else changed: no Ambur, no cinematic button, watch-only.
@@ -1523,7 +1523,7 @@ test('Black + gold (28 Dec): back to black + gold, colours only, glass cards, no
   assert.ok(!/Ferrari|12Cilindri/i.test(css), 'no car must return with this change');
 });
 
-test('label de-collision, perspective-corrected framing, fresh load at top (v1.3.7)', () => {
+test('label de-collision, perspective-corrected framing, fresh load at top (v1.3.8)', () => {
   const watch = read('assets/js/watch.js');
   const css = read('assets/css/style.css');
   const main = read('assets/js/main.js');
@@ -1553,5 +1553,9 @@ test('label de-collision, perspective-corrected framing, fresh load at top (v1.3
   assert.ok(main.includes("history.scrollRestoration='manual'"), 'main.js must set manual scroll restoration');
   assert.ok(main.includes("behavior:'instant'"), 'load-time scroll-to-top must be instant');
   assert.ok(main.includes('if(location.hash)return'), 'scroll-to-top must respect #fragment anchors');
-  assert.ok(all.includes('v1.3.7'), 'footer must say v1.3.7');
+  assert.ok(all.includes('v1.3.8'), 'footer must say v1.3.8');
+  // 4. End-of-page empty space: the watch band must be a short watch
+  //    moment, not a near-full-viewport void at the end of every page.
+  assert.ok(css.includes('.watch-band{min-height:36svh}'), 'watch band must be 36svh, not 92svh');
+  assert.ok(css.lastIndexOf('.watch-band{min-height:36svh}') > css.lastIndexOf('.watch-band{min-height:92svh}'), '36svh rule must come after (and override) the old 92svh rule');
 });
